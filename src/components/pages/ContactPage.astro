@@ -55,6 +55,11 @@ const paths = localizedPaths[locale];
           id="contact-form"
           novalidate
           data-validation-error={t.contact.form.validationError}
+          data-err-name={t.contact.form.errName}
+          data-err-email={t.contact.form.errEmail}
+          data-err-email-format={t.contact.form.errEmailFormat}
+          data-err-message={t.contact.form.errMessage}
+          data-err-consent={t.contact.form.errConsent}
           data-success={t.contact.form.success}
           data-ready={t.contact.form.ready}
         >
@@ -64,18 +69,22 @@ const paths = localizedPaths[locale];
 
           <label>{t.contact.form.name}
             <input name="name" placeholder={t.contact.form.namePlaceholder} autocomplete="name" required />
+            <span class="field-error mono" id="contact-err-name" data-error="name" hidden></span>
           </label>
 
           <label>{t.contact.form.email}
             <input name="email" type="email" placeholder={t.contact.form.emailPlaceholder} autocomplete="email" required />
+            <span class="field-error mono" id="contact-err-email" data-error="email" hidden></span>
           </label>
 
           <label>{t.contact.form.message}
             <textarea name="message" rows="5" placeholder={t.contact.form.messagePlaceholder} required></textarea>
+            <span class="field-error mono" id="contact-err-message" data-error="message" hidden></span>
           </label>
 
           <div class="form-meta mono">
             <label class="check-row"><input type="checkbox" required /> {t.contact.form.consent}</label>
+            <span class="field-error mono" id="contact-err-consent" data-error="consent" hidden></span>
             <span>{t.contact.form.privacy}</span>
           </div>
 
@@ -135,7 +144,12 @@ const paths = localizedPaths[locale];
     const locale = document.documentElement.lang === 'fr' ? 'fr' : 'en';
     if (form && status && !form.dataset.bound) {
       form.dataset.bound = '1';
-      const validationError = form.getAttribute('data-validation-error') || 'Please fill in the required fields with a valid email, and tick the contact checkbox.';
+      const validationError = form.getAttribute('data-validation-error') || 'Please check the highlighted fields above.';
+      const errName = form.getAttribute('data-err-name') || 'Please enter your name.';
+      const errEmail = form.getAttribute('data-err-email') || 'Please enter your email.';
+      const errEmailFormat = form.getAttribute('data-err-email-format') || 'Enter a valid email like name@domain.com.';
+      const errMessage = form.getAttribute('data-err-message') || 'Please enter your message.';
+      const errConsent = form.getAttribute('data-err-consent') || 'Please tick the checkbox so we can reply.';
       const successMsg = form.getAttribute('data-success') || (locale === 'fr'
         ? 'Message envoyé. On vous répond en un jour ouvrable.'
         : "Message sent. We'll reply within one business day.");
@@ -145,13 +159,25 @@ const paths = localizedPaths[locale];
       // API and come back as a misleading "could not send" error.
       const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-      // Mark a field as failed (or clear it), like the start page does:
-      // aria-invalid for screen readers, a red border for sighted
-      // visitors. Focus alone does neither.
-      const markInvalid = (el: HTMLElement | null, invalid: boolean) => {
-        if (!el) return;
-        el.classList.toggle('input-error', invalid);
-        el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+      // Show (or clear) one field's error, like the start page does: a
+      // visible message under the field, a red border, aria-invalid, and
+      // an aria-describedby link so a screen reader announces the reason
+      // at the field instead of only "invalid".
+      const setFieldError = (field: 'name' | 'email' | 'message' | 'consent', message: string) => {
+        const err = form.querySelector(`[data-error="${field}"]`);
+        if (err) {
+          err.textContent = message;
+          (err as HTMLElement).hidden = !message;
+        }
+        const input =
+          field === 'consent'
+            ? form.querySelector('.check-row input')
+            : form.querySelector(`[name="${field}"]`);
+        if (!input) return;
+        input.classList.toggle('input-error', !!message);
+        input.setAttribute('aria-invalid', message ? 'true' : 'false');
+        if (message) input.setAttribute('aria-describedby', `contact-err-${field}`);
+        else input.removeAttribute('aria-describedby');
       };
 
       form.addEventListener('submit', (e) => {
@@ -171,11 +197,17 @@ const paths = localizedPaths[locale];
           status.textContent = validationError;
           status.classList.remove('form-status--success');
           status.classList.add('form-status--error');
-          // Mark the fields that failed (and clear the mark on the ones
-          // that pass), so the failure is perceivable, not just focused.
-          markInvalid(form.querySelector('[name="name"]'), !name);
-          markInvalid(form.querySelector('[name="email"]'), !EMAIL_RE.test(email));
-          markInvalid(form.querySelector('[name="message"]'), !message);
+          // A red border alone does not say what is wrong with a field,
+          // and the one generic message named every possible failure even
+          // when a single field had failed (live: it still said "tick the
+          // checkbox" after the box was ticked). Each failed field now
+          // carries its own message; the status line only says to check
+          // the highlighted fields. The consent checkbox gets its own
+          // error too: it was never marked before.
+          setFieldError('name', name ? '' : errName);
+          setFieldError('email', !email ? errEmail : !EMAIL_RE.test(email) ? errEmailFormat : '');
+          setFieldError('message', message ? '' : errMessage);
+          setFieldError('consent', consent && consent.checked ? '' : errConsent);
           // Focus the first field that failed, like the start page does,
           // instead of leaving focus on the submit button.
           const firstInvalid = (!name ? form.querySelector('[name="name"]') : null)
@@ -234,7 +266,14 @@ const paths = localizedPaths[locale];
         if (!target || !target.classList.contains('input-error')) return;
         const value = target.value.trim();
         const ok = target.name === 'email' ? EMAIL_RE.test(value) : value !== '';
-        if (ok) markInvalid(target, false);
+        if (ok) setFieldError(target.name as 'name' | 'email' | 'message', '');
+      });
+      // The consent checkbox has no text to type: clear its error the
+      // moment it is ticked.
+      form.addEventListener('change', (e) => {
+        const target = e.target as HTMLInputElement | null;
+        if (!target || target.type !== 'checkbox' || !target.classList.contains('input-error')) return;
+        if (target.checked) setFieldError('consent', '');
       });
     }
   }
@@ -267,6 +306,9 @@ const paths = localizedPaths[locale];
   textarea { resize: vertical; min-height: 72px; }
   input:focus, select:focus, textarea:focus { outline:none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--focus-ring); }
   input.input-error, textarea.input-error { border-color: #c0392b; }
+  .field-error { font-size: 11.5px; color: #c0392b; margin-top: 2px; }
+  /* The consent checkbox is 16px: a red outline marks it without moving the row. */
+  .check-row input.input-error { outline: 2px solid #c0392b; outline-offset: 2px; }
   .form-meta { display:grid; gap:8px; font-size:11px; color: var(--muted); line-height:1.5; }
   .check-row { display:flex; gap:8px; align-items:center; font-size:12.5px; color: var(--ink-3); font-weight:500; cursor:pointer; }
   .check-row input { width:16px; height:16px; accent-color: var(--ink); }

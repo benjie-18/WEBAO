@@ -396,6 +396,7 @@ const aiRows = [
     font-size: 13px;
     font-weight: 600;
     padding: 8px 16px;
+    min-height: 44px;
     cursor: pointer;
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   }
@@ -441,6 +442,11 @@ const aiRows = [
   }
   .sel-billing {
     margin-top: 16px;
+  }
+  /* The shared billing toggle is 40px tall; on this page it meets the
+     site's 44px minimum. Scoped here so the pricing page is untouched. */
+  .sel-billing .billing-opt {
+    min-height: 44px;
   }
   .sel-legend {
     font-size: 10px;

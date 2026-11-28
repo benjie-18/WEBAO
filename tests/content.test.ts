@@ -267,6 +267,48 @@ test('the contact form marks the fields that failed, like the start page', () =>
   assert.equal(startPage.includes('data-astro-reload'), false, 'the start form has no dead reload attribute');
 });
 
+test('the contact form names the field that failed, and the start page controls meet the 44px touch target', () => {
+  // Live-verified 2026-11-28: an empty submit showed no error text under
+  // any field, only one generic message naming every possible failure —
+  // it still said "tick the checkbox" after the box was ticked. Each
+  // failed field now carries its own message, linked to the field, and
+  // the status line only says to check the highlighted fields. The
+  // consent checkbox gets its own error too: it was never marked before.
+  const contactPage = read('src/components/pages/ContactPage.astro');
+  for (const field of ['name', 'email', 'message', 'consent']) {
+    assert.ok(contactPage.includes(`data-error="${field}"`), `the contact form has a per-field error slot for ${field}`);
+  }
+  assert.ok(contactPage.includes('aria-describedby'), 'the field errors are linked to their fields');
+  assert.ok(contactPage.includes("setFieldError('consent'"), 'the consent checkbox gets its own error');
+  assert.ok(contactPage.includes('.check-row input.input-error'), 'the consent checkbox gets a visible error mark');
+  assert.equal(en.contact.form.validationError, 'Please check the highlighted fields above.', 'the English summary names no specific field');
+  assert.equal(fr.contact.form.validationError, 'Veuillez vérifier les champs surlignés ci-dessus.', 'the French summary names no specific field');
+  assert.notEqual(en.contact.form.errName.trim(), '', 'the English name error exists');
+  assert.notEqual(fr.contact.form.errName.trim(), '', 'the French name error exists');
+  assert.notEqual(en.contact.form.errName, fr.contact.form.errName, 'the name error is translated');
+  assert.notEqual(en.contact.form.errEmail.trim(), '', 'the English email error exists');
+  assert.notEqual(fr.contact.form.errEmail.trim(), '', 'the French email error exists');
+  assert.notEqual(en.contact.form.errEmail, fr.contact.form.errEmail, 'the email error is translated');
+  assert.notEqual(en.contact.form.errEmailFormat.trim(), '', 'the English email-format error exists');
+  assert.notEqual(fr.contact.form.errEmailFormat.trim(), '', 'the French email-format error exists');
+  assert.notEqual(en.contact.form.errEmailFormat, fr.contact.form.errEmailFormat, 'the email-format error is translated');
+  assert.notEqual(en.contact.form.errMessage.trim(), '', 'the English message error exists');
+  assert.notEqual(fr.contact.form.errMessage.trim(), '', 'the French message error exists');
+  assert.notEqual(en.contact.form.errMessage, fr.contact.form.errMessage, 'the message error is translated');
+  assert.notEqual(en.contact.form.errConsent.trim(), '', 'the English consent error exists');
+  assert.notEqual(fr.contact.form.errConsent.trim(), '', 'the French consent error exists');
+  assert.notEqual(en.contact.form.errConsent, fr.contact.form.errConsent, 'the consent error is translated');
+  // Live-measured 2026-11-28 on /start: the branch chips are 38px and
+  // the billing toggle 40px, below the site's 44px minimum (plan rows are
+  // 48px+, the submit button 45px). The billing rule is scoped to this
+  // page so the pricing page is untouched.
+  const startPage = read('src/components/pages/StartPage.astro');
+  const chipBlock = /\.branch-chip \{[^}]*\}/.exec(startPage)?.[0] ?? '';
+  assert.match(chipBlock, /min-height:\s*44px/, 'the branch chips are 44px tall');
+  const billingBlock = /\.sel-billing \.billing-opt \{[^}]*\}/.exec(startPage)?.[0] ?? '';
+  assert.match(billingBlock, /min-height:\s*44px/, 'the start billing toggle is 44px tall');
+});
+
 test('the hero shows a random live demo and the intro lives only in the archive', () => {
   const home = read('src/components/pages/HomePage.astro');
   assert.ok(home.includes('<HeroPreview locale={locale} />'), 'the hero renders the live demo preview');
