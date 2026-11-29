@@ -1116,3 +1116,16 @@ test('the terms search controls meet the 44px touch target', () => {
   assert.match(input, /padding:\s*14px 56px 14px 40px/, 'the input clears the 44px clear button');
   assert.match(page, /::-webkit-search-cancel-button/, 'the native search cancel button is hidden');
 });
+
+test('the terms search clear button stays hidden until there is text to clear', () => {
+  // The clear button carries the `hidden` attribute until the first
+  // keystroke, but its rule sets display: grid, which beats the
+  // browser's built-in [hidden] display: none — so the x sat inside
+  // the empty search field on every load (live-verified on
+  // webao.ca/terms and /fr/conditions 2026-11-29). The [hidden] rule
+  // below restores the hiding; the script already toggles the
+  // attribute on input and on clear.
+  const page = read('src/components/pages/TermsPage.astro');
+  assert.match(page, /\.search-clear\[hidden\]\s*\{[^}]*display:\s*none/, 'a hidden clear button is not rendered');
+  assert.match(page, /clearBtn\.hidden = true/, 'clearing the search hides the button again');
+});

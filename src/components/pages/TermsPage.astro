@@ -306,6 +306,12 @@ const search = terms.search;
     display: grid;
     place-items: center;
   }
+  /* The button carries `hidden` until the first keystroke, but the
+     display: grid above beats the browser's built-in [hidden]
+     display: none, so without this the x sat inside the empty field. */
+  .search-clear[hidden] {
+    display: none;
+  }
   .search-clear:hover {
     background: var(--paper-2);
     color: var(--ink);
