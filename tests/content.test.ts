@@ -230,6 +230,28 @@ test('the support form validates like the contact form', () => {
   assert.ok(supportPage.includes('input.input-error'), 'the support form has a red-border rule for marked fields');
   assert.ok(supportPage.includes('select.input-error'), 'the red-border rule covers the category select too');
   assert.ok(supportPage.includes("classList.contains('input-error')"), 'the support form clears the mark once a field is fixed');
+  // Live-verified 2026-11-30: an empty submit showed no error text under
+  // any field, only one generic message naming every possible failure —
+  // it still said "tick the checkbox" after the box was ticked. Each
+  // failed field now carries its own message, linked to the field, and
+  // the status line only says to check the highlighted fields. The
+  // consent checkbox gets its own error too: it was never marked before.
+  for (const field of ['name', 'email', 'category', 'subject', 'message', 'consent']) {
+    assert.ok(supportPage.includes(`data-error="${field}"`), `the support form has a per-field error slot for ${field}`);
+  }
+  for (const attr of ['data-err-name', 'data-err-email', 'data-err-email-format', 'data-err-category', 'data-err-subject', 'data-err-message', 'data-err-consent']) {
+    assert.ok(supportPage.includes(attr), `the support form carries ${attr} for its per-field messages`);
+  }
+  assert.ok(supportPage.includes('aria-describedby'), 'the field errors are linked to their fields');
+  assert.ok(supportPage.includes("setFieldError('consent'"), 'the consent checkbox gets its own error');
+  assert.ok(supportPage.includes('.check-row input.input-error'), 'the consent checkbox gets a visible error mark');
+  assert.equal(en.support.form.validationError, 'Please check the highlighted fields above.', 'the English summary names no specific field');
+  assert.equal(fr.support.form.validationError, 'Veuillez vérifier les champs surlignés ci-dessus.', 'the French summary names no specific field');
+  for (const key of ['errName', 'errEmail', 'errEmailFormat', 'errCategory', 'errSubject', 'errMessage', 'errConsent'] as const) {
+    assert.notEqual(en.support.form[key].trim(), '', `the English ${key} error exists`);
+    assert.notEqual(fr.support.form[key].trim(), '', `the French ${key} error exists`);
+    assert.notEqual(en.support.form[key], fr.support.form[key], `the ${key} error is translated`);
+  }
 });
 
 test('the support add-ons add to the cart instead of linking away', () => {

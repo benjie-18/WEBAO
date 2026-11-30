@@ -72,6 +72,13 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
           id="support-form"
           novalidate
           data-validation-error={s.form.validationError}
+          data-err-name={s.form.errName}
+          data-err-email={s.form.errEmail}
+          data-err-email-format={s.form.errEmailFormat}
+          data-err-category={s.form.errCategory}
+          data-err-subject={s.form.errSubject}
+          data-err-message={s.form.errMessage}
+          data-err-consent={s.form.errConsent}
           data-success={s.form.success}
           data-ready={s.form.ready}
           data-error-fallback={s.form.errorFallback}
@@ -82,10 +89,12 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
 
           <label>{s.form.name}
             <input name="name" placeholder={s.form.namePlaceholder} autocomplete="name" required />
+            <span class="field-error mono" id="support-err-name" data-error="name" hidden></span>
           </label>
 
           <label>{s.form.email}
             <input name="email" type="email" placeholder={s.form.emailPlaceholder} autocomplete="email" required />
+            <span class="field-error mono" id="support-err-email" data-error="email" hidden></span>
           </label>
 
           <label>{s.form.category}
@@ -93,18 +102,22 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
               <option value="" disabled selected>{s.form.categoryPlaceholder}</option>
               {categoryIds.map(id => <option value={id}>{s.form.categories[id]}</option>)}
             </select>
+            <span class="field-error mono" id="support-err-category" data-error="category" hidden></span>
           </label>
 
           <label>{s.form.subject}
             <input name="subject" placeholder={s.form.subjectPlaceholder} required />
+            <span class="field-error mono" id="support-err-subject" data-error="subject" hidden></span>
           </label>
 
           <label>{s.form.message}
             <textarea name="message" rows="5" placeholder={s.form.messagePlaceholder} required></textarea>
+            <span class="field-error mono" id="support-err-message" data-error="message" hidden></span>
           </label>
 
           <div class="form-meta mono">
             <label class="check-row"><input type="checkbox" required /> {s.form.consent}</label>
+            <span class="field-error mono" id="support-err-consent" data-error="consent" hidden></span>
             <span>{s.form.privacy}</span>
           </div>
 
@@ -206,7 +219,14 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
 
     if (form && status && !form.dataset.bound) {
       form.dataset.bound = '1';
-      const validationError = form.getAttribute('data-validation-error') || 'Please fill in every field with a valid email, and tick the checkbox.';
+      const validationError = form.getAttribute('data-validation-error') || 'Please check the highlighted fields above.';
+      const errName = form.getAttribute('data-err-name') || 'Please enter your name.';
+      const errEmail = form.getAttribute('data-err-email') || 'Please enter your email.';
+      const errEmailFormat = form.getAttribute('data-err-email-format') || 'Enter a valid email like name@domain.com.';
+      const errCategory = form.getAttribute('data-err-category') || 'Please choose a category.';
+      const errSubject = form.getAttribute('data-err-subject') || 'Please enter a subject.';
+      const errMessage = form.getAttribute('data-err-message') || 'Please enter your message.';
+      const errConsent = form.getAttribute('data-err-consent') || 'Please tick the checkbox so we can reply.';
       const successMsg = form.getAttribute('data-success') || 'Request sent. We will reply within one business day.';
       const readyText = form.getAttribute('data-ready') || 'Sent ✓';
       const errorFallback = form.getAttribute('data-error-fallback') || 'Could not send right now. Email us directly at support@webao.ca.';
@@ -215,13 +235,25 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
       // reach the API and come back as a misleading "could not send" error.
       const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-      // Mark a field as failed (or clear it), like the contact and start
-      // pages do: aria-invalid for screen readers, a red border for
-      // sighted visitors. Focus alone does neither.
-      const markInvalid = (el: HTMLElement | null, invalid: boolean) => {
-        if (!el) return;
-        el.classList.toggle('input-error', invalid);
-        el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+      // Show (or clear) one field's error, like the contact page does: a
+      // visible message under the field, a red border, aria-invalid, and
+      // an aria-describedby link so a screen reader announces the reason
+      // at the field instead of only "invalid".
+      const setFieldError = (field: 'name' | 'email' | 'category' | 'subject' | 'message' | 'consent', message: string) => {
+        const err = form.querySelector(`[data-error="${field}"]`);
+        if (err) {
+          err.textContent = message;
+          (err as HTMLElement).hidden = !message;
+        }
+        const input =
+          field === 'consent'
+            ? form.querySelector('.check-row input')
+            : form.querySelector(`[name="${field}"]`);
+        if (!input) return;
+        input.classList.toggle('input-error', !!message);
+        input.setAttribute('aria-invalid', message ? 'true' : 'false');
+        if (message) input.setAttribute('aria-describedby', `support-err-${field}`);
+        else input.removeAttribute('aria-describedby');
       };
 
       form.addEventListener('submit', (e) => {
@@ -243,13 +275,19 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
           status.textContent = validationError;
           status.classList.remove('form-status--success');
           status.classList.add('form-status--error');
-          // Mark the fields that failed (and clear the mark on the ones
-          // that pass), so the failure is perceivable, not just focused.
-          markInvalid(form.querySelector('[name="name"]'), !name);
-          markInvalid(form.querySelector('[name="email"]'), !EMAIL_RE.test(email));
-          markInvalid(form.querySelector('[name="category"]'), !category);
-          markInvalid(form.querySelector('[name="subject"]'), !subject);
-          markInvalid(form.querySelector('[name="message"]'), !message);
+          // A red border alone does not say what is wrong with a field,
+          // and the one generic message named every possible failure even
+          // when a single field had failed (live: it still said "tick the
+          // checkbox" after the box was ticked). Each failed field now
+          // carries its own message; the status line only says to check
+          // the highlighted fields. The consent checkbox gets its own
+          // error too: it was never marked before.
+          setFieldError('name', name ? '' : errName);
+          setFieldError('email', !email ? errEmail : !EMAIL_RE.test(email) ? errEmailFormat : '');
+          setFieldError('category', category ? '' : errCategory);
+          setFieldError('subject', subject ? '' : errSubject);
+          setFieldError('message', message ? '' : errMessage);
+          setFieldError('consent', consent && consent.checked ? '' : errConsent);
           // Focus the first field that failed, like the contact page does,
           // instead of leaving focus on the submit button.
           const firstInvalid = (!name ? form.querySelector('[name="name"]') : null)
@@ -301,16 +339,23 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
 
       // Clear a field's error mark as soon as it is fixed, like the
       // contact page does, instead of leaving the red border up after
-      // the fix. The select fires 'change', not 'input', so listen to both.
-      const clearOnFix = (e: Event) => {
-        const target = e.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
+      // the fix.
+      form.addEventListener('input', (e) => {
+        const target = e.target as HTMLInputElement | HTMLTextAreaElement | null;
         if (!target || !target.classList.contains('input-error')) return;
         const value = target.value.trim();
         const ok = target.name === 'email' ? EMAIL_RE.test(value) : value !== '';
-        if (ok) markInvalid(target, false);
-      };
-      form.addEventListener('input', clearOnFix);
-      form.addEventListener('change', clearOnFix);
+        if (ok) setFieldError(target.name as 'name' | 'email' | 'subject' | 'message', '');
+      });
+      // The consent checkbox has no text to type: clear its error the
+      // moment it is ticked. The category select fires 'change', not
+      // 'input', so clear its error here too once a category is picked.
+      form.addEventListener('change', (e) => {
+        const target = e.target as HTMLInputElement | HTMLSelectElement | null;
+        if (!target || !target.classList.contains('input-error')) return;
+        if (target.type === 'checkbox' && (target as HTMLInputElement).checked) setFieldError('consent', '');
+        if (target.name === 'category' && target.value.trim() !== '') setFieldError('category', '');
+      });
     }
   }
 
@@ -344,6 +389,9 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
      and start pages): the select needs listing too, it is a failed field
      when no category was picked. */
   input.input-error, select.input-error, textarea.input-error { border-color: #c0392b; }
+  .field-error { font-size: 11.5px; color: #c0392b; margin-top: 2px; }
+  /* The consent checkbox is 16px: a red outline marks it without moving the row. */
+  .check-row input.input-error { outline: 2px solid #c0392b; outline-offset: 2px; }
   .form-meta { display:grid; gap:8px; font-size:11px; color: var(--muted); line-height:1.5; }
   .check-row { display:flex; gap:8px; align-items:center; font-size:12.5px; color: var(--ink-3); font-weight:500; cursor:pointer; }
   .check-row input { width:16px; height:16px; accent-color: var(--ink); }
