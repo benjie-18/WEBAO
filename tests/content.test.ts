@@ -564,6 +564,35 @@ test('the AI Pack saving is the sum of its three services', () => {
   }
 });
 
+test('the services home states the Online Receptionist at its catalog price', () => {
+  // The services home said the Online Receptionist was C$99.99/mo while
+  // the cart catalog charges C$149.99/mo (aichat) and every other page
+  // states 149.99, so a buyer reading the hub would expect fifty dollars
+  // less than the checkout charges.
+  const cents = cartProducts.aichat.monthCents ?? 0;
+  assert.equal(cents, 14999, 'the Online Receptionist costs C$149.99/mo in the catalog');
+  const enHome = read('src/pages/services/index.astro');
+  assert.ok(enHome.includes('online receptionist C$149.99/mo'), 'the EN services home states C$149.99/mo');
+  assert.equal(enHome.includes('online receptionist C$99.99/mo'), false, 'no stale C$99.99/mo for the Online Receptionist in EN');
+  const frHome = read('src/pages/fr/services/index.astro');
+  assert.ok(frHome.includes('réceptionniste en ligne 149,99 $/mois'), 'the FR services home states 149,99 $/mois');
+  assert.equal(frHome.includes('réceptionniste en ligne 99,99 $/mois'), false, 'no stale 99,99 $/mois for the Online Receptionist in FR');
+  // The plans pages pointed pause at the Terms section below, which
+  // covers cancel but never mentions pause; pause lives in the pricing
+  // FAQ, so the copy points there instead.
+  const plans = read('src/pages/services/monthly-website-plans/index.astro');
+  assert.ok(plans.includes('Pause or cancel any time; the pricing page has the details.'), 'the EN plans page points pause at the pricing page');
+  assert.equal(plans.includes('under the terms below'), false, 'no dangling pointer at the Terms section in EN');
+  const plansFr = read('src/pages/fr/services/forfaits-mensuels-site-web/index.astro');
+  assert.ok(plansFr.includes('Pause ou annulation en tout temps ; la page des tarifs donne les détails.'), 'the FR plans page points pause at the pricing page');
+  assert.equal(plansFr.includes('selon les conditions ci-dessous'), false, 'no dangling pointer at the Conditions section in FR');
+  // The Montreal "Who it is for" repeated its first word after the colon.
+  const mtl = read('src/pages/services/montreal-web-design/index.astro');
+  assert.equal(mtl.includes('home base: trades,'), false, 'no repeated "trades" in the EN Montreal page');
+  const mtlFr = read('src/pages/fr/services/conception-site-web-montreal/index.astro');
+  assert.equal(mtlFr.includes('comme base : métiers,'), false, 'no repeated "métiers" in the FR Montreal page');
+});
+
 test('the start summary never overlaps the page below it', () => {
   // When every branch was selected the sticky summary card grew past
   // the viewport and covered the trust strip and directions as they
