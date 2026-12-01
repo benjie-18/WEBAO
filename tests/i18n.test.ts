@@ -159,6 +159,16 @@ test('alternate-path helpers cross-link the two locales', () => {
     ['/sources', 'fr', '/fr/sources'],
     ['/sources', 'en', '/sources'],
     ['/fr/sources', 'fr', '/fr/sources'],
+    // Ranking pages: EN and FR slugs differ, so the alternate must come from
+    // the shared pairs table, not a locale-prefix swap (Search Console 404s,
+    // first detected 2026-11-27).
+    ['/services/web-design-canada', 'fr', '/fr/services/conception-site-web-canada'],
+    ['/fr/services/conception-site-web-canada', 'en', '/services/web-design-canada'],
+    ['/services/local-seo-montreal', 'fr', '/fr/services/seo-local-montreal'],
+    ['/fr/services/seo-local-montreal', 'en', '/services/local-seo-montreal'],
+    ['/services/local-seo-management', 'fr', '/fr/services/gestion-seo-local'],
+    ['/fr/services/services-web-b2b-montreal', 'en', '/services/b2b-web-services-montreal'],
+    ['/services/monthly-website-plans-canada', 'fr', '/fr/services/forfaits-mensuels-site-web-canada'],
   ];
   for (const [path, target, expected] of cases) {
     assert.equal(getAlternatePath(path, target), expected, `${path} -> ${target}`);
@@ -172,6 +182,10 @@ test('alternate-path helpers cross-link the two locales', () => {
   assert.deepEqual(getAlternateUrls('/', 'https://webao.ca/'), {
     en: 'https://webao.ca/',
     fr: 'https://webao.ca/fr/',
+  });
+  assert.deepEqual(getAlternateUrls('/services/web-design-canada', 'https://webao.ca'), {
+    en: 'https://webao.ca/services/web-design-canada/',
+    fr: 'https://webao.ca/fr/services/conception-site-web-canada/',
   });
 });
 

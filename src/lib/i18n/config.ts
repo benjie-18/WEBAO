@@ -1,3 +1,5 @@
+import { rankingPagePairs } from "../ranking-pages";
+
 export const locales = ["en", "fr"] as const;
 export type Locale = typeof locales[number];
 export const defaultLocale: Locale = "en";
@@ -123,13 +125,27 @@ export function getLocalizedPath(pageKey: PageKey, locale: Locale): string {
   return localizedPaths[locale][pageKey];
 }
 
+// Ranking-page alternates, both directions: EN path -> FR path and back.
+// Built once from rankingPagePairs, the same table the sitemap uses.
+const rankingAlternates = new Map<string, string>();
+for (const { en, fr } of rankingPagePairs) {
+  rankingAlternates.set(en, fr);
+  rankingAlternates.set(fr, en);
+}
+
 export function getAlternatePath(currentPath: string, targetLocale: Locale): string {
   const { pageKey, locale: currentLocale } = getPageKeyFromPath(currentPath);
   if (pageKey) {
     return getLocalizedPath(pageKey, targetLocale);
   }
-  // If unknown page (e.g., /demos? or subpath), try prefix logic
+  // Ranking pages: EN and FR slugs differ, so a locale-prefix swap 404s.
+  // Resolve from the shared pairs table (same source as the sitemap).
   const clean = currentPath.replace(/\/$/, "");
+  if (targetLocale !== currentLocale) {
+    const ranked = rankingAlternates.get(clean);
+    if (ranked) return ranked;
+  }
+  // If unknown page (e.g., /demos? or subpath), try prefix logic
   if (targetLocale === "fr") {
     if (currentLocale === "en") {
       // /pricing -> /fr/tarifs if known, else /fr + path

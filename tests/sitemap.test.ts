@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { demos } from '../src/lib/demos';
 import { HIDDEN_DEMOS, localHeroFor } from '../src/lib/demo-seo';
+import { getAlternateUrls } from '../src/lib/i18n/config';
 import { GET } from '../src/pages/sitemap.xml.ts';
 
 const SITE = 'https://webao.ca';
@@ -304,6 +305,27 @@ test('each entry carries en, fr and x-default alternates', async () => {
     if (loc.startsWith(`${SITE}/fr/`)) {
       assert.ok(french.startsWith(`${SITE}/fr/`) && !english.startsWith(`${SITE}/fr/`), `${loc} cross-links`);
     }
+  }
+});
+
+// The hreflang on the page itself comes from getAlternateUrls, so it must
+// agree with what the sitemap declares for the same URL. A ranking page
+// added to the sitemap without its pair in the shared table fails here
+// instead of shipping a 404 alternate (Search Console, 2026-11-27).
+test('every sitemap alternate matches the page hreflang helper', async () => {
+  const { body } = await sitemap();
+  const blocks = [...body.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => match[1]);
+  const strip = (url: string) => url.replace(SITE, '').replace(/\/$/, '') || '/';
+  for (const block of blocks) {
+    const loc = /<loc>([^<]+)<\/loc>/.exec(block)?.[1]!;
+    const alternates = new Map(
+      [...block.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((match) => [match[1], match[2]]),
+    );
+    const path = strip(loc);
+    const helper = getAlternateUrls(path, SITE);
+    assert.equal(strip(alternates.get('en')!), strip(helper.en), `${loc} en`);
+    assert.equal(strip(alternates.get('fr')!), strip(helper.fr), `${loc} fr`);
+    assert.equal(strip(alternates.get('x-default')!), strip(helper.en), `${loc} x-default`);
   }
 });
 
