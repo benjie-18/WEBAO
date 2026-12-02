@@ -854,6 +854,28 @@ test('the guide pages link the start page and use the plural of "frais"', () => 
   assert.ok(read('src/pages/fr/guides/cout-site-web-canada/index.astro').includes('Aucuns frais'), 'the FR cost guide uses "Aucuns frais"');
 });
 
+test('the ads guide upgrade price matches the pricing page and the catalog', () => {
+  // The ads guide said the upgrade to both channels was "C$450 more per
+  // month, plus a C$250 setup top-up" — the pre-rework prices (899.99 to
+  // 1,349.99). The rework charges 649.99 for one channel and 999.99 for
+  // both, so the upgrade is 350.00, and the catalog says no setup fee on
+  // any Ads option. The guide's own answer line says "No setup fee".
+  const single = cartProducts['ads-meta'].monthCents ?? 0;
+  const both = cartProducts['ads-both'].monthCents ?? 0;
+  assert.equal(single, 64999, 'one Ads channel costs C$649.99/mo in the catalog');
+  assert.equal(both, 99999, 'both Ads channels cost C$999.99/mo in the catalog');
+  assert.equal(both - single, 35000, 'the upgrade delta is C$350.00/mo');
+  assert.ok(en.pricing.adsPack.upgradeNote.includes('C$350/mo more'), 'pricing EN states the C$350/mo upgrade');
+  const enAds = read('src/pages/guides/meta-vs-google-ads-small-business/index.astro');
+  assert.ok(enAds.includes('for C$350 more per month.'), 'the EN ads guide states the C$350 upgrade');
+  assert.equal(enAds.includes('C$450'), false, 'no stale C$450 upgrade in the EN ads guide');
+  assert.equal(enAds.includes('setup top-up'), false, 'no setup top-up in the EN ads guide');
+  const frAds = read('src/pages/fr/guides/meta-ou-google-ads-pme/index.astro');
+  assert.ok(frAds.includes('pour 350 $ CA/mois de plus.'), 'the FR ads guide states the 350 $ CA/mois upgrade');
+  assert.equal(frAds.includes('450 $ CA/mois'), false, 'no stale 450 $ CA/mois upgrade in the FR ads guide');
+  assert.equal(frAds.includes('supplément unique'), false, 'no setup top-up in the FR ads guide');
+});
+
 test('the mobile menu fits short viewports', () => {
   // The panel is position: fixed, so on a landscape phone (about 375px
   // tall) its roughly 450px of links, theme row and language switcher
