@@ -957,6 +957,42 @@ test('the mobile menu Escape handler does not pile up, and the chrome keeps no d
   assert.equal(css.includes('.mobile-panel a:last-child'), false, 'no .mobile-panel a:last-child rule remains');
 });
 
+test('the footer AI services link lands on the AI page, and the back-to-top button stays out of the tab order while hidden', () => {
+  // The footer Services column carried a link labelled "Services" that
+  // pointed at the top of the pricing page: the same text as its column
+  // heading, and no AI content at the target. The AI services hub
+  // (/services/ai, /fr/services/ia) is the page the key names, so the
+  // link now reads "AI services" / "Services IA" and lands there.
+  const layout = read('src/layouts/BaseLayout.astro');
+  assert.ok(layout.includes('serviceAi: localizedPaths[locale].serviceAi'), 'navLinks carries the AI services path');
+  assert.ok(layout.includes('href={navLinks.serviceAi}>{t.footer.aiServices}'), 'the footer AI services link lands on the AI page');
+  assert.equal(layout.includes('href={navLinks.pricing}>{t.footer.aiServices}'), false, 'the footer AI services link no longer points at pricing');
+  assert.equal(en.footer.aiServices, 'AI services', 'EN footer AI services label');
+  assert.equal(fr.footer.aiServices, 'Services IA', 'FR footer AI services label');
+  // The back-to-top button carries the hidden attribute until the page
+  // is scrolled, but the .to-top rule sets display: grid, and an author
+  // display rule beats the browser's built-in hidden styling, so the
+  // button sat in the tab order while invisible (live-verified
+  // 2026-12-03: the 113th Tab from the top of the home page landed on
+  // it). The [hidden] rule below restores hidden as the source of truth.
+  const css = read('src/styles/global.css');
+  const at = css.indexOf('.to-top[hidden] {');
+  assert.ok(at > 0, 'the .to-top[hidden] rule exists');
+  const block = css.slice(at, css.indexOf('}', at));
+  assert.match(block, /display:\s*none/, 'a hidden back-to-top button is not displayed');
+  // The custom cursor paused while the intro ran, but the intro is
+  // archived and no element ever adds wi-run any more, so the check
+  // never fired; the cursor now only pauses for the journey cursor.
+  const cursor = read('src/components/anim/CustomCursor.astro');
+  assert.equal(cursor.includes('classList.contains("wi-run")'), false, 'no dead intro check remains in the cursor');
+  // The language switcher group label was hardcoded English on the FR
+  // page; it is now localized like the rest of the chrome.
+  const switcher = read('src/components/ui/LanguageSwitcher.astro');
+  assert.ok(switcher.includes('aria-label={t.nav.langSwitcher}'), 'the switcher group label is localized');
+  assert.equal(en.nav.langSwitcher, 'Language switcher', 'EN switcher label');
+  assert.equal(fr.nav.langSwitcher, 'Sélecteur de langue', 'FR switcher label');
+});
+
 test('the portal names what is still missing after a partial save, and shows the real ads budget floor', () => {
   // A partial onboarding save used to answer a bare "Saved.", so a client
   // could walk away thinking the build would start, while the "Still

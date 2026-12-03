@@ -65,6 +65,7 @@ const en = {
     themeToDark: "Switch to dark mode",
     themeToLight: "Switch to light mode",
     backToTop: "Back to top",
+    langSwitcher: "Language switcher",
   },
 
   footer: {
@@ -87,7 +88,7 @@ const en = {
     customSites: "Custom websites",
     monthlyPlans: "Monthly website plans",
     adsPackages: "Ads Packages",
-    aiServices: "Services",
+    aiServices: "AI services",
     bestAgency: "Best web design agency in Canada",
     contactTitle: "Contact",
     replyTime: "We usually reply within one business day.<br />Monday to Friday, 9am to 5pm Eastern.",

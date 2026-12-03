@@ -221,12 +221,12 @@
     }
 
     function updateOff() {
-      var introPlaying =
-        html.classList.contains("wi-run") &&
-        !html.classList.contains("wi-static") &&
-        !html.classList.contains("wi-released");
+      // The intro is archived (src/archive/intro-animation), so no
+      // element ever adds wi-run / wi-static / wi-released any more and
+      // the old intro check never fired. The cursor only pauses while
+      // the homepage journey cursor is visible.
       var journeyVisible = !!document.querySelector(".journey-cursor.is-visible");
-      html.classList.toggle("cc-off", introPlaying || journeyVisible);
+      html.classList.toggle("cc-off", journeyVisible);
     }
 
     function onMove(e) {

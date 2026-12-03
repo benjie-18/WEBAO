@@ -126,6 +126,7 @@ const navLinks = {
   servicePlans: localizedPaths[locale].servicePlans,
   serviceHosting: localizedPaths[locale].serviceHosting,
   serviceMontreal: localizedPaths[locale].serviceMontreal,
+  serviceAi: localizedPaths[locale].serviceAi,
   guideCost: localizedPaths[locale].guideCost,
   guideBill96: localizedPaths[locale].guideBill96,
   guideLaw25: localizedPaths[locale].guideLaw25,
@@ -549,7 +550,7 @@ const showStickyCta = stickyCtaProp && pageKey !== "start" && pageKey !== "prici
             <a href={navLinks.serviceDesign}>{t.footer.customSites}</a>
             <a href={navLinks.servicePlans}>{t.footer.monthlyPlans}</a>
             <a href={`${navLinks.pricing}#ads-h`}>{t.footer.adsPackages}</a>
-            <a href={navLinks.pricing}>{t.footer.aiServices}</a>
+            <a href={navLinks.serviceAi}>{t.footer.aiServices}</a>
             <a href={locale === "fr" ? "/fr/services/meilleure-agence-conception-web-canada/" : "/services/best-web-design-agency-canada/"}>{t.footer.bestAgency}</a>
           </div>
           <div class="footer-col">

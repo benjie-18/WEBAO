@@ -68,6 +68,7 @@ const fr = {
     themeToDark: "Passer en mode sombre",
     themeToLight: "Passer en mode clair",
     backToTop: "Haut de page",
+    langSwitcher: "Sélecteur de langue",
   },
 
   footer: {
@@ -90,7 +91,7 @@ const fr = {
     customSites: "Sites sur mesure",
     monthlyPlans: "Forfaits mensuels de site web",
     adsPackages: "Packs publicitaires",
-    aiServices: "Services",
+    aiServices: "Services IA",
     bestAgency: "Meilleure agence de conception de site web au Canada",
     contactTitle: "Contact",
     replyTime: "On répond habituellement en un jour ouvrable.<br />Du lundi au vendredi, de 9 h à 17 h, heure de l’Est.",

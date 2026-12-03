@@ -1,5 +1,6 @@
 ---
 import { getAlternatePath, type Locale } from "../../lib/i18n/config";
+import { useTranslations } from "../../lib/i18n";
 
 interface Props {
   locale: Locale;
@@ -8,6 +9,7 @@ interface Props {
 }
 
 const { locale, currentPath, variant = "header" } = Astro.props as Props;
+const t = useTranslations(locale);
 
 const enPath = getAlternatePath(currentPath, "en");
 const frPath = getAlternatePath(currentPath, "fr");
@@ -16,7 +18,7 @@ const isEn = locale === "en";
 const isFr = locale === "fr";
 ---
 
-<div class:list={["lang-switcher", variant === "mobile" && "lang-switcher--mobile", variant === "toggle" && "lang-toggle"]} role="group" aria-label="Language switcher">
+<div class:list={["lang-switcher", variant === "mobile" && "lang-switcher--mobile", variant === "toggle" && "lang-toggle"]} role="group" aria-label={t.nav.langSwitcher}>
   {variant === "toggle" && (
     <a
       href={isEn ? frPath : enPath}

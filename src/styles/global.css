@@ -197,6 +197,14 @@ button, input, textarea, select { font: inherit; }
   pointer-events: none;
 }
 .to-top:not([hidden]) { pointer-events: auto; }
+/* The .to-top rule above sets display: grid, which beats the browser's
+   built-in [hidden] display: none, so the button sat in the tab order
+   while invisible (live-verified 2026-12-03: the 113th Tab from the top
+   of the home page landed on it). Restore hidden as the source of
+   truth, same pattern as .nav-mega[hidden]. */
+.to-top[hidden] {
+  display: none;
+}
 .to-top.is-visible { opacity: 1; transform: none; }
 .to-top:hover { background: var(--paper-3); }
 .to-top:focus-visible { outline: 2px solid var(--focus-outline); outline-offset: 2px; }
