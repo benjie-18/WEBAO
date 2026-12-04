@@ -215,6 +215,31 @@ test('ads-onboarding: partial save answers complete:false with the variant floor
   assert.equal(fullBody.ads.status, 'setup');
 });
 
+test('ads-onboarding: an untouched trade select saves no trade (empty placeholder)', async () => {
+  // The trade select opens on an empty placeholder, so a client who never
+  // touches it sends trade:"" and the save must not record a trade: the
+  // old select defaulted to Plumbing, which counted the form complete
+  // with the wrong trade and would have built the wrong launch packet.
+  const memory = memoryKV();
+  const env = envOf(memory.kv, {});
+  const client = await createClient(memory.kv, { email: 'ads@example.ca', items: ['ads-starter-month'], source: 'stripe' });
+  const headers = await sessionFor(memory, client.id);
+
+  const res = await handlePortalAdsOnboarding(apiRequest('/api/portal/ads-onboarding', {
+    trade: '',
+    serviceArea: 'Montreal',
+    monthlyBudget: 800,
+    leadEmail: 'leads@example.ca',
+    websiteUrl: 'https://patplumbing.ca',
+  }, { headers }), env);
+  const out = await bodyOf(res);
+  assert.equal(out.ok, true);
+  assert.equal(out.ads.complete, false);
+  assert.equal('trade' in (out.ads.onboarding || {}), false);
+  const stored = await getClient(memory.kv, client.id);
+  assert.equal(stored!.ads?.onboarding?.trade, undefined);
+});
+
 test('claim: a paid Stripe session signs in, an unpaid one does not', async () => {
   const memory = memoryKV();
   await seedClient(memory);

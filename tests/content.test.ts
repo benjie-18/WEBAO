@@ -1015,6 +1015,26 @@ test('the portal names what is still missing after a partial save, and shows the
   assert.ok(portal.includes('adsBudgetPattern: "Budget publicitaire mensuel (min {n} $)"'), 'the FR budget pattern takes the real floor');
   assert.ok(portal.includes('data-portal-changes-note rows="3" placeholder={copy.reviewNotePh} aria-label={copy.reviewNotePh}'), 'the review-changes note has an accessible name');
   assert.ok(portal.includes('client.business !== client.email'), 'the identity line does not repeat the email when no business name is set');
+  // The ads trade select used to open on Plumbing: the first option was
+  // selected by default, so a client who never touched it saved the wrong
+  // trade and the form counted itself complete. It now opens on an empty
+  // placeholder, and the "Still needed" label reads only the label text:
+  // the select's option text would otherwise leak into the line.
+  assert.ok(portal.includes('<option value="">{copy.adsTradePh}</option>'), 'the ads trade select opens on an empty placeholder');
+  assert.ok(portal.includes('adsTradePh: "Select your trade"'), 'the EN trade placeholder exists');
+  assert.ok(portal.includes('adsTradePh: "Choisissez votre métier"'), 'the FR trade placeholder exists');
+  assert.ok(portal.includes('first.nodeType === 3 ? first.textContent : label.textContent'), 'the ads missing-field label reads the label text, not the select options');
+  // The billing line showed the raw Stripe enum ("past_due"), unlocalized
+  // jargon next to the localized "Billing" label. It now shows a
+  // localized label, falling back to the raw value for an unknown status.
+  assert.ok(portal.includes('data-portal-msg-billing-past-due'), 'the billing status has a localized label template');
+  assert.ok(portal.includes('billingStatus: { active: "Active", past_due: "Past due", canceled: "Canceled", incomplete: "Incomplete", "one-time": "One-time", none: "None" }'), 'the EN billing labels exist');
+  assert.ok(portal.includes('billingStatus: { active: "Actif", past_due: "En retard", canceled: "Annulé", incomplete: "Incomplet", "one-time": "Paiement unique", none: "Aucune" }'), 'the FR billing labels exist');
+  assert.ok(portal.includes('msg("[data-portal-msg-billing-" + client.billingStatus + "]") || client.billingStatus'), 'the billing line falls back to the raw status for an unknown value');
+  // The review-changes toggle gave no state to a screen reader and left
+  // focus on the button when the note field opened.
+  assert.ok(portal.includes('data-portal-changes-toggle aria-expanded="false"'), 'the review-changes toggle starts collapsed');
+  assert.ok(portal.includes('changesToggle.setAttribute("aria-expanded", String(!box.hidden))'), 'the toggle announces its open state');
 });
 
 test('the portal survives a dropped connection, guards the ads save, and says what a blank review note needs', () => {

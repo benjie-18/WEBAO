@@ -48,6 +48,7 @@ const copy = fr
       stageNames: { onboarding: "Démarrage", build: "Conception", review: "Révision", live: "En ligne" },
       pausedNote: "Votre projet est en pause. Écrivez à support@webao.ca pour le relancer.",
       billing: "Facturation",
+      billingStatus: { active: "Actif", past_due: "En retard", canceled: "Annulé", incomplete: "Incomplet", "one-time": "Paiement unique", none: "Aucune" },
       reviewTitle: "Votre site est prêt à réviser",
       reviewBody: "Jetez un œil à l'aperçu. S'il vous convient, approuvez-le et votre site sera publié. Quelque chose à corriger ? Dites-le-nous.",
       reviewButton: "Voir l'aperçu",
@@ -68,6 +69,7 @@ const copy = fr
       adsStLive: "Vos campagnes sont en ligne",
       adsStPaused: "Campagnes en pause",
       adsTrade: "Métier",
+      adsTradePh: "Choisissez votre métier",
       adsServices: "Vos services",
       adsTrades: [["plumbing", "Plomberie"], ["electrical", "Électricité"], ["hvac", "Chauffage et climatisation"], ["painting", "Peinture"], ["renovation", "Rénovation"], ["general", "Services généraux"]],
       adsRadius: "Rayon autour de votre zone (km)",
@@ -154,6 +156,7 @@ const copy = fr
       stageNames: { onboarding: "Start-up", build: "Build", review: "Review", live: "Live" },
       pausedNote: "Your project is paused. Write to support@webao.ca to restart it.",
       billing: "Billing",
+      billingStatus: { active: "Active", past_due: "Past due", canceled: "Canceled", incomplete: "Incomplete", "one-time": "One-time", none: "None" },
       reviewTitle: "Your website is ready for review",
       reviewBody: "Take a look at the preview. If it looks right, approve it and your site goes live. Anything off? Tell us what to change.",
       reviewButton: "View the preview",
@@ -174,6 +177,7 @@ const copy = fr
       adsStLive: "Your campaigns are live",
       adsStPaused: "Campaigns paused",
       adsTrade: "Trade",
+      adsTradePh: "Select your trade",
       adsServices: "Your services",
       adsTrades: [["plumbing", "Plumbing"], ["electrical", "Electrical"], ["hvac", "Heating and cooling"], ["painting", "Painting"], ["renovation", "Renovation"], ["general", "General services"]],
       adsRadius: "Radius around your area (km)",
@@ -295,7 +299,7 @@ const supportHref = fr ? "/fr/soutien" : "/support";
           <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
             <a class="btn btn--primary" data-portal-preview target="_blank" rel="noopener" href="#">{copy.reviewButton}</a>
             <button type="button" class="btn btn--primary" data-portal-approve>{copy.reviewApprove}</button>
-            <button type="button" class="btn btn--ghost" data-portal-changes-toggle>{copy.reviewChanges}</button>
+            <button type="button" class="btn btn--ghost" data-portal-changes-toggle aria-expanded="false">{copy.reviewChanges}</button>
           </div>
           <div data-portal-changes hidden style="margin-top:14px;">
             <label style="display:grid; gap:6px; font-size:14px; font-weight:600;">
@@ -388,6 +392,7 @@ const supportHref = fr ? "/fr/soutien" : "/support";
           <form data-portal-ads-form style="display:grid; gap:14px;">
             <label style="display:grid; gap:6px; font-size:14px; font-weight:600;">{copy.adsTrade}
               <select data-ads-f="trade" style="padding:11px 12px; border-radius:10px; border:1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size:15px;">
+                <option value="">{copy.adsTradePh}</option>
                 {copy.adsTrades.map(([value, label]) => <option value={value}>{label}</option>)}
               </select>
             </label>
@@ -496,6 +501,12 @@ const supportHref = fr ? "/fr/soutien" : "/support";
 <span hidden data-portal-msg-ads-st-live>{copy.adsStLive}</span>
 <span hidden data-portal-msg-ads-st-paused>{copy.adsStPaused}</span>
 <span hidden data-portal-msg-ads-budget>{copy.adsBudgetPattern}</span>
+<span hidden data-portal-msg-billing-active>{copy.billingStatus.active}</span>
+<span hidden data-portal-msg-billing-past-due>{copy.billingStatus.past_due}</span>
+<span hidden data-portal-msg-billing-canceled>{copy.billingStatus.canceled}</span>
+<span hidden data-portal-msg-billing-incomplete>{copy.billingStatus.incomplete}</span>
+<span hidden data-portal-msg-billing-one-time>{copy.billingStatus["one-time"]}</span>
+<span hidden data-portal-msg-billing-none>{copy.billingStatus.none}</span>
 <span hidden data-portal-msg-ads-saved>{copy.adsSaved}</span>
 <span hidden data-portal-msg-ads-noleads>{copy.adsNoLeads}</span>
 <span hidden data-portal-msg-ads-booked>{copy.adsBooked}</span>
@@ -594,7 +605,14 @@ const supportHref = fr ? "/fr/soutien" : "/support";
       identity.textContent = client.business && client.business !== client.email
         ? client.business + " · " + client.email
         : client.email;
-      root.querySelector("[data-portal-billing]").textContent = client.billingStatus || "";
+      // The billing status used to render as the raw Stripe enum
+      // ("past_due"): unlocalized jargon next to the localized "Billing"
+      // label. Show the localized label, falling back to the raw value
+      // for a status with no label yet.
+      var billingText = client.billingStatus
+        ? msg("[data-portal-msg-billing-" + client.billingStatus + "]") || client.billingStatus
+        : "";
+      root.querySelector("[data-portal-billing]").textContent = billingText;
       var order = ["onboarding", "build", "review", "live"];
       var idx = order.indexOf(client.stage);
       root.querySelectorAll("[data-portal-stage]").forEach(function (li) {
@@ -869,9 +887,12 @@ const supportHref = fr ? "/fr/soutien" : "/support";
       });
     });
 
-    root.querySelector("[data-portal-changes-toggle]").addEventListener("click", function () {
+    var changesToggle = root.querySelector("[data-portal-changes-toggle]");
+    changesToggle.addEventListener("click", function () {
       var box = root.querySelector("[data-portal-changes]");
       box.hidden = !box.hidden;
+      changesToggle.setAttribute("aria-expanded", String(!box.hidden));
+      if (!box.hidden) root.querySelector("[data-portal-changes-note]").focus();
     });
 
     root.querySelector("[data-portal-changes-send]").addEventListener("click", function () {
@@ -947,7 +968,14 @@ const supportHref = fr ? "/fr/soutien" : "/support";
     function adsFieldLabel(key) {
       var el = root.querySelector('[data-ads-f="' + key + '"]');
       var label = el && el.closest("label");
-      return label ? label.textContent.replace(/\s*\*\s*$/, "").trim() : key;
+      if (!label) return key;
+      // The label's own text only: the trade label wraps a <select>, whose
+      // option text would otherwise leak into the "Still needed: ..." line
+      // ("TradeSelect your tradePlumbingElectrical…"). Text inputs and
+      // textareas carry no text, so firstChild is the label text for them.
+      var first = label.firstChild;
+      var text = first && first.nodeType === 3 ? first.textContent : label.textContent;
+      return text.replace(/\s*\*\s*$/, "").trim();
     }
     function missingAds(ads) {
       var missing = [];
