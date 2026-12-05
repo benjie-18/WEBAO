@@ -172,6 +172,67 @@ test('invoice.payment_action_required flags the client; invoice.paid clears it',
   assert.equal(cleared?.billingStatus, 'active');
 });
 
+test('a redelivered older invoice.payment_action_required does not re-flag after invoice.paid', async () => {
+  // Billing events apply in event order only: the action-required event
+  // below is older than the invoice.paid the client already processed,
+  // so it must be dropped instead of re-setting the flag (and re-showing
+  // the portal "Confirm my payment" banner) for an invoice already paid.
+  const memory = memoryKV();
+  const client = await createClient(memory.kv, {
+    email: 'owner@example.ca',
+    stripeCustomerId: 'cus_123',
+    billingStatus: 'active',
+  });
+  const actionRes = await sendEvent(memory, {
+    id: 'evt_action_2',
+    type: 'invoice.payment_action_required',
+    created: 1792800000,
+    data: {
+      object: {
+        id: 'in_123',
+        customer: 'cus_123',
+        customer_email: 'owner@example.ca',
+        hosted_invoice_url: 'https://invoice.stripe.com/i/in_123',
+      },
+    },
+  });
+  assert.equal(actionRes.status, 200);
+  const flagged = await getClient(memory.kv, client.id);
+  assert.equal(flagged?.paymentActionRequired?.invoiceId, 'in_123');
+
+  const paidRes = await sendEvent(memory, {
+    id: 'evt_paid_2',
+    type: 'invoice.paid',
+    created: 1792800100,
+    data: {
+      object: { id: 'in_123', customer: 'cus_123', customer_email: 'owner@example.ca' },
+    },
+  });
+  assert.equal(paidRes.status, 200);
+  const cleared = await getClient(memory.kv, client.id);
+  assert.equal(cleared?.paymentActionRequired, undefined);
+
+  // Same action-required event, redelivered under a new event id after
+  // the payment: the dedupe key cannot catch it, the stale-event guard must.
+  const redeliveredRes = await sendEvent(memory, {
+    id: 'evt_action_2b',
+    type: 'invoice.payment_action_required',
+    created: 1792800000,
+    data: {
+      object: {
+        id: 'in_123',
+        customer: 'cus_123',
+        customer_email: 'owner@example.ca',
+        hosted_invoice_url: 'https://invoice.stripe.com/i/in_123',
+      },
+    },
+  });
+  assert.equal(redeliveredRes.status, 200);
+  const after = await getClient(memory.kv, client.id);
+  assert.equal(after?.paymentActionRequired, undefined, 'stale redelivery must not re-flag');
+  assert.equal(after?.billingStatus, 'active');
+});
+
 function followupsRequest(secret: string | null): Request {
   return new Request('https://webao.ca/api/internal/abandoned-followups', {
     method: 'POST',

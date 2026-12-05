@@ -17,7 +17,7 @@ interface Captured {
 /** Run the handler with a stubbed Stripe API that echoes priced line items. */
 async function call(
   body: unknown,
-  options: { env?: Record<string, unknown>; origin?: string | null; lineItems?: unknown[] } = {},
+  options: { env?: Record<string, unknown>; origin?: string | null; referer?: string; lineItems?: unknown[] } = {},
 ) {
   const calls: Captured[] = [];
   const originalFetch = globalThis.fetch;
@@ -56,6 +56,7 @@ async function call(
       headers: {
         'content-type': 'application/json',
         ...(options.origin === null ? {} : { origin: options.origin ?? 'https://webao.ca' }),
+        ...(options.referer ? { referer: options.referer } : {}),
       },
       body: JSON.stringify(body),
     });
@@ -230,6 +231,31 @@ test('the checkout language follows the posted locale even without a referer', a
   assert.equal(calls[0].params.get('metadata[lang]'), 'fr');
   const en = await call({ locale: 'en', items: [{ key: 'launch-month' }] });
   assert.equal(en.calls[0].params.get('metadata[lang]'), 'en');
+});
+
+test('an explicit locale wins over the referer; the referer is only the fallback', async () => {
+  // An explicit "en" used to lose to a /fr/ referer, so the buyer got a
+  // French welcome email and portal; and a caller posting no locale from
+  // a French page landed on the English success page (the old path check
+  // never fired: this route is /api/checkout/session).
+  const explicitEn = await call(
+    { locale: 'en', items: [{ key: 'launch-month' }] },
+    { referer: 'https://webao.ca/fr/checkout' },
+  );
+  assert.equal(explicitEn.calls[0].params.get('metadata[lang]'), 'en');
+  assert.equal(
+    explicitEn.calls[0].params.get('return_url'),
+    'https://webao.ca/checkout/success?session_id={CHECKOUT_SESSION_ID}',
+  );
+  const noLocaleFr = await call(
+    { items: [{ key: 'launch-month' }] },
+    { referer: 'https://webao.ca/fr/checkout' },
+  );
+  assert.equal(noLocaleFr.calls[0].params.get('metadata[lang]'), 'fr');
+  assert.equal(
+    noLocaleFr.calls[0].params.get('return_url'),
+    'https://webao.ca/fr/checkout/success?session_id={CHECKOUT_SESSION_ID}',
+  );
 });
 
 test('priced line items report what Stripe will actually charge (post-discount total)', async () => {

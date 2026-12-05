@@ -401,6 +401,12 @@ async function onPaymentActionRequired(
   // before any write.
   if (!url) return;
   const at = event.created > 0 ? event.created * 1000 : Date.now();
+  // Billing events apply in event order only: a redelivered older event
+  // must never re-flag a client whose newer invoice.paid already cleared
+  // it (same guard as onInvoice/onSubscription). This is a flag, not a
+  // billing-state transition, so it does not stamp lastBillingEventAt:
+  // stamping it could drop a later-arriving older invoice.paid.
+  if (client.lastBillingEventAt && at < client.lastBillingEventAt) return;
   client.paymentActionRequired = { invoiceId: str(inv.id), url, at };
   await saveClient(kv, client);
   const fr = client.lang === "fr";

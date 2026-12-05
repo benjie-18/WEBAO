@@ -264,9 +264,6 @@ export async function handleCheckoutSession(req: Request, env: Env): Promise<Res
     if (lineItems.length === 0) {
       return json({ ok: false, error: "No valid items in cart" }, 400);
     }
-    if (lineItems.length > MAX_RECURRING_ITEMS + MAX_ONE_TIME_ITEMS) {
-      return err(`Too many items (max ${MAX_RECURRING_ITEMS + MAX_ONE_TIME_ITEMS})`, 400);
-    }
   } else {
     // Legacy path: /start and /fr/commencer post customer details only.
     if (!legacyPriceId) {
@@ -306,7 +303,16 @@ export async function handleCheckoutSession(req: Request, env: Env): Promise<Res
 
   const url = new URL(req.url);
   const origin = `${url.protocol}//${url.host}`;
-  const isFr = url.pathname.startsWith("/fr/") || body.locale === "fr";
+  // The buyer's language: the checkout page posts its locale directly, so
+  // prefer it; the referer is the fallback for callers that do not send
+  // one. An explicit "en" used to lose to a /fr/ referer, and the old
+  // path check below never fired (this route is /api/checkout/session),
+  // so a caller posting no locale from a French page landed on the
+  // English success page. Both are fixed by resolving once, here.
+  const referer = req.headers.get("referer") || "";
+  const lang =
+    body.locale === "fr" ? "fr" : body.locale === "en" ? "en" : referer.includes("/fr/") ? "fr" : "en";
+  const isFr = lang === "fr";
   const returnPath = isFr ? "/fr/checkout/success" : "/checkout/success";
   const mode = recurring.length > 0 ? "subscription" : "payment";
 
@@ -352,12 +358,10 @@ export async function handleCheckoutSession(req: Request, env: Env): Promise<Res
   // Which products this session was built from, for the Stripe dashboard.
   params.set("metadata[items]", lineItems.map((item) => item.key).join(",").slice(0, 480));
   // The buyer's language, read back by the webhook (welcome email, and the
-  // abandoned-checkout follow-up if the session expires): the checkout page
-  // posts its locale directly, so prefer it; the referer is the fallback
-  // for callers that do not send one. A stripped referer used to default
-  // a French buyer to English mail.
-  const referer = req.headers.get("referer") || "";
-  params.set("metadata[lang]", body.locale === "fr" || referer.includes("/fr/") ? "fr" : "en");
+  // abandoned-checkout follow-up if the session expires). Resolved above:
+  // the posted locale wins, the referer is only the fallback. A stripped
+  // referer used to default a French buyer to English mail.
+  params.set("metadata[lang]", lang);
 
   let stripeRes: Response;
   try {
