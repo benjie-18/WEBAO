@@ -658,7 +658,7 @@ const fr = {
     whyReceptionist: "Ne manquez plus jamais un appel : répond comme votre entreprise, prend les messages et les coordonnées de rappel.",
     whyOnlineReceptionist: "Répond aux visiteurs de votre site en tout temps, à partir de vos propres questions fréquentes.",
     whyFollowup: "Texte les appels manqués et relance les soumissions jusqu'à réponse.",
-    whyAiPack: "Les trois services ensemble, pour 99,98 $/mois de moins qu'achetés séparément.",
+    whyAiPack: "Les trois services ensemble, pour 149,98 $/mois de moins qu'achetés séparément.",
     whyGrowthEngine: "Le tout : un site plus grand, le référencement local, les avis, et un test publicitaire Meta.",
     compare: "Comparer tous les forfaits →",
   },

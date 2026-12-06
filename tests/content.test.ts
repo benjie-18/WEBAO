@@ -556,6 +556,12 @@ test('the AI Pack saving is the sum of its three services', () => {
     assert.equal(ai.packIndividualValue, `${fmt(individual)}${suffix}`, `the ${name} pack card states the summed individual value`);
     assert.equal(ai.packMonthlySaving, `${fmt(individual - pack)}${suffix}`, `the ${name} pack card states the real monthly saving`);
   }
+  // The estimator's AI Pack line said the same stale C$99.98 saving:
+  // the quiz recommends the pack with whyAiPack, so it states the real
+  // saving too, in each locale's format.
+  const saving = individual - pack;
+  assert.ok(en.estimator.whyAiPack.includes(`C$${(saving / 100).toFixed(2)}/mo`), 'the EN estimator states the real AI Pack saving');
+  assert.ok(fr.estimator.whyAiPack.includes(`${(saving / 100).toFixed(2).replace('.', ',')} $/mois`), 'the FR estimator states the real AI Pack saving');
   // The two dead pricing keys are gone: the card prices the single
   // channel from metaPrice/bothPrice, and the chooser has no Services pill.
   for (const [name, dict] of [['en', en], ['fr', fr]] as const) {

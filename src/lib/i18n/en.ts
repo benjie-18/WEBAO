@@ -655,7 +655,7 @@ const en = {
     whyReceptionist: "Never miss a call again: answers as your business, takes messages and callback details.",
     whyOnlineReceptionist: "Answers visitors on your site around the clock, from your own FAQs.",
     whyFollowup: "Texts back missed calls and chases quotes until they answer.",
-    whyAiPack: "All three services together, for C$99.98/mo less than buying them separately.",
+    whyAiPack: "All three services together, for C$149.98/mo less than buying them separately.",
     whyGrowthEngine: "The whole thing: a bigger site, Local SEO, reviews, and a Meta ads test.",
     compare: "Compare all plans →",
   },
