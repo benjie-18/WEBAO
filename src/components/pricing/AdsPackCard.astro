@@ -173,6 +173,7 @@ const selected = variants[0];
     data-type="bundle"
     data-choose-template={t.pricing.plans.choose}
     data-chosen-template={t.pricing.plans.chosen}
+    data-add-template={t.cart.add}
     aria-label={t.cart.add.replace("{name}", selected.name)}
     title={t.cart.add.replace("{name}", selected.name)}
     aria-pressed="false"
@@ -234,6 +235,18 @@ const selected = variants[0];
           ctaLabel.dataset.added = chosenTpl.replace("{name}", input.dataset.name || "");
           ctaLabel.textContent = monthText;
         }
+        // The accessible name tracks the channel too. The cart layer only
+        // rebuilds aria-label/title on a cart change, and switching
+        // channels with no Ads variant in the cart changes nothing in the
+        // cart — so without this the button kept announcing the old
+        // channel ("Add Ads Packages (Meta + Google) to cart" after
+        // picking Meta). When a variant IS in the cart, the swap below
+        // dispatches a cart change and the cart layer overwrites this
+        // with the matching Remove label.
+        var addTpl = (btn as HTMLElement).dataset.addTemplate || "Add {name} to cart";
+        var addLabel = addTpl.replace("{name}", input.dataset.name || "");
+        btn.setAttribute("aria-label", addLabel);
+        btn.title = addLabel;
       }
       try {
         var raw = window.localStorage.getItem("webao_cart_v1");

@@ -873,7 +873,7 @@ const fr = {
           { label: "Résiliation", text: "préavis de 30 jours. Le préavis peut être donné pendant la durée initiale; la résiliation prend effet au plus tôt à la fin de la durée initiale." },
           { label: "Forfaits prépayés annuels", text: "ont une durée initiale de 12 mois, puis se poursuivent au mois." },
           { label: "Options", text: "suivent les mêmes conditions. Les options exigent un forfait de base actif et prennent fin avec le forfait de base." },
-          { label: "Page supplémentaire", text: "est un frais unique et n'est assujettie à aucune durée." },
+          { label: "Page supplémentaire", text: "est un paiement unique et n'est assujettie à aucune durée." },
           { text: "Sans frais d'installation." },
         ],
       },

@@ -322,12 +322,14 @@ test('the contact form names the field that failed, and the start page controls 
   assert.notEqual(en.contact.form.errConsent, fr.contact.form.errConsent, 'the consent error is translated');
   // Live-measured 2026-11-28 on /start: the branch chips are 38px and
   // the billing toggle 40px, below the site's 44px minimum (plan rows are
-  // 48px+, the submit button 45px). The billing rule is scoped to this
-  // page so the pricing page is untouched.
+  // 48px+, the submit button 45px). The chips keep their scoped rule;
+  // the billing toggle now meets the minimum in the shared global rule
+  // (the 2026-12-07 pricing batch), so the scoped override is gone.
   const startPage = read('src/components/pages/StartPage.astro');
   const chipBlock = /\.branch-chip \{[^}]*\}/.exec(startPage)?.[0] ?? '';
   assert.match(chipBlock, /min-height:\s*44px/, 'the branch chips are 44px tall');
-  const billingBlock = /\.sel-billing \.billing-opt \{[^}]*\}/.exec(startPage)?.[0] ?? '';
+  const css = read('src/styles/global.css');
+  const billingBlock = /\.billing-opt \{[^}]*\}/.exec(css)?.[0] ?? '';
   assert.match(billingBlock, /min-height:\s*44px/, 'the start billing toggle is 44px tall');
 });
 
@@ -461,6 +463,36 @@ test('the pricing chooser has no Services pill: Ads, Web and Services only', () 
     assert.ok(page.includes(`data-service-pill="${pill}"`), `the ${pill} pill is still there`);
   }
   assert.ok(page.includes('var order = ["ads", "web", "ai"];'), 'arrow keys walk Ads, Web, AI');
+});
+
+test('the billing toggle meets the 44px touch target, and the Extra Page term uses no singular "frais"', () => {
+  // The shared billing toggle rendered 40px tall on /pricing and
+  // /fr/tarifs (live-measured 2026-12-07, both locales): 9px padding
+  // around a 0.9rem line at 1.5 line-height. The start page already
+  // worked around it with a scoped min-height; the shared rule now
+  // carries the 44px minimum itself (asserted in the Nov 28 test), so
+  // the scoped override is gone.
+  const start = read('src/components/pages/StartPage.astro');
+  assert.ok(!start.includes('.sel-billing .billing-opt'), 'no scoped billing-opt override left on the start page');
+  // "frais" is plural-only: the FR terms note for the Extra Page add-on
+  // said "est un frais unique". Same class as the homepage, service
+  // pages and guides batches.
+  const fr = read('src/lib/i18n/fr.ts');
+  assert.ok(!fr.includes('un frais unique'), 'no singular "frais" left for the Extra Page term');
+  assert.ok(fr.includes('est un paiement unique'), 'the Extra Page term says "un paiement unique"');
+});
+
+test('the Ads Pack CTA announces the picked channel', () => {
+  // Switching channels updated the card price and the visible CTA label
+  // but left aria-label/title on the old channel: with no Ads variant
+  // in the cart, no cart change fires, so the cart layer never rebuilt
+  // the accessible name (live-verified 2026-12-07: "Add Ads Packages
+  // (Meta + Google) to cart" stayed after picking Meta). The channel
+  // handler now rewrites the accessible name from the add template.
+  const card = read('src/components/pricing/AdsPackCard.astro');
+  assert.ok(card.includes('data-add-template={t.cart.add}'), 'the CTA carries the add template');
+  assert.ok(card.includes('btn.setAttribute("aria-label", addLabel)'), 'the channel handler rewrites the aria-label');
+  assert.ok(card.includes('btn.title = addLabel;'), 'the channel handler rewrites the title');
 });
 
 test('the Ads Starter trial is always visible in the Ads card', () => {

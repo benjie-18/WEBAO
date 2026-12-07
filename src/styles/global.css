@@ -1305,6 +1305,7 @@ html.theming *::after {
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
+  min-height: 44px;
   padding: 9px 18px;
   border: 0;
   border-radius: 999px;
