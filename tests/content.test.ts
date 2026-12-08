@@ -66,6 +66,30 @@ test('every visible demo is live, so the catalog links each card to its microsit
   assert.equal(page.includes('data-demo-tone'), false, 'no toast-only data attribute remains');
 });
 
+test('the demo count reads singular for one result', () => {
+  // A filtered catalog with one match used to print "1 demos" / "1 DÉMOS":
+  // the count template had no singular form (live-verified on /fr/demos,
+  // "musique" and "beauté" both showed "1 DÉMOS").
+  for (const [locale, dict, singular] of [
+    ['en', en, '{count} demo'],
+    ['fr', fr, '{count} démo'],
+  ] as const) {
+    assert.equal(dict.demos.searchCountOne, singular, `${locale} singular count template`);
+    assert.notEqual(dict.demos.searchCountOne, dict.demos.searchCount, `${locale} singular differs from plural`);
+    assert.match(dict.demos.searchCountOne, /\{count\}/, `${locale} singular template keeps the placeholder`);
+  }
+  const page = read('src/components/pages/DemosPage.astro');
+  assert.ok(page.includes('data-search-count-one-template'), 'the singular template reaches the page script');
+  assert.ok(
+    page.includes('visible === 1 ? countOneTemplate : countTemplate'),
+    'filtering picks the singular template for one visible card',
+  );
+  assert.ok(
+    page.includes('visibleDemos.length === 1 ? t.demos.searchCountOne : t.demos.searchCount'),
+    'the server render picks the singular template for one demo',
+  );
+});
+
 test('every demo has an English and a French page on disk', () => {
   for (const demo of demos) {
     for (const path of [`src/pages/demos/${demo.id}.astro`, `src/pages/fr/demos/${demo.id}.astro`]) {

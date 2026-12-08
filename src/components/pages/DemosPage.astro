@@ -1,7 +1,6 @@
 ---
 import { useTranslations, localizedPaths, getDemos, type Locale } from "../../lib/i18n";
 import { styleFamilies, getDemoFamily, tradeFilters, liveDemoIds } from "../../lib/demos";
-import { sortCatalogForFallback } from "../../lib/demo-order";
 import QuickLook from "../demos/QuickLook.astro";
 
 interface Props {
@@ -20,9 +19,9 @@ const visibleDemos = demos.filter((d) => !hiddenDemos.has(d.id));
 // Canonical catalog index, so the shared session shuffle rebuilds the same
 // input even when the static fallback shows the pinned demos first.
 const catalogIndex = new Map(visibleDemos.map((d, i) => [d.id, i]));
-// Static fallback order: the moving demos lead while their one-week pin is
-// active, then the rest in canonical order.
-const displayDemos = sortCatalogForFallback(visibleDemos);
+// Static fallback order is the canonical order: the one-week moving-demo
+// pin expired 2026-11-16 and is gone, so nothing leads the list any more.
+const displayDemos = visibleDemos;
 const demoHref = (id: string) => `${paths.demos}/${id}`;
 
 // Style families for the filter: broad, plain-language groups
@@ -45,7 +44,7 @@ const families = styleFamilies;
       <label class="search">
         <span aria-hidden="true">⌕</span>
         <input id="search" type="search" placeholder={t.demos.searchPlaceholder} autocomplete="off" aria-label={t.common.search} />
-        <span class="mono" style="font-size:11px; color: var(--muted); white-space:nowrap;" data-count>{t.demos.searchCount.replace("{count}", String(visibleDemos.length))}</span>
+        <span class="mono" style="font-size:11px; color: var(--muted); white-space:nowrap;" data-count>{(visibleDemos.length === 1 ? t.demos.searchCountOne : t.demos.searchCount).replace("{count}", String(visibleDemos.length))}</span>
       </label>
       <div class="filters" role="group" aria-label={t.demos.styleLabel}>
         <button class="chip chip--active" data-filter="All" aria-pressed="true">{t.demos.allStyles}</button>
@@ -544,7 +543,7 @@ const families = styleFamilies;
   </div>
 </section>
 
-<div id="demo-i18n" hidden data-search-count-template={t.demos.searchCount}></div>
+<div id="demo-i18n" hidden data-search-count-template={t.demos.searchCount} data-search-count-one-template={t.demos.searchCountOne}></div>
 
 <script>
   import { applyDemoOrderToCatalog, getDemoOrderSeed } from "../../lib/demo-order";
@@ -595,6 +594,7 @@ const families = styleFamilies;
     const clearBtn = document.getElementById('clear');
     const i18nEl = document.getElementById('demo-i18n');
     const countTemplate = i18nEl?.getAttribute('data-search-count-template') || '{count} demos';
+    const countOneTemplate = i18nEl?.getAttribute('data-search-count-one-template') || '{count} demo';
     let activeStyle = 'All';
     let activeTrade = 'All';
     let query = '';
@@ -627,7 +627,7 @@ const families = styleFamilies;
       });
       if (empty) (empty as HTMLElement).hidden = visible !== 0;
       const count = document.querySelector('[data-count]');
-      if (count) count.textContent = countTemplate.replace('{count}', String(visible));
+      if (count) count.textContent = (visible === 1 ? countOneTemplate : countTemplate).replace('{count}', String(visible));
     }
 
     if (search) {

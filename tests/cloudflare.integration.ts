@@ -8,7 +8,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { unstable_dev } from 'wrangler';
-import { isDemoPinActive } from '../src/lib/demo-order';
 
 const image = Buffer.from(readFileSync(new URL('./fixtures/image.jpg.b64', import.meta.url), 'utf8'), 'base64');
 const paths = ['/demos/tactile/01.jpg', '/carousel/tactile.jpg'];
@@ -438,12 +437,11 @@ test('built pages carry the full SEO head', () => {
   const itemListJson = /<script type="application\/ld\+json">(\{"@context":"https:\/\/schema\.org","@type":"ItemList".*?)<\/script>/s.exec(catalog)?.[1];
   assert.ok(itemListJson, 'catalog ItemList script is present');
   const itemList = JSON.parse(itemListJson!) as { itemListElement: Array<{ position: number; name: string; url: string }> };
-  // The static list follows the static fallback order: the moving demos lead
-  // while their one-week pin is active, then the standing first demos return.
-  const pinned = isDemoPinActive();
-  assert.equal(itemList.itemListElement[0].name, pinned ? 'Déménagement Boréal' : 'Noctua');
-  assert.equal(itemList.itemListElement[1].name, pinned ? 'Déménagement Rive-Nord' : 'Lisière');
-  assert.equal(itemList.itemListElement[0].url, pinned ? 'https://webao.ca/demos/boreal/' : 'https://webao.ca/demos/noctua/');
+  // The static list follows the static fallback order: the standing first
+  // demos lead (the one-week moving-demo pin expired 2026-11-16 and is gone).
+  assert.equal(itemList.itemListElement[0].name, 'Noctua');
+  assert.equal(itemList.itemListElement[1].name, 'Lisière');
+  assert.equal(itemList.itemListElement[0].url, 'https://webao.ca/demos/noctua/');
   assert.equal(itemList.itemListElement.every((item, i) => item.position === i + 1), true);
 
   // Sources: breadcrumb wired through the new pageKey.
@@ -602,20 +600,13 @@ test('built demo surfaces keep cacheable fallback order and canonical shuffle in
     dom.window.close();
     return result;
   };
-  // The static fallback order follows the one-week moving-demo pin while it
-  // is active: boreal and rive-nord first, then the rest in canonical order.
-  // data-demo-index always stays canonical, so the client shuffle input is
-  // identical on both surfaces either way.
-  const pinned = isDemoPinActive();
-  const rest = canonical.filter((id) => !['boreal', 'rive-nord'].includes(id));
-  const catalogOrder = pinned ? ['boreal', 'rive-nord', ...rest] : canonical;
+  // The static fallback order: the catalog is canonical, the carousel leads
+  // with the standing pins and nora last. data-demo-index always stays
+  // canonical, so the client shuffle input is identical on both surfaces.
+  const catalogOrder = canonical;
   const standingPins = ['noctua', 'lisiere', 'studio-reve'];
-  const panelRest = pinned
-    ? canonical.filter((id) => !['boreal', 'rive-nord', ...standingPins, 'nora'].includes(id))
-    : canonical.filter((id) => ![...standingPins, 'nora'].includes(id));
-  const panelOrder = pinned
-    ? ['boreal', 'rive-nord', ...standingPins, ...panelRest, 'nora']
-    : [...standingPins, ...panelRest, 'nora'];
+  const panelRest = canonical.filter((id) => ![...standingPins, 'nora'].includes(id));
+  const panelOrder = [...standingPins, ...panelRest, 'nora'];
   for (const file of ['dist/client/demos/index.html', 'dist/client/fr/demos/index.html']) {
     const html = readFileSync(file, 'utf-8');
     const cards = ids(html, '#demo-grid [data-demo-id]');

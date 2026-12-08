@@ -1403,6 +1403,7 @@ const fr = {
     },
     searchPlaceholder: "Chercher des démos : essayez « métiers », « éditorial », « Laval », « haut de gamme »…",
     searchCount: "{count} démos",
+    searchCountOne: "{count} démo",
     styleLabel: "Style",
     allStyles: "Tous les styles",
     tradeLabel: "Métier",

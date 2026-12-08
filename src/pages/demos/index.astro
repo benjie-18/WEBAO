@@ -4,7 +4,6 @@ import DemosPage from "../../components/pages/DemosPage.astro";
 import { useTranslations } from "../../lib/i18n";
 import { demos } from "../../lib/demos";
 import { HIDDEN_DEMOS } from "../../lib/demo-seo";
-import { sortCatalogForFallback } from "../../lib/demo-order";
 
 const locale = "en" as const;
 const t = useTranslations(locale);
@@ -15,7 +14,7 @@ const t = useTranslations(locale);
 // visitor and cannot be represented in prerendered SEO data, so this static
 // list intentionally does not match each visitor's shuffled view.
 const visibleDemos = demos.filter((demo) => !HIDDEN_DEMOS.has(demo.id));
-const displayDemos = sortCatalogForFallback(visibleDemos);
+const displayDemos = visibleDemos;
 const itemListSchema = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "ItemList",

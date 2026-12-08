@@ -1397,6 +1397,7 @@ const en = {
     },
     searchPlaceholder: "Search demos: try “trades”, “editorial”, “Laval”, “premium”…",
     searchCount: "{count} demos",
+    searchCountOne: "{count} demo",
     styleLabel: "Style",
     allStyles: "All styles",
     tradeLabel: "Trade",
