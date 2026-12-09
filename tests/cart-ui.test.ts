@@ -25,7 +25,7 @@ const drawerAttrs = (over: Record<string, string> = {}) =>
     'data-label-empty-confirm': 'Confirm',
     'data-empty-title': 'Your cart is empty.',
     'data-empty-hint': 'Add items from the pricing page.',
-    'data-empty-starter': 'Most small businesses start with Grow (C$149.99/mo).',
+    'data-empty-starter': 'Most small businesses start with Grow ({price}).',
     'data-empty-add-grow': 'Add Grow to cart',
     'data-empty-browse-demos': 'Browse 47 demos',
     'data-demos-path': '/demos',
@@ -203,6 +203,11 @@ test('an empty cart renders the localized empty state', () => {
   assert.match(doc.querySelector('[data-cart-items]')!.textContent ?? '', /Your cart is empty\./);
   // #74: the empty drawer is a quick starter, not a void.
   assert.match(doc.querySelector('[data-cart-items]')!.textContent ?? '', /Most small businesses start with Grow \(C\$149\.99\/mo\)\./);
+  // The starter line's price comes from the catalog too, not a literal in
+  // the i18n string: the template carries {price} and the drawer fills it
+  // from the catalog, so a Grow price change cannot leave the line stale.
+  const expectedStarter = `Most small businesses start with Grow (${formatMoney(priceCentsFor('grow', 'month') ?? 0, moneyFormat(doc))}${intervalSuffix(doc, 'month')}).`;
+  assert.ok((doc.querySelector('[data-cart-items]')!.textContent ?? '').includes(expectedStarter), 'the starter line states the catalog Grow price');
   assert.equal(doc.querySelector('[data-cart-items] [data-cart-btn][data-product="grow"]')?.textContent, 'Add Grow to cart');
   // The starter button's prices come from the catalog: a Grow price change
   // used to leave the drawer adding Grow at the old price while the
@@ -842,12 +847,35 @@ test('adding a product shows the add-to-cart toast with its name', async () => {
   window.close();
 });
 
-test('removing a product does not show the add-to-cart toast', () => {
+test('removing a product hides the add-to-cart toast after its fade', async () => {
   const { doc, click, button, window } = fixture();
   click(button('grow'));
   const toast = doc.querySelector<HTMLElement>('[data-cart-toast]')!;
   assert.equal(toast.hidden, false);
   click(button('grow'));
+  // [hidden] now removes the toast from layout (and the tab order), so
+  // the hide waits out the 0.25s fade instead of cutting it: the toast
+  // is still displayed right after the click, but no longer visible.
+  assert.equal(toast.classList.contains('is-visible'), false);
+  assert.equal(toast.hidden, false);
+  await new Promise((resolve) => setTimeout(resolve, 300));
   assert.equal(toast.hidden, true);
+  window.close();
+});
+
+test('a fresh toast is not hidden by a pending hide from the last one', async () => {
+  const { doc, click, button, window } = fixture();
+  click(button('grow'));
+  const toast = doc.querySelector<HTMLElement>('[data-cart-toast]')!;
+  assert.equal(toast.hidden, false);
+  click(button('grow'));
+  assert.equal(toast.hidden, false);
+  // Add again before the 250ms delayed hide fires: the pending hide
+  // must be cancelled, or it would hide the fresh toast.
+  click(button('grow'));
+  assert.equal(toast.hidden, false);
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  assert.equal(toast.hidden, false);
+  assert.equal(toast.classList.contains('is-visible'), true);
   window.close();
 });

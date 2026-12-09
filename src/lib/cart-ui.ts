@@ -730,18 +730,24 @@ export function renderDrawer(doc: Document): void {
     const hint = label(doc, "emptyHint", "Add items from the pricing page.");
     // #74: the empty drawer is a quick starter, not a void — the most
     // common first step (Grow) plus a way to browse demos instead.
-    const starter = label(doc, "emptyStarter", "Most small businesses start with Grow (C$149.99/mo).");
+    const starter = label(doc, "emptyStarter", "Most small businesses start with Grow ({price}).");
     const addGrow = label(doc, "emptyAddGrow", "Add Grow to cart");
     const browseDemos = label(doc, "emptyBrowseDemos", "Browse 47 demos");
     const demosPath = label(doc, "demosPath", "/demos");
     // The starter button's prices come from the catalog, not literals: a
     // Grow price change used to leave the drawer adding Grow at the old
-    // price while the pricing page showed the new one.
+    // price while the pricing page showed the new one. The starter line
+    // had the same staleness in copy ("C$149.99/mo" hardcoded in the
+    // i18n string), so its price comes from the catalog too.
     const growMonth = priceCentsFor("grow", "month") ?? 14999;
     const growYear = priceCentsFor("grow", "year") ?? 149990;
+    const starterText = starter.replace(
+      "{price}",
+      formatMoney(growMonth, fmt) + intervalSuffix(doc, "month"),
+    );
     container.innerHTML = `<div class="cart-drawer-empty">${escapeHtml(title)}<br/>${escapeHtml(hint)}</div>
       <div class="cart-empty-starter">
-        <p>${escapeHtml(starter)}</p>
+        <p>${escapeHtml(starterText)}</p>
         <button type="button" class="btn btn--primary" data-cart-btn data-key="grow-month" data-product="grow" data-name="Grow" data-price-cents="${growMonth}" data-price-year="${growYear}" data-interval="month" data-type="plan" aria-label="${escapeHtml(addGrow)}">${escapeHtml(addGrow)}</button>
         <a class="btn btn--ghost" href="${escapeHtml(demosPath)}">${escapeHtml(browseDemos)}</a>
       </div>`;
@@ -981,6 +987,9 @@ function trapConflictTab(event: KeyboardEvent, doc: Document): void {
 }
 
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
+/** Pending delayed hide (see hideAddedToast): cleared when a fresh toast
+    shows, so it can never hide the new toast. */
+let toastHideTimer: ReturnType<typeof setTimeout> | null = null;
 
 /** Brief "Added X to cart" confirmation. Auto-hides after 3.5s; opening
     the drawer dismisses it immediately. */
@@ -990,6 +999,10 @@ function showAddedToast(doc: Document, name: string): void {
   const text = toast.querySelector<HTMLElement>("[data-cart-toast-text]");
   const template = toast.dataset.addedToast ?? "Added {name} to cart";
   if (text) text.textContent = template.replace("{name}", name);
+  if (toastHideTimer) {
+    clearTimeout(toastHideTimer);
+    toastHideTimer = null;
+  }
   toast.hidden = false;
   requestFrame(() => toast.classList.add("is-visible"));
   if (toastTimer) clearTimeout(toastTimer);
@@ -1000,7 +1013,13 @@ function hideAddedToast(doc: Document): void {
   const toast = doc.querySelector<HTMLElement>("[data-cart-toast]");
   if (!toast) return;
   toast.classList.remove("is-visible");
-  toast.hidden = true;
+  // [hidden] now removes the toast from layout (and the tab order), so
+  // flip it only after the 0.25s fade finishes — flipping at once would
+  // cut the fade. Same delayed-hide pattern as closeDrawer (350ms).
+  if (toastHideTimer) clearTimeout(toastHideTimer);
+  toastHideTimer = setTimeout(() => {
+    toast.hidden = true;
+  }, 250);
 }
 
 function requestFrame(fn: () => void): void {

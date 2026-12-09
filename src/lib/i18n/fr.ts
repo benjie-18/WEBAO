@@ -673,7 +673,7 @@ const fr = {
     close: "Fermer le panier",
     emptyTitle: "Votre panier est vide.",
     emptyHint: "Ajoutez des articles depuis la page des tarifs.",
-    emptyStarter: "La plupart des petites entreprises commencent avec Grow (149,99 $/mois).",
+    emptyStarter: "La plupart des petites entreprises commencent avec Grow ({price}).",
     emptyAddGrow: "Ajouter Grow au panier",
     emptyBrowseDemos: "Parcourir les 47 démos",
     addedToast: "{name} ajouté au panier",

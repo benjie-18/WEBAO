@@ -1213,8 +1213,50 @@ test('the cart drawer controls meet the 44px touch target', () => {
   assert.match(title, /margin:\s*0 60px 8px 0/, 'the conflict title clears the close button');
 });
 
-test('the conflict popup close button is labelled Close, not Close cart', () => {
-  // The popup is a dialog, not the cart: its close button used to carry
+test('hidden cart chrome stays hidden, conflict buttons wrap, and the empty-cart starter states the catalog price', () => {
+  // The badge, drawer and toast all carry the hidden attribute, but their
+  // base rules set display (inline-flex / flex), and an author display
+  // rule beats the browser's built-in [hidden] display: none — so the
+  // closed drawer stayed in the tab order (live-verified 2026-12-09:
+  // its close button and starter buttons were Tabs 151–153 with the
+  // drawer closed, the toast's button Tab 154), and the empty cart
+  // showed a "0" badge on the header cart button. The [hidden] rules
+  // below restore hidden as the source of truth, same pattern as the
+  // Dec 3 .to-top fix and the existing .cart-conflict[hidden] rule.
+  const layout = read('src/layouts/BaseLayout.astro');
+  for (const selector of ['.header-cart-count[hidden]', '.cart-drawer[hidden]', '.cart-toast[hidden]']) {
+    const at = layout.indexOf(selector);
+    assert.ok(at > 0, `${selector} rule exists`);
+    assert.match(layout.slice(at, layout.indexOf('}', at)), /display:\s*none/, `${selector} is not displayed`);
+  }
+  // The conflict popup's fix buttons are plain .btn, and .btn's nowrap +
+  // overflow: clip cut the FR "Retirer Ads Packages (Meta + Google) et
+  // passer à annuel" off at both edges (live-verified 2026-12-09, it
+  // read "etirer… …passer à annue"). The buttons now wrap like the
+  // pricing CTAs' [data-cta-label] does.
+  const actionsAt = layout.indexOf(':global(.cart-conflict-actions .btn) {');
+  assert.ok(actionsAt > 0, 'the conflict actions button rule exists');
+  const actionsBlock = layout.slice(actionsAt, layout.indexOf('}', actionsAt));
+  assert.match(actionsBlock, /white-space:\s*normal/, 'conflict buttons wrap');
+  assert.match(actionsBlock, /line-height:\s*1\.35/, 'wrapped conflict buttons keep readable leading');
+  // The empty-drawer starter line hardcoded the Grow price in the i18n
+  // string ("C$149.99/mo"), so a Grow price change would have left the
+  // line stale while the button beside it already read the catalog.
+  // The strings now carry a {price} template the drawer fills from the
+  // catalog (asserted rendered in tests/cart-ui.test.ts).
+  assert.equal(en.cart.emptyStarter, 'Most small businesses start with Grow ({price}).', 'EN starter is a price template');
+  assert.equal(fr.cart.emptyStarter, 'La plupart des petites entreprises commencent avec Grow ({price}).', 'FR starter is a price template');
+  const ui = read('src/lib/cart-ui.ts');
+  assert.ok(ui.includes('starter.replace(\n      "{price}",'), 'the drawer fills the starter price');
+  assert.ok(ui.includes('formatMoney(growMonth, fmt) + intervalSuffix(doc, "month")'), 'the starter price is the catalog Grow monthly price');
+  // The toast's fade must survive the [hidden] fix: hideAddedToast waits
+  // out the 0.25s fade before flipping hidden, and a fresh toast clears
+  // the pending hide so it is never hidden by the last one.
+  assert.ok(ui.includes('setTimeout(() => {\n    toast.hidden = true;\n  }, 250)'), 'the toast hide waits out its fade');
+  assert.ok(ui.includes('if (toastHideTimer) {\n    clearTimeout(toastHideTimer);'), 'a fresh toast clears the pending hide');
+});
+
+test('the conflict popup close button is labelled Close, not Close cart', () => {  // The popup is a dialog, not the cart: its close button used to carry
   // the drawer's "Close cart" / "Fermer le panier" label, so a screen
   // reader announced the wrong thing when the popup was open. The
   // generic Close label lives in t.common, in both locales.

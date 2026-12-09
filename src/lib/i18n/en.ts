@@ -669,7 +669,7 @@ const en = {
     close: "Close cart",
     emptyTitle: "Your cart is empty.",
     emptyHint: "Add items from the pricing page.",
-    emptyStarter: "Most small businesses start with Grow (C$149.99/mo).",
+    emptyStarter: "Most small businesses start with Grow ({price}).",
     emptyAddGrow: "Add Grow to cart",
     emptyBrowseDemos: "Browse 47 demos",
     addedToast: "Added {name} to cart",

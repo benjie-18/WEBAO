@@ -1404,6 +1404,19 @@ const showStickyCta = stickyCtaProp && pageKey !== "start" && pageKey !== "prici
       .cart-conflict[hidden] {
         display: none;
       }
+      /* [hidden] is the source of truth for these three too: their base
+         rules set display (inline-flex / flex), which beats the browser's
+         built-in [hidden] display: none — so the closed drawer stayed in
+         the tab order (live-verified 2026-12-09: its close button and
+         starter buttons were Tabs 151–153 with the drawer closed, and
+         the toast's button Tab 154), and the empty cart showed a "0"
+         badge on the header cart button. Same pattern as
+         .cart-conflict[hidden] above. */
+      .header-cart-count[hidden],
+      .cart-drawer[hidden],
+      .cart-toast[hidden] {
+        display: none;
+      }
       .cart-conflict {
         position: fixed;
         top: 50%;
@@ -1436,6 +1449,13 @@ const showStickyCta = stickyCtaProp && pageKey !== "start" && pageKey !== "prici
       }
       :global(.cart-conflict-actions .btn) {
         justify-content: center;
+        /* Long fix labels wrap instead of clipping: .btn's nowrap +
+           overflow: clip cut the FR "Retirer Ads Packages (Meta +
+           Google) et passer à annuel" off at both edges (live-verified
+           2026-12-09). Same fix as the pricing CTAs' [data-cta-label]. */
+        white-space: normal;
+        line-height: 1.35;
+        text-align: center;
       }
       .cart-conflict-close {
         position: absolute;
