@@ -203,11 +203,16 @@ const aiRows = [
         <p class="field-error mono sel-error" role="alert" data-start-selection-error hidden>{t.start.form.errSelection}</p>
       </aside>
 
-      <!-- Details form -->
+      <!-- Details form. data-astro-reload is load-bearing, not dead:
+        without it Astro's ClientRouter intercepts the submit (its
+        document-level listener builds the GET URL and navigates) before
+        start-ui's delegated handler can validate — live-verified
+        2026-12-10, regressed by the 2026-11-16 removal. -->
       <form
         id="start-form"
         class="start-form"
         data-start-form
+        data-astro-reload
         novalidate
         data-checkout-path={checkoutPath}
         data-err-name={t.start.form.errName}
@@ -218,15 +223,15 @@ const aiRows = [
       >
         <label>{t.start.form.name}
           <input name="name" placeholder={t.start.form.namePlaceholder} autocomplete="name" required />
-          <span class="field-error mono" data-error="name" hidden></span>
+          <span class="field-error mono" id="start-err-name" data-error="name" hidden></span>
         </label>
         <label>{t.start.form.email}
           <input name="email" type="email" placeholder={t.start.form.emailPlaceholder} autocomplete="email" required />
-          <span class="field-error mono" data-error="email" hidden></span>
+          <span class="field-error mono" id="start-err-email" data-error="email" hidden></span>
         </label>
         <label>{t.start.form.business}
           <input name="business" placeholder={t.start.form.businessPlaceholder} autocomplete="organization" required />
-          <span class="field-error mono" data-error="business" hidden></span>
+          <span class="field-error mono" id="start-err-business" data-error="business" hidden></span>
         </label>
         <button type="submit" class="btn btn--primary start-submit" data-track="cta" data-track-label={t.start.form.submit}>
           {t.start.form.submit}
@@ -733,6 +738,11 @@ const aiRows = [
     align-items: baseline;
     flex-wrap: wrap;
   }
+  /* The line carries `hidden` until a demo is shortlisted, but its own
+     rule sets display: flex, which beats the browser's built-in [hidden]
+     styling — same class as the Dec 9 cart chrome fix. Without this the
+     "Your shortlisted demos:" line renders on every load with no names. */
+  .start-shortlist[hidden] { display: none; }
   .start-shortlist a { color: var(--accent); font-weight: 700; }
   .start-reassurance {
     grid-column: 1;

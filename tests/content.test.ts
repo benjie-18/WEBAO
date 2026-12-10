@@ -310,7 +310,28 @@ test('the contact form marks the fields that failed, like the start page', () =>
     startPage.includes('<p class="field-error mono sel-error" role="alert" data-start-selection-error hidden>'),
     'the selection error is announced to screen readers',
   );
-  assert.equal(startPage.includes('data-astro-reload'), false, 'the start form has no dead reload attribute');
+  // Live-verified 2026-12-10: without data-astro-reload on the form,
+  // Astro's ClientRouter intercepts the submit (its document-level
+  // listener builds the GET URL and navigates) before start-ui's
+  // delegated handler can validate, so an empty submit bounces to
+  // /start/?name=&email=&business= with the errors wiped. The
+  // 2026-11-16 removal of this attribute regressed the form; it is
+  // load-bearing, not dead.
+  assert.ok(startPage.includes('data-astro-reload'), 'the start form opts out of the ClientRouter submit hijack');
+  // The start form's field errors are linked to their fields, like the
+  // contact and support forms.
+  const startUi = read('src/lib/start-ui.ts');
+  for (const field of ['name', 'email', 'business']) {
+    assert.ok(startPage.includes(`id="start-err-${field}"`), `the start form has an error slot id for ${field}`);
+  }
+  assert.ok(startUi.includes('aria-describedby'), 'the start form links its field errors to the fields');
+  // The shortlist line carries `hidden` until a demo is shortlisted, but
+  // its own rule sets display: flex, which beats [hidden] — live-verified
+  // 2026-12-10, the "Your shortlisted demos:" line rendered with no names.
+  assert.ok(
+    startPage.includes('.start-shortlist[hidden]'),
+    'the shortlist line stays hidden until a demo is shortlisted',
+  );
 });
 
 test('the contact form names the field that failed, and the start page controls meet the 44px touch target', () => {

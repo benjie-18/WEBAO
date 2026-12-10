@@ -141,7 +141,9 @@ const paths = localizedPaths[locale];
   function initContactPage() {
     const form = document.getElementById('contact-form') as HTMLFormElement | null;
     const status = document.getElementById('form-status') as HTMLElement | null;
-    const locale = document.documentElement.lang === 'fr' ? 'fr' : 'en';
+    // BaseLayout sets lang="fr-CA", never bare "fr": a strict equality
+    // check would always fall back to English on French pages.
+    const locale = document.documentElement.lang.startsWith('fr') ? 'fr' : 'en';
     if (form && status && !form.dataset.bound) {
       form.dataset.bound = '1';
       const validationError = form.getAttribute('data-validation-error') || 'Please check the highlighted fields above.';

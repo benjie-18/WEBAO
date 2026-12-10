@@ -436,6 +436,10 @@ function setFieldError(form: HTMLFormElement, field: keyof CustomerDetails, kind
   if (input) {
     input.classList.toggle("input-error", !!message);
     input.setAttribute("aria-invalid", message ? "true" : "false");
+    // Like the contact and support forms: link the error text to the
+    // field so a screen reader announces the reason, not just "invalid".
+    if (message) input.setAttribute("aria-describedby", `start-err-${field}`);
+    else input.removeAttribute("aria-describedby");
   }
 }
 
@@ -632,6 +636,10 @@ export function initStart(doc: Document = document, options: StartOptions = {}):
     doc.addEventListener("submit", (event) => {
       const form = closestElement(event.target, "form[data-start-form]") as HTMLFormElement | null;
       if (!form) return;
+      // The form carries data-astro-reload so the ClientRouter leaves
+      // the submit alone; if anything else already claimed it, don't
+      // run the flow a second time.
+      if (event.defaultPrevented) return;
       event.preventDefault();
       submitStart(doc, form, navigate);
     });
@@ -673,7 +681,9 @@ export function renderLaunchDate(doc: Document): void {
   if (!template) return;
   const day = 24 * 60 * 60 * 1000;
   const now = new Date();
-  const locale = doc.documentElement.lang === "fr" ? "fr-CA" : "en-CA";
+  // BaseLayout sets lang="fr-CA", never bare "fr": a strict equality
+  // check would always fall back to English on French pages.
+  const locale = doc.documentElement.lang.startsWith("fr") ? "fr-CA" : "en-CA";
   const fmt = (d: Date) => d.toLocaleDateString(locale, { month: "short", day: "numeric" });
   el.textContent = template
     .replace("{a}", fmt(new Date(now.getTime() + 14 * day)))

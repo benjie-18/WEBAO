@@ -14,6 +14,7 @@ import {
   initStart,
   planItem,
   readCustomer,
+  renderLaunchDate,
   renderShortlist,
   validateDetails,
   writeCustomer,
@@ -353,6 +354,11 @@ test('an empty form shows one error per field and goes nowhere', () => {
   assert.equal(error('business').textContent, 'Please enter your business name.');
   assert.equal(error('name').hidden, false);
   assert.equal(form.querySelector('[name="name"]')!.getAttribute('aria-invalid'), 'true');
+  // The reason is linked to the field, like the contact and support
+  // forms, so a screen reader announces it instead of only "invalid".
+  assert.equal(form.querySelector('[name="name"]')!.getAttribute('aria-describedby'), 'start-err-name');
+  assert.equal(form.querySelector('[name="email"]')!.getAttribute('aria-describedby'), 'start-err-email');
+  assert.equal(form.querySelector('[name="business"]')!.getAttribute('aria-describedby'), 'start-err-business');
   assert.equal(requests.length, 0);
   assert.equal(navigations.length, 0);
   assert.equal(window.sessionStorage.getItem(CUSTOMER_KEY), null);
@@ -465,6 +471,24 @@ test('the launch date renders a concrete range from today', () => {
   const day = 24 * 60 * 60 * 1000;
   const now = new Date();
   const fmt = (d: Date) => d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
+  assert.equal(
+    el.textContent,
+    `Start today → live ${fmt(new Date(now.getTime() + 14 * day))} to ${fmt(new Date(now.getTime() + 21 * day))}`,
+  );
+  window.close();
+});
+
+test('the launch date uses French month names on a French page', () => {
+  // Live-verified 2026-12-10: /fr/commencer showed "DU DEC 24 AU DEC 31"
+  // because the locale check compared documentElement.lang to bare "fr"
+  // while BaseLayout sets lang="fr-CA".
+  const { doc, window } = fixture();
+  doc.documentElement.lang = 'fr-CA';
+  renderLaunchDate(doc);
+  const el = doc.querySelector<HTMLElement>('[data-launch-date]')!;
+  const day = 24 * 60 * 60 * 1000;
+  const now = new Date();
+  const fmt = (d: Date) => d.toLocaleDateString('fr-CA', { month: 'short', day: 'numeric' });
   assert.equal(
     el.textContent,
     `Start today → live ${fmt(new Date(now.getTime() + 14 * day))} to ${fmt(new Date(now.getTime() + 21 * day))}`,
