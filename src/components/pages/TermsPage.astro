@@ -120,7 +120,7 @@ const search = terms.search;
       <nav aria-label={terms.toc.title}>
         <ol>
           {sections.map((section) => (
-            <li><a href={`#sec-${section.id}`}>{section.title}</a></li>
+            <li><a href={`#sec-${section.id}`} data-toc-link={section.id}>{section.title}</a></li>
           ))}
         </ol>
       </nav>
@@ -392,7 +392,9 @@ const search = terms.search;
     gap: 2px;
   }
   .toc a {
-    display: block;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
     padding: 8px 10px;
     border-radius: 10px;
     font-size: 0.88rem;
@@ -453,7 +455,9 @@ const search = terms.search;
     margin: 0;
   }
   .toc-compact a {
-    display: block;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
     padding: 10px 12px;
     border-radius: 10px;
     font-size: 0.9rem;
@@ -775,6 +779,7 @@ const search = terms.search;
         clearBtn.hidden = true;
         emptyEl.hidden = true;
         for (var s = 0; s < sections.length; s++) sections[s].hidden = false;
+        for (var t = 0; t < tocLinks.length; t++) tocLinks[t].parentElement.hidden = false;
         updateNav();
         announce("");
         return;
@@ -813,6 +818,14 @@ const search = terms.search;
         }
         sections[s].hidden = !anyVisible;
       }
+      // The TOC must not keep offering sections the search just hid:
+      // those links pointed at hidden headings and did nothing.
+      for (var t = 0; t < tocLinks.length; t++) {
+        var tocSection = document.querySelector(
+          '[data-term-section="' + tocLinks[t].getAttribute("data-toc-link") + '"]'
+        );
+        tocLinks[t].parentElement.hidden = !!(tocSection && tocSection.hidden);
+      }
 
       marks = Array.prototype.slice.call(
         document.querySelectorAll('.term-note:not([hidden]) mark')
@@ -850,25 +863,31 @@ const search = terms.search;
     });
 
     // Keyboard shortcuts: "/" focuses search (when not typing), Escape clears it.
-    if (!window.__webaoTermsKeys) {
-      window.__webaoTermsKeys = true;
-      document.addEventListener("keydown", function (e) {
-        var tag = (e.target && e.target.tagName) || "";
-        var typing =
-          tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" ||
-          (e.target && e.target.isContentEditable);
-        if (e.key === "/" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
-          e.preventDefault();
-          input.focus();
-        } else if (e.key === "Escape" && document.activeElement === input) {
-          if (input.value) {
-            input.value = "";
-            runSearch();
-          }
-          input.blur();
-        }
-      });
+    // Replace the handler on every init: a once-only guard kept the first
+    // page's input in the closure, so after a client-side navigation
+    // (EN terms -> FR conditions) "/" focused a detached element and the
+    // shortcut was dead. The contains check keeps it inert on other pages.
+    if (window.__webaoTermsKeyHandler) {
+      document.removeEventListener("keydown", window.__webaoTermsKeyHandler);
     }
+    window.__webaoTermsKeyHandler = function (e) {
+      if (!document.contains(input)) return;
+      var tag = (e.target && e.target.tagName) || "";
+      var typing =
+        tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" ||
+        (e.target && e.target.isContentEditable);
+      if (e.key === "/" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        input.focus();
+      } else if (e.key === "Escape" && document.activeElement === input) {
+        if (input.value) {
+          input.value = "";
+          runSearch();
+        }
+        input.blur();
+      }
+    };
+    document.addEventListener("keydown", window.__webaoTermsKeyHandler);
 
     if ("IntersectionObserver" in window && tocLinks.length) {
       var sio = new IntersectionObserver(

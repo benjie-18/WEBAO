@@ -1383,3 +1383,24 @@ test('the terms search clear button stays hidden until there is text to clear', 
   assert.match(page, /\.search-clear\[hidden\]\s*\{[^}]*display:\s*none/, 'a hidden clear button is not rendered');
   assert.match(page, /clearBtn\.hidden = true/, 'clearing the search hides the button again');
 });
+
+test('the terms search shortcut survives client-side navigation', () => {
+  // The "/" handler was registered once behind a window flag, keeping the
+  // first page's input in its closure: after EN terms -> FR conditions via
+  // the language switcher, "/" focused a detached element and the French
+  // search never took focus (live-verified 2026-12-11). The handler is now
+  // replaced on every init and stays inert when its input left the page.
+  // The TOC also stops offering sections the search hid, and its links
+  // meet the 44px touch target (live-measured ~36px).
+  const page = read('src/components/pages/TermsPage.astro');
+  assert.equal(page.includes('__webaoTermsKeys'), false, 'no once-only key handler guard');
+  assert.match(page, /removeEventListener\("keydown", window\.__webaoTermsKeyHandler\)/, 'the old handler is removed before re-adding');
+  assert.match(page, /if \(!document\.contains\(input\)\) return;/, 'the handler is inert off the terms page');
+  assert.match(page, /tocLinks\[t\]\.parentElement\.hidden = !\!\(tocSection && tocSection\.hidden\)/, 'filtered sections leave the TOC');
+  assert.match(page, /tocLinks\[t\]\.parentElement\.hidden = false/, 'clearing restores the TOC');
+  for (const selector of ['.toc a {', '.toc-compact a {']) {
+    const at = page.indexOf(selector);
+    assert.ok(at > 0, `${selector} rule exists`);
+    assert.match(page.slice(at, page.indexOf('}', at)), /min-height:\s*44px/, `${selector} is 44px tall`);
+  }
+});
