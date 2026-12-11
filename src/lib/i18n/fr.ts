@@ -1211,6 +1211,15 @@ const fr = {
           { text: "Différent du blogue à faire soi-même (option 5) : celui-ci est une page où vous rédigez et publiez vos propres mises à jour." },
         ],
       },
+      "35": {
+        title: "Portfolio et témoignages",
+        blocks: [
+          { text: "Une fois votre projet public, Webao peut le présenter dans son portfolio et son marketing : le nom et le logo de votre entreprise, des captures ou des images du travail livré, un lien vers votre site et une courte description de ce qui a été fait. Cela inclut notre site web, nos réseaux sociaux, nos propositions et nos publicités." },
+          { label: "Témoignages", text: "si vous nous envoyez un commentaire ou publiez un avis, nous pouvons le citer avec votre nom et celui de votre entreprise." },
+          { label: "Refus", text: "écrivez à contact@webao.ca en tout temps et nous cesserons d'utiliser votre nom, votre logo et votre projet dans de nouveaux documents dans les 31 jours. Le contenu peut rester là où il est déjà publié." },
+          { text: "Cette permission continue après la fin de votre forfait, sauf si vous la refusez. Elle ne transfère pas à Webao la propriété de votre nom, de votre logo ou de votre contenu." },
+        ],
+      },
     },
     // Add-ons without a note number in the plan are rendered unnumbered,
     // in plan order, at the end of their section.

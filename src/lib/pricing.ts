@@ -148,7 +148,7 @@ export const compatibility: CompatRow[] = [
 
 /** Terms page sections with their note numbers in ascending order. */
 export const termSections = [
-  { id: "billing", notes: [1, 2, 3] },
+  { id: "billing", notes: [1, 2, 3, 35] },
   { id: "plans", notes: [4, 9, 12] },
   { id: "details", notes: [5, 6, 7, 8, 10, 11, 13, 14, 23] },
   { id: "bundles", notes: [15, 16, 17, 32, 33] },

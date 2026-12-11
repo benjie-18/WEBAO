@@ -1205,6 +1205,15 @@ const en = {
           { text: "Different from DIY Blog Page (add-on 5): that one is a page where you write and post your own updates." },
         ],
       },
+      "35": {
+        title: "Portfolio and testimonials",
+        blocks: [
+          { text: "Once your project is public, Webao may show it in our portfolio and marketing: your business name and logo, screenshots or images of the work we delivered, a link to your site, and a short description of what we did. This includes our website, social media, proposals, and ads." },
+          { label: "Testimonials", text: "if you send us feedback or leave a public review, we may quote it with your name and business." },
+          { label: "Opt out", text: "email contact@webao.ca at any time and we will stop using your name, logo, and work in new materials within 31 days. The content may remain where it is currently published." },
+          { text: "This permission continues after your plan ends, unless you opt out. It does not transfer ownership of your name, logo, or content to Webao." },
+        ],
+      },
     },
     // Add-ons without a note number in the plan are rendered unnumbered,
     // in plan order, at the end of their section.
