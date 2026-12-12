@@ -1388,7 +1388,7 @@ const fr = {
         },
         {
           q: "Comment fonctionnent les modules ?",
-          a: "Ajoutez-en un dans la liste ci-dessus, ou demandez-le par le formulaire sur cette page (catégorie : Ajouter une fonction ou un module) et on l’installera sur votre forfait. Les prix sont mensuels, sauf indication « paiement unique ».",
+          a: "Ajoutez-en un dans la liste ci-dessus, ou demandez-le par le formulaire sur cette page (catégorie : Ajouter une fonction ou un module) et on l’installera sur votre forfait. Les prix affichés sont mensuels; choisissez « Annuelle » ci-dessus pour payer une fois par an, deux mois gratuits. Les paiements uniques restent uniques.",
         },
         {
           q: "Où sont mes factures ? Comment je mets à jour mon moyen de paiement ?",

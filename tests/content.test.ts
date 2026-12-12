@@ -291,6 +291,22 @@ test('the support add-ons add to the cart instead of linking away', () => {
   assert.ok(supportPage.includes('type="addon"'), 'the support add-on buttons are add-on buttons');
   assert.match(en.support.faq.items[1].a, /list above/, 'the English add-on FAQ points at the list on this page');
   assert.match(fr.support.faq.items[1].a, /liste ci-dessus/, 'the French add-on FAQ points at the list on this page');
+  // Live-verified 2026-12-12: the billing term is persisted site-wide, so
+  // picking Yearly on /pricing made the support rows (priced "/mo", no
+  // toggle on the page) add the yearly price, C$1,599.90/yr for the
+  // C$159.99/mo Local SEO row. The support list now carries the same
+  // billing toggle as the pricing page, and the FAQ names it.
+  assert.ok(supportPage.includes('data-billing-opt="month"'), 'the support add-ons carry the monthly billing option');
+  assert.ok(supportPage.includes('data-billing-opt="year"'), 'the support add-ons carry the yearly billing option');
+  assert.match(en.support.faq.items[1].a, /pick Yearly above/, 'the English add-on FAQ names the yearly toggle');
+  assert.match(fr.support.faq.items[1].a, /Annuelle/, 'the French add-on FAQ names the yearly toggle');
+  // Live-measured 2026-12-12 on /support: inputs 43px, select 41px,
+  // consent row 16px, billing CTA 35px, FAQ links 12px, all under the
+  // site's 44px minimum touch target.
+  assert.match(supportPage, /input, select, textarea \{[^}]*min-height:44px/, 'the support form fields are 44px tall');
+  assert.match(supportPage, /\.check-row \{[^}]*min-height:44px/, 'the consent row is 44px tall');
+  assert.match(supportPage, /\.info-card \.btn \{ min-height:44px; \}/, 'the billing CTA is 44px tall');
+  assert.match(supportPage, /\.faq-links a \{[^}]*min-height:44px/, 'the FAQ links are 44px tall');
 });
 
 test('the contact form marks the fields that failed, like the start page', () => {

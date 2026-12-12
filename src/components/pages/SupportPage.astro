@@ -62,7 +62,7 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
 
         <div class="testi">
           <p>{s.hero.newText}</p>
-          <a href={paths.start} class="mono" style="display:inline-block; margin-top:8px; font-size:12px; font-weight:600; color: var(--accent-text); text-decoration: underline; text-underline-offset:3px;">{s.hero.newCta}</a>
+          <a href={paths.start} class="mono" style="display:inline-flex; align-items:center; min-height:44px; margin-top:2px; font-size:12px; font-weight:600; color: var(--accent-text); text-decoration: underline; text-underline-offset:3px;">{s.hero.newCta}</a>
         </div>
       </div>
 
@@ -161,6 +161,24 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
     <div data-reveal>
       <div class="eyebrow">{s.addons.eyebrow}</div>
       <h2 class="display" style="font-size: clamp(1.9rem, 4vw, 3rem); line-height:.95; margin-top:10px;">{s.addons.title}</h2>
+      <!-- The add-on buttons follow the cart's billing term, which is
+        persisted site-wide: picking Yearly on the pricing page used to
+        make these rows (priced "/mo", no toggle in sight) add the yearly
+        price, C$1,599.90/yr for a C$159.99/mo row, live-verified
+        2026-12-12. The same toggle as the pricing page sits above the
+        list now, so the active term is visible and switchable here. -->
+      <div class="billing-toggle-wrap support-billing">
+        <div class="billing-toggle" role="group" aria-label={t.cart.billingLegend} data-billing-toggle>
+          <button type="button" class="billing-opt is-active" data-billing-opt="month" aria-pressed="true">
+            {t.cart.billingMonthly}
+          </button>
+          <button type="button" class="billing-opt" data-billing-opt="year" aria-pressed="false">
+            {t.cart.billingYearly}
+            <span class="billing-opt-note">{t.cart.billingYearlyNote}</span>
+          </button>
+        </div>
+        <p class="billing-toggle-hint mono">{t.cart.billingHint}</p>
+      </div>
     </div>
     <div class="addon-list" data-reveal>
       {addonIds.map(id => {
@@ -382,7 +400,7 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
   .form-head h2 { font-size: 1.35rem; letter-spacing:-0.02em; font-weight:750; line-height:1; }
   .form-head p { margin-top:4px; font-size:11px; color: var(--muted); }
   label { display:grid; gap:6px; font-size:13px; font-weight:600; letter-spacing:-0.01em; color: var(--ink-3); }
-  input, select, textarea { width:100%; padding:10px 12px; border:1px solid var(--line-strong); border-radius:10px; background: var(--paper-3); font-size:14px; font-weight:500; color: var(--ink); transition: border-color .2s, box-shadow .2s; }
+  input, select, textarea { width:100%; min-height:44px; padding:10px 12px; border:1px solid var(--line-strong); border-radius:10px; background: var(--paper-3); font-size:14px; font-weight:500; color: var(--ink); transition: border-color .2s, box-shadow .2s; }
   textarea { resize: vertical; min-height: 72px; }
   input:focus, select:focus, textarea:focus { outline:none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--focus-ring); }
   /* Failed fields, marked by the submit handler (same red as the contact
@@ -393,7 +411,7 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
   /* The consent checkbox is 16px: a red outline marks it without moving the row. */
   .check-row input.input-error { outline: 2px solid #c0392b; outline-offset: 2px; }
   .form-meta { display:grid; gap:8px; font-size:11px; color: var(--muted); line-height:1.5; }
-  .check-row { display:flex; gap:8px; align-items:center; font-size:12.5px; color: var(--ink-3); font-weight:500; cursor:pointer; }
+  .check-row { display:flex; gap:8px; align-items:center; min-height:44px; font-size:12.5px; color: var(--ink-3); font-weight:500; cursor:pointer; }
   .check-row input { width:16px; height:16px; accent-color: var(--ink); }
   .form-status { padding:10px 12px; border-radius:10px; border:1px solid var(--line); font-size:12.5px; line-height:1.5; }
   .info-grid { display:grid; grid-template-columns: repeat(3,1fr); gap:16px; }
@@ -408,8 +426,11 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
   .addon-main span { display:block; margin-top:2px; font-size:12.5px; color: var(--muted); line-height:1.45; }
   .addon-side { display:flex; align-items:center; gap:14px; flex-shrink:0; }
   .addon-price { font-size:12.5px; color: var(--ink-3); }
+  /* Billing card CTA is a btn--sm (35px rendered): meet the 44px minimum. */
+  .info-card .btn { min-height:44px; }
+  .support-billing { align-items:flex-start; margin-top:16px; }
   .faq-grid { display:grid; grid-template-columns: repeat(2,1fr); gap:16px; margin-top:22px; }
   .faq-links { margin-top:18px; display:flex; gap:22px; flex-wrap:wrap; font-size:12px; }
-  .faq-links a { color: var(--accent-text); font-weight:600; text-decoration: underline; text-underline-offset:3px; }
+  .faq-links a { display:inline-flex; align-items:center; min-height:44px; color: var(--accent-text); font-weight:600; text-decoration: underline; text-underline-offset:3px; }
   @media (max-width: 900px) { .contact-grid, .info-grid, .faq-grid { grid-template-columns: 1fr; } .contact-copy { position: static; } .addon-row { flex-direction:column; align-items:flex-start; } }
 </style>
