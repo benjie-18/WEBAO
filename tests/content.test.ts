@@ -296,6 +296,7 @@ test('the support add-ons add to the cart instead of linking away', () => {
   // toggle on the page) add the yearly price, C$1,599.90/yr for the
   // C$159.99/mo Local SEO row. The support list now carries the same
   // billing toggle as the pricing page, and the FAQ names it.
+  assert.ok(supportPage.includes('data-billing-toggle'), 'the support add-ons carry the billing toggle cart-ui syncs');
   assert.ok(supportPage.includes('data-billing-opt="month"'), 'the support add-ons carry the monthly billing option');
   assert.ok(supportPage.includes('data-billing-opt="year"'), 'the support add-ons carry the yearly billing option');
   assert.match(en.support.faq.items[1].a, /pick Yearly above/, 'the English add-on FAQ names the yearly toggle');
@@ -307,6 +308,10 @@ test('the support add-ons add to the cart instead of linking away', () => {
   assert.match(supportPage, /\.check-row \{[^}]*min-height:44px/, 'the consent row is 44px tall');
   assert.match(supportPage, /\.info-card \.btn \{ min-height:44px; \}/, 'the billing CTA is 44px tall');
   assert.match(supportPage, /\.faq-links a \{[^}]*min-height:44px/, 'the FAQ links are 44px tall');
+  // The generic field rule must not stretch the 16px consent checkbox:
+  // the row carries the touch target, the box stays 16px.
+  assert.match(supportPage, /\.check-row input \{[^}]*min-height:16px/, 'the consent checkbox resets the field min-height');
+  assert.match(supportPage, /min-height:44px; margin-top:2px/, 'the new-client link is 44px tall');
 });
 
 test('the contact form marks the fields that failed, like the start page', () => {
