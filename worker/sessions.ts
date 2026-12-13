@@ -214,14 +214,21 @@ export async function loadSessionsFromBundles(
   // fetched live and overwrites its bundle copy (or adds a session the
   // bundles do not hold yet).
   const overlayDays = [today, addDays(today, -1)];
-  for (const day of overlayDays) {
-    const markerKeys = await listAllKeys(kv, ACTIVE_MARKER_PREFIX + day + ":", 5000);
-    const sids = markerKeys.map((k) => k.slice((ACTIVE_MARKER_PREFIX + day + ":").length));
-    const fresh = await batch(sids, 50, (sid) => getJson<Session>(kv, "session:" + sid));
-    fresh.forEach((s, i) => {
-      if (s && typeof s.startedAt === "number") bySid.set(sids[i], s);
-    });
-  }
+  // Both days in parallel: every sequential KV round-trip in this
+  // module is wall time on the rebuild invocation. Rebuild calls
+  // that ran 7-20 s completed server-side but their responses never
+  // reached the caller (2026-11-29, 2026-12-12, 2026-12-13), so the
+  // rebuild paths keep sequential round-trip depth as low as they can.
+  await Promise.all(
+    overlayDays.map(async (day) => {
+      const markerKeys = await listAllKeys(kv, ACTIVE_MARKER_PREFIX + day + ":", 5000);
+      const sids = markerKeys.map((k) => k.slice((ACTIVE_MARKER_PREFIX + day + ":").length));
+      const fresh = await batch(sids, 50, (sid) => getJson<Session>(kv, "session:" + sid));
+      fresh.forEach((s, i) => {
+        if (s && typeof s.startedAt === "number") bySid.set(sids[i], s);
+      });
+    }),
+  );
 
   return {
     sessions: [...bySid.entries()].map(([sid, s]) => ({ sid, s })),
@@ -320,8 +327,8 @@ async function refreshStatsAggregates(kv: KVNamespace): Promise<boolean> {
   const sessions = bundled.sessions.map(({ s }) => s);
   const today = dayKey();
   const builtAt = Date.now();
-  for (const range of AGG_RANGES) {
-    await putJson(kv, statsAggregateKey(range), {
+  await batch(AGG_RANGES, AGG_RANGES.length, (range) =>
+    putJson(kv, statsAggregateKey(range), {
       ok: true,
       range,
       page: "all",
@@ -330,8 +337,8 @@ async function refreshStatsAggregates(kv: KVNamespace): Promise<boolean> {
       sessionsNextOffset: null,
       source: "precomputed",
       builtAt,
-    });
-  }
+    }),
+  );
   return true;
 }
 
@@ -367,26 +374,32 @@ async function rebuildIncremental(
   });
   const builtAt = Date.now();
   const days = [...byDay.keys()].sort();
-  for (const day of days) {
+  await batch(days, 25, async (day) => {
     const existing = await getJson<SessionBundle>(kv, bundleKey(day));
     const next = upsertInto(existing, day, byDay.get(day) || []);
     next.builtAt = builtAt;
     await putJson(kv, bundleKey(day), next);
     // Register the day as holding sessions (idempotent; see header).
     await putJson(kv, SESSION_DAY_PREFIX + day, "1", SESSION_DAY_TTL_SECONDS);
-  }
+  });
   const statsAggregates = await refreshStatsAggregates(kv);
   return { mode: "incremental", days, sessions: count, builtAt, statsAggregates };
 }
 
 /**
  * Full rebuild (weekly, sliced): walk every session key in slices of
- * SESSION_SLICE, upserting each slice into STAGING bundles. The final
- * slice swaps staging into live (one atomic PUT per day) and deletes
- * live bundles for days that hold no sessions anymore, so a reader
- * never sees a half-rebuilt day. The caller loops `offset` until
- * `done` is true. A run that dies mid-way leaves staging keys behind;
- * the next run clears them first (offset 0) and starts clean.
+ * SESSION_SLICE, upserting each slice into STAGING bundles. One extra
+ * call past the last slice (offset == total) swaps staging into live
+ * (one atomic PUT per day) and deletes live bundles for days that
+ * hold no sessions anymore, so a reader never sees a half-rebuilt
+ * day. The swap gets its own call because stacking it (plus the
+ * stats refresh) onto the final slice pushed that invocation toward
+ * the 1,000-subrequest cap as the store grew. The caller loops
+ * `offset` until `done` is true. A run that dies mid-way leaves
+ * staging keys behind; the next run clears them first (offset 0) and
+ * starts clean. Replaying any slice call is idempotent; replaying
+ * the swap call after it already landed is refused by the
+ * staged-count guard below instead of pruning live bundles.
  */
 async function rebuildFull(
   kv: KVNamespace,
@@ -403,7 +416,7 @@ async function rebuildFull(
 }> {
   if (offset === 0) {
     const stale = await listAllKeys(kv, SESSION_BUNDLE_STAGING_PREFIX, 400);
-    for (const k of stale) await deleteKey(kv, k);
+    await batch(stale, 50, (k) => deleteKey(kv, k));
   }
   const keys = await listSessionKeys(kv);
   const slice = await loadSessionSlice(kv, keys, offset);
@@ -414,41 +427,74 @@ async function rebuildFull(
     list.push({ sid, ...s });
     byDay.set(day, list);
   }
-  for (const day of [...byDay.keys()].sort()) {
+  // A 500-session slice spans nearly every bundle day (sids are
+  // unordered), so this loop is ~2 sequential round-trips per day in
+  // the store; run the days in parallel or the call takes seconds.
+  await batch([...byDay.keys()].sort(), 25, async (day) => {
     const existing = await getJson<SessionBundle>(kv, stagingKey(day));
     await putJson(kv, stagingKey(day), upsertInto(existing, day, byDay.get(day) || []));
-  }
-  const nextOffset = slice.nextOffset;
-  if (nextOffset !== null) {
-    return { mode: "full", done: false, offset, nextOffset, total: keys.length };
+  });
+  if (offset < keys.length) {
+    // A slice call (the last one included): stage it and hand back
+    // the next offset. Past-the-end (offset == total) is the swap.
+    return {
+      mode: "full",
+      done: false,
+      offset,
+      nextOffset: slice.nextOffset ?? keys.length,
+      total: keys.length,
+    };
   }
 
-  // Final slice: swap staging into live, then drop live bundles for
-  // days that no longer hold any session.
+  // Swap call: staging into live, then drop live bundles for days
+  // that no longer hold any session.
   const stagingKeys = await listAllKeys(kv, SESSION_BUNDLE_STAGING_PREFIX, 400);
+  const stagedBundles = await batch(stagingKeys.sort(), 50, async (k) => ({
+    day: k.slice(SESSION_BUNDLE_STAGING_PREFIX.length),
+    key: k,
+    staged: await getJson<SessionBundle>(kv, k),
+  }));
+  const stagedCount = stagedBundles.reduce(
+    (sum, b) => sum + (Array.isArray(b.staged?.sessions) ? b.staged.sessions.length : 0),
+    0,
+  );
+  // Replay guard: if this swap already landed (response lost, caller
+  // retried) or a previous swap died part-way, staging no longer
+  // holds the whole store. Swapping and pruning from a partial
+  // staging set would overwrite complete live bundles with partial
+  // ones and delete the rest, so refuse and let the next run start
+  // clean at offset 0. The 90% floor leaves room for session records
+  // that expired or were malformed between listing and reading.
+  if (keys.length > 0 && stagedCount < keys.length * 0.9) {
+    throw new Error(
+      `full rebuild swap refused: staging holds ${stagedCount} of ${keys.length} sessions`,
+    );
+  }
   const builtAt = Date.now();
-  const days: string[] = [];
-  for (const k of stagingKeys.sort()) {
-    const day = k.slice(SESSION_BUNDLE_STAGING_PREFIX.length);
-    const staged = await getJson<SessionBundle>(kv, k);
-    if (!staged || !Array.isArray(staged.sessions)) continue;
+  // Days swap in parallel: sequential, this is 4 round-trips per day
+  // in the store and was the longest stretch of the weekly call.
+  const swapped = await batch(stagedBundles, 25, async ({ day, key, staged }) => {
+    if (!staged || !Array.isArray(staged.sessions)) return null;
     await putJson(kv, bundleKey(day), { day, builtAt, sessions: staged.sessions });
-    await deleteKey(kv, k);
+    await deleteKey(kv, key);
     await putJson(kv, SESSION_DAY_PREFIX + day, "1", SESSION_DAY_TTL_SECONDS);
-    days.push(day);
-  }
+    return day;
+  });
+  const days = swapped.filter((d): d is string => d !== null);
   const liveKeys = await listAllKeys(kv, SESSION_BUNDLE_PREFIX, 400);
-  for (const k of liveKeys) {
-    const day = k.slice(SESSION_BUNDLE_PREFIX.length);
-    if (!days.includes(day)) await deleteKey(kv, k);
-  }
+  await batch(
+    liveKeys.filter((k) => !days.includes(k.slice(SESSION_BUNDLE_PREFIX.length))),
+    50,
+    (k) => deleteKey(kv, k),
+  );
   // Prune day entries for days with no sessions left, so the loader
   // never demands a bundle for a day whose sessions all expired.
   const dayKeys = await listAllKeys(kv, SESSION_DAY_PREFIX, 400);
-  for (const k of dayKeys) {
-    const day = k.slice(SESSION_DAY_PREFIX.length);
-    if (!days.includes(day)) await deleteKey(kv, k);
-  }
+  await batch(
+    dayKeys.filter((k) => !days.includes(k.slice(SESSION_DAY_PREFIX.length))),
+    50,
+    (k) => deleteKey(kv, k),
+  );
   return {
     mode: "full",
     done: true,
@@ -548,8 +594,11 @@ async function rebuildCharts(
 
   const leadKeys = allLeadKeys.slice(leadOffset, leadOffset + CHARTS_LEAD_SLICE);
   const formKeys = allFormKeys.slice(formOffset, formOffset + CHARTS_FORM_SLICE);
-  const leadRecs = await batch(leadKeys, 50, (k) => getJson<Lead>(kv, k));
-  const formRecs = await batch(formKeys, 25, (k) =>
+  // Wide batches: at 50-wide the 850 gets are 17 sequential chunk
+  // barriers, each gated by its slowest get, which kept this call
+  // at several seconds of wall time (the 2026-12-12 charts drop).
+  const leadRecs = await batch(leadKeys, 200, (k) => getJson<Lead>(kv, k));
+  const formRecs = await batch(formKeys, 100, (k) =>
     getJson<{ form?: string; at?: number }>(kv, k),
   );
   const today = dayKey();
@@ -578,9 +627,9 @@ async function rebuildCharts(
     formsTotal,
   });
   if (done) {
-    for (const range of AGG_RANGES) {
+    await batch(AGG_RANGES, AGG_RANGES.length, async (range) => {
       const agg = ranges[range];
-      if (!agg) continue;
+      if (!agg) return;
       await putJson(kv, chartsAggregateKey(range), {
         ...agg,
         leadsNextOffset: null,
@@ -588,7 +637,7 @@ async function rebuildCharts(
         source: "precomputed",
         builtAt,
       });
-    }
+    });
   }
   return {
     mode: "charts",

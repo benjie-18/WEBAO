@@ -115,10 +115,13 @@ test('full rebuild slices over all sessions, swaps staging into live, and prunes
   assert.equal(second.done, false);
   assert.equal(second.nextOffset, 1000);
   const third = await bodyOf(await call(1000));
-  assert.equal(third.done, true);
-  assert.equal(third.nextOffset, null);
-  assert.deepEqual(third.days, days);
-  assert.equal(third.sessions, 1350);
+  assert.equal(third.done, false, 'the last slice stages only; the swap is its own call');
+  assert.equal(third.nextOffset, 1350);
+  const fourth = await bodyOf(await call(1350));
+  assert.equal(fourth.done, true);
+  assert.equal(fourth.nextOffset, null);
+  assert.deepEqual(fourth.days, days);
+  assert.equal(fourth.sessions, 1350);
   for (const day of days) {
     assert.equal(bundleOf(memory.store, day).sessions.length, 450, `bundle ${day} holds its day`);
   }
@@ -335,4 +338,89 @@ test('charts mode replaying a finished call does not double-count', async () => 
   const agg = JSON.parse(written ?? 'null');
   assert.equal(agg.leads.sent.reduce((a: number, v: number) => a + v, 0), 900, 'every lead counted once');
   assert.equal(agg.forms.total.reduce((a: number, v: number) => a + v, 0), 150, 'every form counted once');
+});
+
+test('full rebuild overlaps its per-day KV work instead of running it sequentially', async () => {
+  // Regression pin for the dropped rebuild calls of 2026-11-29,
+  // 2026-12-12 and 2026-12-13: a slice spans nearly every bundle day,
+  // and the per-day staging/swap loops ran one KV round-trip at a
+  // time, so one invocation took 7-20 s of wall time and the
+  // connection was dropped before the response landed. With a 5 ms
+  // delay on every KV op, sequential per-day work would keep at most
+  // a handful of ops in flight; the batched loops overlap many.
+  const memory = memoryKV();
+  const today = dayKey();
+  let n = 0;
+  for (let d = 39; d >= 0; d--) {
+    const ts = Date.parse(addDays(today, -d) + 'T12:00:00Z');
+    for (let i = 0; i < 5; i++, n++) {
+      memory.store.set(`session:s-${n}`, JSON.stringify(mkSession(ts, ts)));
+    }
+  }
+  let inFlight = 0;
+  let maxInFlight = 0;
+  const slow = async <T,>(fn: () => Promise<T>): Promise<T> => {
+    inFlight += 1;
+    maxInFlight = Math.max(maxInFlight, inFlight);
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      return await fn();
+    } finally {
+      inFlight -= 1;
+    }
+  };
+  // Count writes only: reads were already batched 50-wide before the
+  // fix, so an all-ops counter passes on the old sequential code too.
+  // The per-day write loops were the sequential part (max 1 in
+  // flight); batched, they overlap up to the batch size.
+  const kv = {
+    get: (key: string, options?: unknown) => memory.kv.get(key, options as never),
+    put: (key: string, value: string, options?: unknown) =>
+      slow(() => memory.kv.put(key, value, options as never)),
+    delete: (key: string) => slow(() => memory.kv.delete(key)),
+    list: (options?: unknown) => memory.kv.list(options as never),
+  };
+  const slowEnv = envOf(kv as never, { INTERNAL_CRON_SECRET: SECRET });
+  let body = await bodyOf(
+    await handleSessionBundlesRebuild(rebuild({ mode: 'full', offset: 0 }), slowEnv),
+  );
+  body = await bodyOf(
+    await handleSessionBundlesRebuild(rebuild({ mode: 'full', offset: body.nextOffset }), slowEnv),
+  );
+  assert.equal(body.done, true);
+  assert.equal(body.days.length, 40);
+  assert.ok(
+    maxInFlight >= 10,
+    `per-day KV writes overlap (max ${maxInFlight} writes in flight, sequential would be 1)`,
+  );
+});
+
+test('replaying the full rebuild swap call is refused, live bundles intact', async () => {
+  // The swap response can be lost after the swap lands (that is how
+  // the 2026-12-13 weekly run failed). A retry of the same offset
+  // must not re-stage a partial set over the complete live bundles
+  // or prune the rest: the staged-count guard refuses it.
+  const memory = memoryKV();
+  const today = dayKey();
+  const days = [addDays(today, -1), today];
+  let n = 0;
+  for (const day of days) {
+    const ts = Date.parse(day + 'T12:00:00Z');
+    for (let i = 0; i < 30; i++, n++) {
+      memory.store.set(`session:s-${n}`, JSON.stringify(mkSession(ts, ts)));
+    }
+  }
+  const call = (offset: number) =>
+    handleSessionBundlesRebuild(rebuild({ mode: 'full', offset }), env(memory));
+  const staged = await bodyOf(await call(0));
+  assert.equal(staged.nextOffset, 60);
+  const swapped = await bodyOf(await call(60));
+  assert.equal(swapped.done, true);
+  assert.deepEqual(swapped.days, days);
+  // Replay the swap call: staging is empty now, guard must refuse.
+  await assert.rejects(() => call(60), /swap refused/);
+  for (const day of days) {
+    assert.equal(bundleOf(memory.store, day).sessions.length, 30, `bundle ${day} intact`);
+    assert.equal(memory.store.get(`sessions:day:${day}`), '"1"', `registry ${day} intact`);
+  }
 });
