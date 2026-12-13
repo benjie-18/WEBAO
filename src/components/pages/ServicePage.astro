@@ -62,6 +62,27 @@ const {
 
 const paths = localizedPaths[locale];
 const t = useTranslations(locale);
+// Service copy names the next step as plain text ("Start on /start/
+// today, or email contact@webao.ca."), on most of the 170 pages. Split
+// copy on the locale's start/pricing/demos paths and the contact email
+// so each mention renders as a link; a string can hold several.
+const linkTokens = [`${paths.start}/`, `${paths.pricing}/`, `${paths.demos}/`, "contact@webao.ca"];
+const linkPattern = new RegExp(
+  `(${linkTokens.map((token) => token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`,
+  "g",
+);
+const linkify = (text: string) =>
+  text
+    .split(linkPattern)
+    .filter((part) => part !== "")
+    .map((part) =>
+      linkTokens.includes(part)
+        ? { text: part, href: part === "contact@webao.ca" ? `mailto:${part}` : part }
+        : { text: part, href: undefined },
+    );
+const copyLinkStyle =
+  "color: var(--accent-text); font-weight:600; text-decoration: underline; text-underline-offset:3px;";
+const standaloneLinkStyle = `${copyLinkStyle} display:inline-flex; align-items:center; min-height:44px;`;
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -81,8 +102,8 @@ const faqSchema = {
     <div class="shell" style="max-width: 860px;">
       <div class="eyebrow">{eyebrow}</div>
       <h1 class="display" style="font-size: clamp(2.2rem, 5vw, 3.8rem); line-height:.95; margin-top:12px;">{heading}</h1>
-      <p class="prose" style="margin-top:14px; max-width: 62ch;">{intro}</p>
-      <p class="prose" style="margin-top:12px; max-width: 62ch;"><strong>{answerLine}</strong></p>
+      <p class="prose" style="margin-top:14px; max-width: 62ch;">{linkify(intro).map((seg) => seg.href ? <a href={seg.href} style={copyLinkStyle}>{seg.text}</a> : seg.text)}</p>
+      <p class="prose" style="margin-top:12px; max-width: 62ch;"><strong>{linkify(answerLine).map((seg) => seg.href ? <a href={seg.href} style={copyLinkStyle}>{seg.text}</a> : seg.text)}</strong></p>
       <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:24px;">
         <a href={paths.start} class="btn btn--primary">{startLabel}</a>
         <a href="mailto:contact@webao.ca" class="btn btn--ghost">{emailLabel}</a>
@@ -92,21 +113,21 @@ const faqSchema = {
         {sections.map((section) => (
           <div class="info-card">
             <h2>{section.heading}</h2>
-            {section.body && <p>{section.body}</p>}
+            {section.body && <p>{linkify(section.body).map((seg) => seg.href ? <a href={seg.href} style={copyLinkStyle}>{seg.text}</a> : seg.text)}</p>}
             {section.items && (
               <ul>
                 {section.items.map((item) => (
-                  <li>{item}</li>
+                  <li>{linkify(item).map((seg) => seg.href ? <a href={seg.href} style={copyLinkStyle}>{seg.text}</a> : seg.text)}</li>
                 ))}
               </ul>
             )}
             {section.link && (
-              <p><a href={section.link.href} style="color: var(--accent-text); font-weight:600; text-decoration: underline; text-underline-offset:3px;">{section.link.label}</a></p>
+              <p><a href={section.link.href} style={standaloneLinkStyle}>{section.link.label}</a></p>
             )}
             {section.links && (
               <ul>
                 {section.links.map((item) => (
-                  <li><a href={item.href} style="color: var(--accent-text); font-weight:600; text-decoration: underline; text-underline-offset:3px;">{item.label}</a></li>
+                  <li><a href={item.href} style={standaloneLinkStyle}>{item.label}</a></li>
                 ))}
               </ul>
             )}
@@ -138,7 +159,7 @@ const faqSchema = {
         {faqs.map((item) => (
           <div class="info-card">
             <h3>{item.q}</h3>
-            <p>{item.a}</p>
+            <p>{linkify(item.a).map((seg) => seg.href ? <a href={seg.href} style={copyLinkStyle}>{seg.text}</a> : seg.text)}</p>
           </div>
         ))}
       </div>
@@ -151,8 +172,8 @@ const faqSchema = {
       <div style="margin-top: 20px; display:grid; gap: 16px;">
         {siblings.map((sibling) => (
           <div class="info-card">
-            <h3><a href={sibling.href} style="color: inherit; text-decoration: underline; text-underline-offset:3px;">{sibling.label}</a></h3>
-            <p>{sibling.note}</p>
+            <h3><a href={sibling.href} style="color: inherit; text-decoration: underline; text-underline-offset:3px; display:inline-flex; align-items:center; min-height:44px;">{sibling.label}</a></h3>
+            <p>{linkify(sibling.note).map((seg) => seg.href ? <a href={seg.href} style={copyLinkStyle}>{seg.text}</a> : seg.text)}</p>
           </div>
         ))}
       </div>

@@ -697,6 +697,27 @@ test('the services home states the Online Receptionist at its catalog price', ()
   assert.equal(mtlFr.includes('comme base : métiers,'), false, 'no repeated "métiers" in the FR Montreal page');
 });
 
+test('the service pages link the paths and email named in their copy', () => {
+  // Service copy names the next step as plain text ("Start on /start/
+  // today, or email contact@webao.ca.") on most of the 170 service
+  // pages, live-verified on /services/ads-starter/: neither mention was
+  // a link. ServicePage now linkifies the locale's start/pricing/demos
+  // paths and the contact email in intro, answer line, section bodies,
+  // items, FAQ answers and sibling notes, and the standalone section,
+  // sibling and related-demos links meet the 44px touch target.
+  const component = read('src/components/pages/ServicePage.astro');
+  assert.ok(component.includes('`${paths.start}/`'), 'ServicePage linkifies the locale start path');
+  assert.ok(component.includes('`${paths.pricing}/`'), 'ServicePage linkifies the locale pricing path');
+  assert.ok(component.includes('`${paths.demos}/`'), 'ServicePage linkifies the locale demos path');
+  assert.ok(component.includes('"contact@webao.ca"'), 'ServicePage linkifies the contact email');
+  for (const expr of ['linkify(intro)', 'linkify(answerLine)', 'linkify(section.body)', 'linkify(item)', 'linkify(item.a)', 'linkify(sibling.note)']) {
+    assert.ok(component.includes(expr), `ServicePage linkifies ${expr}`);
+  }
+  assert.ok(component.includes('min-height:44px'), 'standalone service links meet the 44px touch target');
+  const related = read('src/components/RelatedDemos.astro');
+  assert.match(related, /\.related-audit a \{[^}]*min-height: 44px/, 'the related-demos audit link meets the 44px touch target');
+});
+
 test('the start summary never overlaps the page below it', () => {
   // When every branch was selected the sticky summary card grew past
   // the viewport and covered the trust strip and directions as they
