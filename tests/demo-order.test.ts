@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
-import { demos } from '../src/lib/demos';
+import { demos, publicDemos } from '../src/lib/demos';
+import { guide, featured, tasks } from '../src/lib/demo-guide';
 import { getDemos, useTranslations, type Locale } from '../src/lib/i18n';
 import { HIDDEN_DEMOS } from '../src/lib/demo-seo';
 import {
@@ -345,4 +346,14 @@ test('getDemoOrderSeed keeps a window-level fallback when sessionStorage throws'
   assert.equal(first, second);
   assert.ok(first >= 0 && first <= 0xffffffff);
   dom.window.close();
+});
+
+test('the gallery has a bilingual inspection note for every public demo and stable public picks', () => {
+  const ids = publicDemos.map(d => d.id);
+  assert.deepEqual(Object.keys(guide).sort(), [...ids].sort());
+  for (const id of ids) {
+    assert.ok(tasks.includes(guide[id].task));
+    assert.ok(guide[id].en.trim() && guide[id].fr.trim());
+  }
+  assert.deepEqual(featured.map(id => guide[id].task), ['call', 'quote', 'book']);
 });

@@ -9,7 +9,7 @@ const t = useTranslations(locale);
 const itemListSchema = demoCatalogSchema(locale, t.meta.demos.title);
 ---
 
-<BaseLayout title={t.meta.demos.title} description={t.meta.demos.description} locale={locale} pageKey="demos">
+<BaseLayout title={t.meta.demos.title} description={t.meta.demos.description} locale={locale} pageKey="demos" stickyCta={false}>
   <script slot="head" type="application/ld+json" set:html={itemListSchema} />
   <Fragment slot="head">
     <link rel="preconnect" href="https://fonts.googleapis.com" />

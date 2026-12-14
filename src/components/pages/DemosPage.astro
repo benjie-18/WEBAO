@@ -2,6 +2,7 @@
 import { demoPath } from "../../lib/demo-path";
 import { useTranslations, localizedPaths, getPublicDemos, type Locale } from "../../lib/i18n";
 import { styleFamilies, tradeFilters, liveDemoIds } from "../../lib/demos";
+import { featured, guide, tasks } from "../../lib/demo-guide";
 import QuickLook from "../demos/QuickLook.astro";
 
 interface Props {
@@ -22,45 +23,61 @@ const demoHref = (id: string) => demoPath(id, locale);
 
 // Style families for the filter: broad, plain-language groups
 const families = styleFamilies;
+const picks = featured.flatMap(id => visibleDemos.filter(d => d.id === id));
+const copy = t.demos;
 ---
 
 
 <section class="demos-hero grain">
   <div class="shell">
-    <div data-reveal style="max-width: 62ch;">
-      <div class="eyebrow">{t.demos.hero.eyebrow}</div>
-      <h1 class="display" style="font-size: clamp(2.6rem, 6vw, 5rem); line-height:.88; margin-top:12px;" set:html={t.demos.hero.title}></h1>
-      <p class="prose" style="margin-top:14px; max-width: 52ch; font-size: 15px;">
-        {t.demos.hero.desc}
-      </p>
+    <div class="gallery-intro">
+      <div data-reveal style="max-width: 62ch;">
+        <div class="eyebrow">{t.demos.hero.eyebrow}</div>
+        <h1 class="display" style="font-size: clamp(2.6rem, 6vw, 5rem); line-height:.88; margin-top:12px;" set:html={t.demos.hero.title}></h1>
+        <p class="prose" style="margin-top:14px; max-width: 52ch; font-size: 15px;">
+          {t.demos.hero.desc}
+        </p>
+      </div>
+
+      <aside class="picks">
+        <h2 class="mono">{copy.picks}</h2>
+        {picks.map((d, i) => (
+          <a href={demoHref(d.id)} data-pick={d.id}>
+            <span class="mono">0{i + 1}</span><strong>{d.name}</strong>
+            <span>{copy.tasks[guide[d.id].task]} →</span>
+          </a>
+        ))}
+      </aside>
     </div>
 
     <!-- Controls -->
     <div class="controls" data-reveal style="--d:100ms">
-      <label class="search">
-        <span aria-hidden="true">⌕</span>
-        <input id="search" type="search" placeholder={t.demos.searchPlaceholder} autocomplete="off" aria-label={t.common.search} />
-        <span class="mono" style="font-size:11px; color: var(--muted); white-space:nowrap;" data-count>{(visibleDemos.length === 1 ? t.demos.searchCountOne : t.demos.searchCount).replace("{count}", String(visibleDemos.length))}</span>
-      </label>
-      <div class="filters" role="group" aria-label={t.demos.styleLabel}>
-        <button class="chip chip--active" data-filter="All" aria-pressed="true">{t.demos.allStyles}</button>
-        {families.map((family) => (
-          <button class="chip" data-filter={family} aria-pressed="false">{t.demos.families[family]}</button>
-        ))}
+      <div class="filters" role="group" aria-label={copy.taskLabel}>
+        <button class="chip chip--active" data-task-filter="All" aria-pressed="true">{copy.allTasks}</button>
+        {tasks.map(task => <button class="chip" data-task-filter={task} aria-pressed="false">{copy.tasks[task]}</button>)}
       </div>
-      <div class="filters" role="group" aria-label={t.demos.tradeLabel}>
-        <button class="chip chip--active" data-trade-filter="All" aria-pressed="true">{t.demos.allTrades}</button>
-        {tradeFilters.map((trade) => (
-          <button class="chip" data-trade-filter={trade} aria-pressed="false">{t.demos.trades[trade]}</button>
-        ))}
+      <div class="refine">
+        <select id="task-filter" aria-label={copy.taskLabel}>
+          <option value="All">{copy.allTasks}</option>
+          {tasks.map(task => <option value={task}>{copy.tasks[task]}</option>)}
+        </select>
+        <label class="search">
+          <span aria-hidden="true">⌕</span>
+          <input id="search" type="search" placeholder={t.demos.searchPlaceholder} autocomplete="off" aria-label={t.common.search} />
+          <span class="mono" style="font-size:11px; color: var(--muted); white-space:nowrap;" data-count aria-live="polite">{(visibleDemos.length === 1 ? t.demos.searchCountOne : t.demos.searchCount).replace("{count}", String(visibleDemos.length))}</span>
+        </label>
+        <select id="style-filter" aria-label={copy.styleLabel}>
+          <option value="All">{copy.allStyles}</option>
+          {families.map(family => <option value={family}>{copy.families[family]}</option>)}
+        </select>
+        <select id="trade-filter" aria-label={copy.tradeLabel}>
+          <option value="All">{copy.allTrades}</option>
+          {tradeFilters.map(trade => <option value={trade}>{copy.trades[trade]}</option>)}
+        </select>
+        <button class="chip" data-favorites-only aria-pressed="false">{copy.favoritesOnly}</button>
+        <button class="reset" data-reset>{copy.clear}</button>
       </div>
-      <div class="filters" role="group" aria-label={t.demos.favoritesOnly}>
-        <button class="chip" data-favorites-only aria-pressed="false">{t.demos.favoritesOnly}</button>
-      </div>
-      <p class="shortlist-status mono" data-shortlist-status data-status-template={t.demos.shortlistStatus} data-full-template={t.demos.shortlistFull} hidden>
-        <span data-shortlist-text></span>
-        <a href={paths.start} class="shortlist-cta">{t.demos.shortlistCta}</a>
-      </p>
+      <p class="save-tip">{copy.tip}</p>
     </div>
   </div>
 </section>
@@ -69,8 +86,8 @@ const families = styleFamilies;
   <div class="shell">
     <div id="demo-grid" class="demo-grid">
       {displayDemos.map((d, i) => (
-        <div class="demo-card-wrap" data-category={d.category} data-search={`${d.name} ${d.category} ${d.city} ${d.tone} ${d.palette} ${d.localizedDescription} ${((t.demos.categories as any)[d.category] ?? d.category)} ${d.trade ? ((t.demos.trades as any)[d.trade] ?? d.trade) : ""}`.toLowerCase()} data-reveal style={`--d:${(i%3)*80}ms`} data-demo-id={d.id} data-demo-index={catalogIndex.get(d.id)} data-demo-family={d.family} data-demo-trade={d.trade ?? ""} data-live={liveDemos.has(d.id) ? "true" : undefined}>
-          <a data-astro-prefetch="hover" href={demoHref(d.id)} class="demo-card-demo" aria-label={`${d.name} — ${t.demos.viewDemo.replace(" →", "")}`}>
+        <div class="demo-card-wrap" data-category={d.category} data-task={guide[d.id].task} data-details={`${copy.families[d.family]} · ${d.city}`} data-search={`${guide[d.id][locale]} ${copy.tasks[guide[d.id].task]} ${d.name} ${d.category} ${d.city} ${d.tone} ${d.palette} ${d.localizedDescription} ${((t.demos.categories as any)[d.category] ?? d.category)} ${d.trade ? ((t.demos.trades as any)[d.trade] ?? d.trade) : ""}`.toLowerCase()} data-reveal style={`--d:${(i%3)*80}ms`} data-demo-id={d.id} data-demo-index={catalogIndex.get(d.id)} data-demo-family={d.family} data-demo-trade={d.trade ?? ""} data-live={liveDemos.has(d.id) ? "true" : undefined}>
+          <a data-astro-prefetch="hover" href={demoHref(d.id)} class="demo-card-demo" aria-describedby={`reason-${d.id}`} aria-label={`${d.name} — ${t.demos.viewDemo.replace(" →", "")}`}>
           {(
             <div class={`demo-thumb dthumb dthumb-${d.id}`}>
               {d.id === "nora" && (
@@ -473,6 +490,10 @@ const families = styleFamilies;
               )}
             </div>
           )}
+          <div class="reason">
+            <strong>{copy.tasks[guide[d.id].task]}</strong>
+            <p id={`reason-${d.id}`}>{guide[d.id][locale]}</p>
+          </div>
           <div class="demo-card-foot">
             <div>
               <div style="font-weight:750; letter-spacing:-0.02em; font-size:14px;">{d.name}</div>
@@ -502,7 +523,7 @@ const families = styleFamilies;
             data-add-label={t.demos.shortlistAdd.replace("{name}", d.name)}
             data-remove-label={t.demos.shortlistRemove.replace("{name}", d.name)}
           >☆</button>
-          <a class="demo-build" data-demo-build href={`${paths.start}?demo=${d.id}`}>{t.demos.quickLookBuildShort}</a>
+          <a class="demo-build" data-demo-build href={`${paths.start}/?demo=${d.id}`}>{t.demos.quickLookBuildShort}</a>
         </div>
         </div>
       ))}
@@ -520,6 +541,29 @@ const families = styleFamilies;
   </div>
 </section>
 
+<div class="saved-bar" data-shortlist-status data-status-template={copy.shortlistStatus} data-full-template={copy.shortlistFull} hidden>
+  <span role="status" data-shortlist-text></span>
+  <button data-compare aria-haspopup="dialog">{copy.compare} →</button>
+</div>
+<dialog id="compare" aria-labelledby="compare-title">
+  <header>
+    <h2 id="compare-title">{copy.compare}</h2>
+    <form method="dialog"><button autofocus>{copy.close} ×</button></form>
+  </header>
+  <div class="choices"></div>
+  <template id="choice-template">
+    <article>
+      <h3></h3>
+      <div class="preview-art" aria-hidden="true"></div>
+      <strong></strong>
+      <p></p>
+      <p class="details"></p>
+      <a class="inspect">{copy.viewDemo}</a>
+      <a class="choose">{copy.choose}</a>
+      <button>{copy.remove}</button>
+    </article>
+  </template>
+</dialog>
 <QuickLook locale={locale} />
 
 <!-- CTA -->
@@ -553,15 +597,17 @@ const families = styleFamilies;
     // evaluation call and the page-load call would double-bind every
     // listener. The flag lives on the element (not the document) so a
     // soft navigation to a fresh demos page still rebinds its new nodes.
-    const guardEl = (search as HTMLElement | null) || document.querySelector('[data-filter]');
-    if (guardEl && (guardEl as HTMLElement).dataset.webaoBound) return;
-    if (guardEl) (guardEl as HTMLElement).dataset.webaoBound = '1';
+    if (!search) return;
+    if (search.dataset.webaoBound) return;
+    search.dataset.webaoBound = '1';
     // Reorder before the card list is captured, so search, filters, the
     // visible count, and the empty state all operate on the shuffled list.
     const grid = document.getElementById('demo-grid');
     if (grid) applyDemoOrderToCatalog(grid, getDemoOrderSeed(window));
-    const chips = Array.from(document.querySelectorAll('[data-filter]'));
-    const tradeChips = Array.from(document.querySelectorAll('[data-trade-filter]'));
+    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-task-filter]'));
+    const mobileTask = document.querySelector<HTMLSelectElement>('#task-filter')!;
+    const style = document.querySelector<HTMLSelectElement>('#style-filter')!;
+    const trade = document.querySelector<HTMLSelectElement>('#trade-filter')!;
     const cards = Array.from(document.querySelectorAll('[data-category]')) as HTMLElement[];
     const empty = document.getElementById('empty') as HTMLElement | null;
 
@@ -591,85 +637,73 @@ const families = styleFamilies;
     const i18nEl = document.getElementById('demo-i18n');
     const countTemplate = i18nEl?.getAttribute('data-search-count-template') || '{count} demos';
     const countOneTemplate = i18nEl?.getAttribute('data-search-count-one-template') || '{count} demo';
-    let activeStyle = 'All';
-    let activeTrade = 'All';
-    let query = '';
+    const params = new URLSearchParams(location.search);
+    const initial = (select: HTMLSelectElement, key: string) => {
+      const value = params.get(key);
+      if (value && Array.from(select.options).some(o => o.value === value)) select.value = value;
+    };
+    initial(style, 'style');
+    initial(trade, 'trade');
+    search.value = params.get('q') ?? '';
+    let task = chips.find(c => c.dataset.taskFilter === params.get('task'))?.dataset.taskFilter ?? 'All';
+    const favoritesBtn = document.querySelector<HTMLButtonElement>('[data-favorites-only]')!;
     let onlyFavorites = false;
-
-    // Deep link: /demos?trade=plumbing preselects the trade filter, so
-    // trade-specific landing pages can link straight into a filtered catalog.
-    try {
-      const initialTrade = new URLSearchParams(window.location.search).get('trade');
-      if (initialTrade && tradeChips.some((c) => c.getAttribute('data-trade-filter') === initialTrade)) {
-        activeTrade = initialTrade;
+    let saved = readShortlist(window);
+    const apply = () => {
+      mobileTask.value = task;
+      const url = new URL(location.href);
+      const filters = { style: style.value, trade: trade.value, task, q: search.value };
+      for (const [key, value] of Object.entries(filters)) {
+        if (value && (key === 'q' || value !== 'All')) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
       }
-    } catch (e) { /* URL parsing unavailable; ignore */ }
-
-    function syncChips(list: Element[], value: string, attr: string) {
-      for (const c of list) {
-        const isActive = c.getAttribute(attr) === value;
-        c.classList.toggle('chip--active', isActive);
-        c.setAttribute('aria-pressed', String(isActive));
+      if (url.href !== location.href) history.replaceState(history.state, '', url);
+      for (const link of document.querySelectorAll<HTMLAnchorElement>('.lang-switcher [data-lang]')) {
+        const switchUrl = new URL(link.href);
+        for (const key of Object.keys(filters)) {
+          const value = url.searchParams.get(key);
+          if (value) switchUrl.searchParams.set(key, value);
+          else switchUrl.searchParams.delete(key);
+        }
+        link.href = switchUrl.href;
       }
-    }
-
-    function apply() {
+      for (const chip of [...chips, favoritesBtn]) {
+        const active = chip === favoritesBtn ? onlyFavorites : chip.dataset.taskFilter === task;
+        chip.classList.toggle('chip--active', active);
+        chip.setAttribute('aria-pressed', String(active));
+      }
       const visible = filterDemoCards(cards, {
-        style: activeStyle,
-        trade: activeTrade,
-        query,
-        onlyFavorites,
-        favorites: new Set(readShortlist(window)),
+        ...filters, query: search.value, onlyFavorites, favorites: new Set(saved),
       });
-      if (empty) (empty as HTMLElement).hidden = visible !== 0;
+      if (empty) empty.hidden = visible !== 0;
       const count = document.querySelector('[data-count]');
       if (count) count.textContent = (visible === 1 ? countOneTemplate : countTemplate).replace('{count}', String(visible));
-    }
-
-    if (search) {
-      search.addEventListener('input', (e) => {
-        query = (e.target as HTMLInputElement).value;
-        apply();
-      });
-    }
-    for (const chip of chips) {
-      chip.addEventListener('click', () => {
-        activeStyle = chip.getAttribute('data-filter') || 'All';
-        syncChips(chips, activeStyle, 'data-filter');
-        apply();
-      });
-    }
-    for (const chip of tradeChips) {
-      chip.addEventListener('click', () => {
-        activeTrade = chip.getAttribute('data-trade-filter') || 'All';
-        syncChips(tradeChips, activeTrade, 'data-trade-filter');
-        apply();
-      });
-    }
-    const favoritesBtn = document.querySelector('[data-favorites-only]');
-    if (favoritesBtn) {
-      favoritesBtn.addEventListener('click', () => {
-        onlyFavorites = !onlyFavorites;
-        favoritesBtn.classList.toggle('chip--active', onlyFavorites);
-        favoritesBtn.setAttribute('aria-pressed', String(onlyFavorites));
-        apply();
-      });
-    }
-    if (clearBtn && search) {
-      clearBtn.addEventListener('click', () => {
-        query = '';
-        (search as HTMLInputElement).value = '';
-        activeStyle = 'All';
-        activeTrade = 'All';
-        syncChips(chips, 'All', 'data-filter');
-        syncChips(tradeChips, 'All', 'data-trade-filter');
-        apply();
-      });
-    }
-
-    // Honor a deep-linked trade filter on first load.
-    syncChips(tradeChips, activeTrade, 'data-trade-filter');
-    if (activeTrade !== 'All') apply();
+    };
+    search.addEventListener('input', apply);
+    mobileTask.addEventListener('change', () => {
+      task = mobileTask.value;
+      apply();
+    });
+    style.addEventListener('change', apply);
+    trade.addEventListener('change', apply);
+    chips.forEach(chip => chip.addEventListener('click', () => {
+      task = chip.dataset.taskFilter || 'All';
+      apply();
+    }));
+    favoritesBtn.addEventListener('click', () => {
+      onlyFavorites = !onlyFavorites;
+      apply();
+    });
+    const reset = () => {
+      search.value = '';
+      task = style.value = trade.value = 'All';
+      onlyFavorites = false;
+      apply();
+      search.focus();
+    };
+    clearBtn?.addEventListener('click', reset);
+    document.querySelector('[data-reset]')?.addEventListener('click', reset);
+    apply();
 
     // Shortlist: up to 3 demos the visitor can keep and carry into
     // /start. The toggle sits beside the card link (not inside it), so
@@ -696,13 +730,72 @@ const families = styleFamilies;
       }
       if (onlyFavorites) apply();
     };
-    syncShortlist(readShortlist(window), false);
-    grid?.addEventListener('click', (e) => {
-      const btn = (e.target as HTMLElement).closest('[data-shortlist-toggle]') as HTMLButtonElement | null;
-      if (!btn) return;
-      const id = btn.getAttribute('data-shortlist-toggle') || '';
-      const { ids, full } = toggleShortlist(window, id);
-      syncShortlist(ids, full);
+    const dialog = document.querySelector<HTMLDialogElement>('#compare')!;
+    const choices = dialog.querySelector('.choices')!;
+    const template = dialog.querySelector<HTMLTemplateElement>('#choice-template')!;
+    const renderChoices = () => {
+      choices.replaceChildren();
+      for (const id of saved) {
+        const card = cards.find(c => c.dataset.demoId === id);
+        if (!card) continue;
+        const item = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+        item.dataset.choice = id;
+        item.querySelector('h3')!.textContent = card.querySelector<HTMLElement>('[data-demo-name]')!.dataset.demoName!;
+        const art = card.querySelector('.demo-thumb')!.cloneNode(true) as HTMLElement;
+        for (const path of art.querySelectorAll('svg [id]')) {
+          const reference = art.querySelector(`[href="#${path.id}"]`);
+          path.id = 'compare-' + path.id;
+          reference?.setAttribute('href', '#' + path.id);
+        }
+        item.querySelector('.preview-art')!.append(art);
+        item.querySelector('strong')!.textContent = card.querySelector('.reason strong')!.textContent;
+        item.querySelector('p')!.textContent = card.querySelector('.reason p')!.textContent;
+        item.querySelector('.details')!.textContent = card.dataset.details!;
+        item.querySelector<HTMLAnchorElement>('.inspect')!.href = card.querySelector<HTMLAnchorElement>('.demo-card-demo')!.href;
+        item.querySelector<HTMLAnchorElement>('.choose')!.href = card.querySelector<HTMLAnchorElement>('[data-demo-build]')!.href;
+        const remove = item.querySelector('button')!;
+        remove.dataset.remove = id;
+        remove.setAttribute('aria-label', card.querySelector<HTMLElement>('[data-shortlist-toggle]')!.dataset.removeLabel!);
+        choices.append(item);
+      }
+    };
+    const toggle = (id: string) => {
+      const result = toggleShortlist(window, id, saved);
+      saved = result.ids;
+      syncShortlist(saved, result.full);
+      if (dialog.open) {
+        renderChoices();
+        if (!saved.length) {
+          dialog.close();
+          favoritesBtn.focus();
+        } else dialog.querySelector<HTMLButtonElement>('header button')?.focus();
+      }
+    };
+    syncShortlist(saved, false);
+    const refresh = () => {
+      if (!dialog.isConnected) return;
+      saved = readShortlist(window);
+      syncShortlist(saved, false);
+      if (dialog.open && saved.length) renderChoices();
+      else if (dialog.open) dialog.close();
+    };
+    window.addEventListener('pageshow', refresh);
+    window.addEventListener('storage', refresh);
+    document.addEventListener('astro:before-swap', () => {
+      window.removeEventListener('pageshow', refresh);
+      window.removeEventListener('storage', refresh);
+    }, { once: true });
+    document.querySelector('[data-compare]')?.addEventListener('click', () => {
+      renderChoices();
+      dialog.showModal();
+    });
+    dialog.addEventListener('click', event => {
+      const id = (event.target as HTMLElement).closest<HTMLElement>('[data-remove]')?.dataset.remove;
+      if (id) toggle(id);
+    });
+    grid?.addEventListener('click', event => {
+      const id = (event.target as HTMLElement).closest<HTMLElement>('[data-shortlist-toggle]')?.dataset.shortlistToggle;
+      if (id) toggle(id);
     });
   }
 
@@ -716,7 +809,7 @@ const families = styleFamilies;
 
 <style>
   .demos-hero { padding-block: clamp(28px,5vw,56px); background: linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%); border-bottom: 1px solid var(--line); }
-  .demo-grid { display:grid; grid-template-columns: repeat(3,1fr); gap:16px; }
+  .demo-grid { display:grid; gap:16px; }
   .demo-card-wrap { position:relative; background: var(--card-bg); border:1px solid var(--line); border-radius:18px; overflow:clip; box-shadow: var(--shadow-sm); display:flex; flex-direction:column; transition: transform .35s var(--ease-out), box-shadow .35s; }
   .demo-card-wrap:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
   .demo-card-demo { display:flex; flex-direction:column; flex:1; color: inherit; text-decoration: none; }
@@ -725,11 +818,8 @@ const families = styleFamilies;
   .demo-quicklook:hover { background: var(--paper-3); }
   .demo-shortlist { flex:none; width:44px; height:44px; min-height:44px; border-radius:10px; border:1px solid var(--line); background: var(--paper-2); font-size:16px; line-height:1; cursor:pointer; color: var(--ink); }
   .demo-shortlist[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
-  .demo-build { flex:1; min-width:0; min-height:44px; display:inline-flex; align-items:center; justify-content:center; padding:8px 10px; border-radius:10px; background: var(--accent); color: #fff; font-size:12.5px; font-weight:700; text-decoration:none; text-align:center; }
-  .shortlist-status { margin-top:12px; font-size:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-  .shortlist-cta { color: var(--accent); font-weight:700; }
-  .controls { margin-top: 18px; display:grid; gap:12px; background: var(--card-bg); border:1px solid var(--line); border-radius:16px; padding:14px; box-shadow: var(--shadow-sm); }
-  .search { display:flex; align-items:center; gap:10px; background: var(--paper-3); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  .demo-build { flex:1; min-width:0; min-height:44px; display:inline-flex; align-items:center; justify-content:center; padding:8px 10px; border-radius:10px; background: #b72720; color: #fff; font-size:12.5px; font-weight:700; text-decoration:none; text-align:center; }
+  .search { display:flex; align-items:center; gap:10px; }
   .search span:first-child { font-size:16px; opacity:.5; }
   .search input { flex:1; min-width:0; border:0; background:transparent; outline:none; font-size:14px; font-weight:500; }
   .search input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
@@ -737,8 +827,7 @@ const families = styleFamilies;
   .filters { display:flex; gap:8px; flex-wrap:wrap; }
   .chip { padding:7px 12px; border-radius:99px; border:1px solid var(--line); background: var(--paper-2); font-size:12.5px; font-weight:600; letter-spacing:-0.01em; cursor:pointer; transition: background .2s, color .2s, border-color .2s; }
   .chip:hover { background: var(--paper-3); }
-  .chip--active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .demo-grid { display:grid; grid-template-columns: repeat(3,1fr); gap:16px; }
+
   .demo-thumb { position:relative; min-height: 220px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; overflow:clip; flex: 1; }
   .demo-card-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; background: var(--card-bg); border-top:1px solid var(--line); }
 
@@ -757,7 +846,7 @@ const families = styleFamilies;
 
   /* Mira: warm editorial */
   .dthumb-mira { background: #F6EFE1; color: #221610; }
-  .dm-kicker { font-size: 10px; letter-spacing: .28em; text-transform: uppercase; color: #C2481F; font-weight: 600; }
+  .dm-kicker { font-size: 10px; letter-spacing: .28em; text-transform: uppercase; color: #ac3c18; font-weight: 600; }
   .dm-name { font-family: "Fraunces", Georgia, serif; font-style: italic; font-weight: 600; font-size: 54px; line-height: 1; letter-spacing: -.02em; }
   .dm-pills { display: flex; gap: 8px; margin-top: 2px; }
   .dm-pill-solid { background: #221610; color: #F6EFE1; border-radius: 999px; padding: 7px 15px; font-size: 11px; font-weight: 600; }
@@ -803,28 +892,28 @@ const families = styleFamilies;
 
   /* Boise: organic botanical */
   .dthumb-boise { background: #1E3D2B; color: #F4F1E6; }
-  .bs-leaf { width: 40px; height: 40px; fill: #7A8B5C; }
+  .bs-leaf { width: 40px; height: 40px; fill: #aac487; }
   .bs-leaf path:last-child { stroke: #F4F1E6; fill: none; }
   .bs-name { font-family: "Fraunces", Georgia, serif; font-style: italic; font-weight: 600; font-size: 50px; line-height: 1; }
-  .bs-sub { font-size: 10px; letter-spacing: .26em; color: #7A8B5C; font-weight: 700; }
+  .bs-sub { font-size: 10px; letter-spacing: .26em; color: #aac487; font-weight: 700; }
   .bs-seasons { display: flex; gap: 8px; font-size: 11px; color: #C9D2B8; font-style: italic; font-family: Georgia, serif; }
 
   /* Sora: soft clinical */
   .dthumb-sora { background: #EAF1F1; color: #23403F; }
-  .sr-kicker { font-size: 10px; letter-spacing: .24em; color: #5E8B8B; font-weight: 700; }
+  .sr-kicker { font-size: 10px; letter-spacing: .24em; color: #406d6d; font-weight: 700; }
   .sr-name { font-family: system-ui, -apple-system, sans-serif; font-weight: 700; font-size: 48px; letter-spacing: -.03em; line-height: 1; }
   .sr-book { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 14px; padding: 10px 12px; box-shadow: 0 8px 22px rgba(35,64,63,.12); font-size: 11.5px; font-weight: 500; }
-  .sr-book-dot { width: 8px; height: 8px; border-radius: 50%; background: #5E8B8B; flex: none; }
-  .sr-book-btn { margin-left: auto; background: #5E8B8B; color: #fff; font-weight: 700; font-size: 11px; padding: 7px 14px; border-radius: 999px; white-space: nowrap; }
+  .sr-book-dot { width: 8px; height: 8px; border-radius: 50%; background: #406d6d; flex: none; }
+  .sr-book-btn { margin-left: auto; background: #406d6d; color: #fff; font-weight: 700; font-size: 11px; padding: 7px 14px; border-radius: 999px; white-space: nowrap; }
 
   /* Forma: minimal luxury */
   .dthumb-forma { background: #EFEAE2; color: #232220; }
-  .fm-kicker { font-size: 9.5px; letter-spacing: .22em; color: #A68A5B; font-weight: 600; }
+  .fm-kicker { font-size: 9.5px; letter-spacing: .22em; color: #785f35; font-weight: 600; }
   .fm-name { font-family: "Instrument Serif", Georgia, serif; font-size: 54px; line-height: 1; letter-spacing: .01em; }
   .fm-rows { display: grid; gap: 0; margin-top: 2px; }
   .fm-rows div { display: flex; gap: 14px; align-items: baseline; padding: 7px 0; border-top: 1px solid rgba(35,34,32,.16); font-size: 12.5px; }
   .fm-rows div:last-child { border-bottom: 1px solid rgba(35,34,32,.16); }
-  .fm-rows span:first-child { font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: #A68A5B; font-weight: 600; }
+  .fm-rows span:first-child { font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: #785f35; font-weight: 600; }
 
   /* Toit & Fils: heritage craft */
   .dthumb-toit-fils { background: #EFE6D2; color: #2E2620; }
@@ -844,9 +933,9 @@ const families = styleFamilies;
   .dthumb-verte { background: #FFF8EC; color: #2E3A1F; }
   .vt-stickers { position: absolute; top: 16px; right: 16px; display: flex; gap: 8px; }
   .vt-stk { font-family: "Baloo 2", system-ui, sans-serif; font-weight: 700; font-size: 10px; letter-spacing: .08em; padding: 6px 11px; border-radius: 999px; color: #fff; transform: rotate(6deg); }
-  .vt-stk-t { background: #E4572E; }
-  .vt-stk-s { background: #3E8914; transform: rotate(-5deg); }
-  .vt-kicker { font-size: 10px; letter-spacing: .24em; color: #3E8914; font-weight: 700; }
+  .vt-stk-t { background: #b53c1c; }
+  .vt-stk-s { background: #326e10; transform: rotate(-5deg); }
+  .vt-kicker { font-size: 10px; letter-spacing: .24em; color: #326e10; font-weight: 700; }
   .vt-name { font-family: "Baloo 2", system-ui, sans-serif; font-weight: 700; font-size: 56px; line-height: 1; letter-spacing: -.01em; color: #2E3A1F; }
   .vt-tag { align-self: flex-start; background: #FFC53D; color: #2E3A1F; font-weight: 700; font-size: 12px; padding: 7px 14px; border-radius: 999px; }
 
@@ -869,11 +958,11 @@ const families = styleFamilies;
   .dthumb-finition-r { background: #FFFFFF; color: #0E0E0E; }
   .fnr-kicker { font-size: 10px; letter-spacing: .22em; color: #6E6E6E; font-weight: 600; }
   .fnr-name { font-family: "Archivo Black", system-ui, sans-serif; font-size: 42px; line-height: 1; letter-spacing: -.01em; }
-  .fnr-dot { color: #FF6B00; }
+  .fnr-dot { color: #b44400; }
   .fnr-rows { display: grid; margin-top: 2px; }
   .fnr-rows div { display: flex; gap: 12px; align-items: baseline; padding: 6px 0; border-top: 1px solid #E4E4E4; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; }
   .fnr-rows div:last-child { border-bottom: 1px solid #E4E4E4; }
-  .fnr-rows span:first-child { color: #FF6B00; font-family: ui-monospace, Menlo, monospace; font-size: 10px; }
+  .fnr-rows span:first-child { color: #b44400; font-family: ui-monospace, Menlo, monospace; font-size: 10px; }
 
   /* Pouf: claymorphism */
   .dthumb-pouf { background: #FFF6EC; color: #5A3B2E; }
@@ -881,8 +970,8 @@ const families = styleFamilies;
   .pf-blob-a { width: 120px; height: 120px; background: #FFC4A3; top: -30px; right: -20px; box-shadow: inset -8px -10px 0 rgba(0,0,0,.06), 8px 12px 20px rgba(255,157,122,.35); }
   .pf-blob-b { width: 80px; height: 80px; background: #DCC9FF; bottom: 24px; right: 40px; box-shadow: inset -6px -8px 0 rgba(0,0,0,.06), 6px 10px 16px rgba(150,120,220,.3); }
   .pf-name { font-family: "Baloo 2", ui-rounded, system-ui, sans-serif; font-weight: 800; font-size: 52px; line-height: 1; letter-spacing: -.01em; color: #5A3B2E; text-shadow: 3px 3px 0 #FFD9C0; }
-  .pf-sub { font-size: 10px; letter-spacing: .26em; font-weight: 700; color: #B08A6E; }
-  .pf-btn { align-self: flex-start; background: #FF9D7A; color: #fff; font-weight: 800; font-size: 12px; padding: 10px 20px; border-radius: 999px; box-shadow: 0 6px 0 #D97B55, 0 10px 18px rgba(217,123,85,.4); font-family: "Baloo 2", ui-rounded, system-ui, sans-serif; }
+  .pf-sub { font-size: 10px; letter-spacing: .26em; font-weight: 700; color: #815d47; }
+  .pf-btn { align-self: flex-start; background: #b44828; color: #fff; font-weight: 800; font-size: 12px; padding: 10px 20px; border-radius: 999px; box-shadow: 0 6px 0 #D97B55, 0 10px 18px rgba(217,123,85,.4); font-family: "Baloo 2", ui-rounded, system-ui, sans-serif; }
 
   /* Hexline: cybercore */
   .dthumb-hexline { background: #05070D; color: #E8F6FF; }
@@ -901,8 +990,8 @@ const families = styleFamilies;
   .dthumb-papier-ciseaux { background: #F7F0E1; color: #3B2F23; }
   .pc-tape { position: absolute; top: 14px; left: 30px; width: 110px; height: 26px; background: rgba(232,184,75,.55); transform: rotate(-8deg); border-left: 2px dashed rgba(0,0,0,.15); border-right: 2px dashed rgba(0,0,0,.15); }
   .pc-name { font-family: "Caveat", "Segoe Script", cursive; font-size: 46px; font-weight: 700; line-height: 1; transform: rotate(-2deg); }
-  .pc-sub { font-family: Georgia, serif; font-style: italic; font-size: 12px; color: #8A6D4B; }
-  .pc-sticker { align-self: flex-start; background: #C8452C; color: #F7F0E1; font-family: "Caveat", cursive; font-size: 15px; font-weight: 700; padding: 6px 14px; border-radius: 50%; transform: rotate(7deg); border: 2px dashed #F7F0E1; outline: 2px solid #C8452C; }
+  .pc-sub { font-family: Georgia, serif; font-style: italic; font-size: 12px; color: #795831; }
+  .pc-sticker { align-self: flex-start; background: #b03924; color: #F7F0E1; font-family: "Caveat", cursive; font-size: 15px; font-weight: 700; padding: 6px 14px; border-radius: 50%; transform: rotate(7deg); border: 2px dashed #F7F0E1; outline: 2px solid #b03924; }
 
   /* Studio Rêve: surrealism */
   .dthumb-studio-reve { background: #1A1440; color: #F2EAD8; }
@@ -915,7 +1004,7 @@ const families = styleFamilies;
   .dthumb-cyberdoll { background: linear-gradient(140deg, #FF9ECD 0%, #C9A8FF 55%, #9ED8FF 100%); color: #2B0A2E; }
   .cd-spark { position: absolute; color: #fff; font-size: 22px; top: 16px; left: 22px; text-shadow: 0 0 12px #fff; }
   .cd-s2 { top: auto; left: auto; bottom: 40px; right: 26px; font-size: 16px; }
-  .cd-badge { position: absolute; top: 14px; right: 16px; background: #FF2E88; color: #fff; font-weight: 800; font-size: 11px; padding: 6px 12px; border-radius: 999px; transform: rotate(10deg); border: 2px solid #fff; box-shadow: 0 4px 12px rgba(255,46,136,.5); }
+  .cd-badge { position: absolute; top: 14px; right: 16px; background: #c51060; color: #fff; font-weight: 800; font-size: 11px; padding: 6px 12px; border-radius: 999px; transform: rotate(10deg); border: 2px solid #fff; box-shadow: 0 4px 12px rgba(255,46,136,.5); }
   .cd-name { font-family: "Audiowide", system-ui, sans-serif; font-size: 34px; line-height: 1; background: linear-gradient(180deg, #fff 20%, #C9D4E8 48%, #5A6B8C 52%, #E8F0FF 80%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 rgba(43,10,46,.35)); }
   .cd-sub { font-size: 11px; letter-spacing: .24em; font-weight: 700; color: #2B0A2E; }
 
@@ -943,8 +1032,8 @@ const families = styleFamilies;
   .pr-card-bal { font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin-top: 4px; }
 
   /* Tactile: neumorphism */
-  .dthumb-tactile { background: #E0E5EC; color: #6D7B8D; }
-  .tx-name { font-family: "Nunito", ui-rounded, system-ui, sans-serif; font-weight: 800; font-size: 44px; letter-spacing: -.01em; color: #6D7B8D; text-shadow: 2px 2px 4px rgba(163,177,198,.7), -2px -2px 4px rgba(255,255,255,.9); }
+  .dthumb-tactile { background: #E0E5EC; color: #515e72; }
+  .tx-name { font-family: "Nunito", ui-rounded, system-ui, sans-serif; font-weight: 800; font-size: 44px; letter-spacing: -.01em; color: #515e72; text-shadow: 2px 2px 4px rgba(163,177,198,.7), -2px -2px 4px rgba(255,255,255,.9); }
   .tx-sub { font-size: 10px; letter-spacing: .26em; font-weight: 700; }
   .tx-btn { width: 120px; height: 56px; border-radius: 999px; background: #E0E5EC; box-shadow: 6px 6px 14px #A3B1C6, -6px -6px 14px #FFFFFF; display: flex; align-items: center; padding: 0 8px; }
   .tx-toggle { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(145deg, #8FA8C8, #A8C3A0); box-shadow: 3px 3px 8px #A3B1C6, -3px -3px 8px #FFFFFF; margin-left: auto; }
@@ -956,22 +1045,22 @@ const families = styleFamilies;
   .lt-a { grid-column: span 2; background: #D4FF3F; border-color: #D4FF3F; }
   .lt-d { grid-column: span 2; background: #1A1A1A; }
   .lt-name { font-family: "Space Grotesk", system-ui, sans-serif; font-weight: 700; font-size: 40px; letter-spacing: -.03em; line-height: 1; }
-  .lt-sub { font-size: 10px; letter-spacing: .26em; font-weight: 600; color: #8A877E; }
+  .lt-sub { font-size: 10px; letter-spacing: .26em; font-weight: 600; color: #646258; }
 
   /* MAXIMAL: maximalism */
   .dthumb-maximal { background: #FF2EA6; color: #14060F; }
   .dthumb-maximal .dthumb-art { background: repeating-linear-gradient(45deg, #FF2EA6 0 26px, #FFD926 26px 52px); }
-  .mx-burst { position: absolute; top: 8px; right: 14px; font-size: 44px; color: #2E9EFF; transform: rotate(14deg); text-shadow: 2px 2px 0 #14060F; }
+  .mx-burst { position: absolute; top: 8px; right: 14px; font-size: 44px; color: #136bc0; transform: rotate(14deg); text-shadow: 2px 2px 0 #14060F; }
   .mx-name { font-family: "Archivo Black", system-ui, sans-serif; font-size: 44px; line-height: .95; background: #14060F; color: #FFD926; padding: 8px 14px; transform: rotate(-2deg); display: inline-block; }
   .mx-sticker { align-self: flex-start; background: #2EFF7A; color: #14060F; font-weight: 800; font-size: 11px; padding: 6px 12px; border-radius: 999px; transform: rotate(5deg); border: 2px solid #14060F; }
-  .mx-ticker { background: #2E9EFF; color: #fff; font-weight: 800; font-size: 11px; letter-spacing: .1em; padding: 7px 0; margin: 0 -18px -16px; text-align: center; }
+  .mx-ticker { background: #136bc0; color: #fff; font-weight: 800; font-size: 11px; letter-spacing: .1em; padding: 7px 0; margin: 0 -18px -16px; text-align: center; }
 
   /* Atelier Caractère: luxury typography */
   .dthumb-atelier-caractere { background: #F7F3EA; color: #0E0D0B; }
   .ac-aa { font-family: "Playfair Display", Georgia, serif; font-size: 84px; line-height: .9; font-weight: 700; }
   .ac-rule { width: 64px; height: 1px; background: #C6A15B; }
   .ac-name { font-family: Georgia, serif; font-size: 19px; letter-spacing: .02em; }
-  .ac-sub { font-size: 10px; letter-spacing: .3em; color: #8A7A52; }
+  .ac-sub { font-size: 10px; letter-spacing: .3em; color: #716038; }
 
   /* Esquisse: conceptual sketch */
   .dthumb-esquisse { background: #FBF8F1; background-image: linear-gradient(rgba(58,58,58,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(58,58,58,.07) 1px, transparent 1px); background-size: 22px 22px; color: #3A3A3A; }
@@ -990,7 +1079,7 @@ const families = styleFamilies;
   .ss-arch { width: 120px; height: 150px; background: #C67B5C; border-radius: 60px 60px 12px 12px; position: absolute; right: 18px; top: 14px; display: grid; place-content: center; box-shadow: inset 0 0 0 6px rgba(232,220,200,.35); }
   .ss-sun { width: 44px; height: 44px; border-radius: 50%; background: #E8B84B; box-shadow: 0 0 0 8px rgba(232,184,75,.3); }
   .ss-name { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 34px; line-height: 1.1; max-width: 200px; }
-  .ss-sub { font-size: 10px; letter-spacing: .26em; color: #9CAF88; font-weight: 700; }
+  .ss-sub { font-size: 10px; letter-spacing: .26em; color: #506441; font-weight: 700; }
 
   /* AERIS: Frutiger Aero */
   .dthumb-aeris { background: linear-gradient(150deg, #B8E6FF 0%, #7ED957 130%); color: #0B3D4A; overflow: hidden; }
@@ -1029,13 +1118,13 @@ const families = styleFamilies;
   /* BEC FIN: pastel diner */
   .dthumb-bec-fin { background: #FFF6EC; color: #4A3B32; overflow: hidden; }
   .dthumb-bec-fin .dthumb-art { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; text-align: center; }
-  .dthumb-bec-fin .bft-top { font-family: "Fredoka", sans-serif; font-size: 10px; letter-spacing: .24em; color: #B08968; font-weight: 600; }
-  .dthumb-bec-fin .bft-name { font-family: "Baloo 2", "Fredoka", sans-serif; font-weight: 700; font-size: 40px; line-height: 1; color: #E2547A; }
+  .dthumb-bec-fin .bft-top { font-family: "Fredoka", sans-serif; font-size: 10px; letter-spacing: .24em; color: #815b40; font-weight: 600; }
+  .dthumb-bec-fin .bft-name { font-family: "Baloo 2", "Fredoka", sans-serif; font-weight: 700; font-size: 40px; line-height: 1; color: #b72751; }
   .dthumb-bec-fin .bft-chrome { display: flex; gap: 6px; }
   .dthumb-bec-fin .bft-chrome i { width: 34px; height: 8px; border-radius: 4px; background: linear-gradient(180deg, #B8E0D2 0%, #7FB69E 100%); display: block; }
-  .dthumb-bec-fin .bft-chrome i:nth-child(2) { background: linear-gradient(180deg, #F4A7B9 0%, #E2547A 100%); }
+  .dthumb-bec-fin .bft-chrome i:nth-child(2) { background: linear-gradient(180deg, #F4A7B9 0%, #b72751 100%); }
   .dthumb-bec-fin .bft-chrome i:nth-child(3) { background: linear-gradient(180deg, #FFE9C7 0%, #F2C57C 100%); }
-  .dthumb-bec-fin .bft-burst { font-family: "Fredoka", sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .14em; color: #fff; background: #E2547A; border-radius: 999px; padding: 7px 14px; }
+  .dthumb-bec-fin .bft-burst { font-family: "Fredoka", sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .14em; color: #fff; background: #b72751; border-radius: 999px; padding: 7px 14px; }
   /* VOLTIGE: high voltage */
   .dthumb-voltige { background: #141414; color: #fff; overflow: hidden; }
   .dthumb-voltige .dthumb-art { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; text-align: center; position: relative; }
@@ -1095,9 +1184,9 @@ const families = styleFamilies;
   .dthumb-confort-76 .dthumb-art { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 16px; text-align: center; position: relative; }
   .dthumb-confort-76 .dc76-top { font-family: monospace; font-size: 10px; letter-spacing: 0.22em; color: #5c6539; font-weight: 700; }
   .dthumb-confort-76 .dc76-name { font-family: "Shrikhand", cursive; font-size: 36px; line-height: 1.1; color: #4a2e1b; margin: 2px 0; }
-  .dthumb-confort-76 .dc76-name span { color: #b4552d; }
-  .dthumb-confort-76 .dc76-burst { font-size: 26px; color: #b4552d; line-height: 1; }
-  .dthumb-confort-76 .dc76-bar { font-family: "Bungee", sans-serif; font-size: 10px; letter-spacing: 0.08em; border: 2px dashed #b4552d; border-radius: 6px; padding: 6px 10px; display: inline-block; color: #b4552d; }
+  .dthumb-confort-76 .dc76-name span { color: #983e20; }
+  .dthumb-confort-76 .dc76-burst { font-size: 26px; color: #983e20; line-height: 1; }
+  .dthumb-confort-76 .dc76-bar { font-family: "Bungee", sans-serif; font-size: 10px; letter-spacing: 0.08em; border: 2px dashed #983e20; border-radius: 6px; padding: 6px 10px; display: inline-block; color: #983e20; }
   /* ZÉNITH: aerial cartography */
   .dthumb-zenith { background: #23282e; color: #f4f1ea; overflow: hidden; }
   .dthumb-zenith .dthumb-art {
@@ -1417,4 +1506,68 @@ const families = styleFamilies;
   .empty { text-align:center; padding:32px; background: var(--paper-2); border:1px dashed var(--line-strong); border-radius:16px; font-size:13px; color: var(--muted); margin-top:12px; }
   .demos-note { margin-top:14px; display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; font-size:10px; color: var(--muted); border-top:1px solid var(--line); padding-top:12px; }
   @media (max-width: 960px) { .demo-grid { grid-template-columns: 1fr; } .demo-thumb { min-height: 180px; } }
+  #task-filter { display:none; }
+  .gallery-intro { display:grid; grid-template-columns: 1.1fr 1fr; gap:clamp(28px, 6vw, 100px); align-items:center; }
+  .picks h2 { font-size:12px; letter-spacing:.08em; text-transform:uppercase; margin:0 0 10px; }
+  .picks a { display:grid; grid-template-columns: 2ch 1fr auto; align-items:center; gap:14px; padding:16px 0; border-top:1px solid var(--line-strong); color:inherit; text-decoration:none; }
+  .picks a:hover strong { text-decoration:underline; text-underline-offset:4px; }
+  .picks span { font-size:13px; color:var(--muted); }
+  .picks strong { font-size:clamp(15px,1.4vw,19px); letter-spacing:-.03em; }
+  .controls { display:grid; gap:15px; margin-top:30px; }
+  .controls .chip { min-height:44px; font-size:14px; color:var(--ink); background:var(--card-bg); }
+  .controls .chip:hover { border-color:var(--ink); }
+  .controls .chip--active { color:var(--paper); background:var(--ink); }
+  .refine { display:grid; grid-template-columns:minmax(220px,1fr) auto auto auto auto; gap:10px; }
+  .search, .refine select { min-width:0; min-height:46px; color:var(--ink); background:var(--card-bg); border:1px solid var(--line-strong); border-radius:10px; padding:8px 12px; }
+  .refine select { font:inherit; font-size:14px; cursor:pointer; }
+  .search input { color:var(--ink); font-size:16px; }
+  .reset, #compare button { cursor:pointer; font:inherit; font-size:14px; min-height:44px; border:none; color:inherit; background:transparent; text-decoration:underline; text-underline-offset:4px; }
+  .save-tip { margin:0; font-size:14px; color:var(--muted); }
+  .reason { padding:16px; font-size:15px; line-height:1.4; }
+  .reason p, #compare p { margin:5px 0 0; }
+  .demo-card-wrap { min-width:0; }
+  .demo-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .demo-card-foot > span { flex-shrink:0; }
+  .saved-bar:not([hidden]) { position:fixed; z-index:80; bottom:calc(12px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); display:flex; gap:18px; align-items:center; padding:8px 8px 8px 18px; border-radius:14px; box-shadow:var(--shadow-lg); background:var(--ink); color:var(--paper); font-size:14px; font-weight:600; width:max-content; max-width:calc(100% - 24px); }
+  .saved-bar[hidden] { display:none; }
+  .saved-bar button, #compare .choose { background:var(--paper); color:var(--ink); border:none; border-radius:9px; font:inherit; font-weight:700; padding:10px 14px; cursor:pointer; min-height:44px; white-space:nowrap; }
+  :global(html:has(.saved-bar:not([hidden]))) { scroll-padding-bottom:100px; }
+  :global(html:has(#compare[open])) { overflow:hidden; }
+  #compare { margin:auto; padding:0 clamp(16px,3vw,32px) 22px; width:min(1120px,95vw); max-height:90dvh; background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:18px; }
+  #compare::backdrop { background:rgba(5,9,20,.68); }
+  #compare header { display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:2; background:var(--paper); padding:12px 0; border-bottom:1px solid var(--line-strong); }
+  #compare h2, #compare h3 { margin:0; line-height:1.15; letter-spacing:-.035em; }
+  #compare h3 { font-size:clamp(18px,2vw,24px); }
+  .choices { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; }
+  .choices article { min-width:0; flex:1 1 240px; max-width:480px; display:flex; flex-direction:column; gap:8px; padding-top:18px; font-size:15px; line-height:1.45; }
+  .preview-art .demo-thumb { height:100%; }
+  .preview-art { height:270px; margin:6px 0; overflow:clip; border-radius:12px; }
+  .choices .details { color:var(--muted); font-size:14px; flex:1; }
+  .choices a { display:flex; align-items:center; justify-content:center; color:inherit; min-height:44px; }
+  #compare .choose { background:var(--ink); color:var(--paper); text-decoration:none; white-space:normal; text-align:center; }
+  @media (max-width:960px) {
+    .gallery-intro { grid-template-columns:1fr; gap:22px; }
+    .refine { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .search { grid-column:1/-1; }
+    .demo-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  @media (max-width:700px) {
+    .demo-grid { grid-template-columns:minmax(0,1fr); }
+    .picks a { gap:8px; padding:12px 0; }
+    .picks a span:last-child { text-align:right; max-width:14ch; }
+    .controls { margin-top:14px; }
+    .controls .chip { padding:6px 10px; font-size:13px; }
+    .refine select { padding-inline:6px; }
+    .choices { gap:0; }
+    .choices article { flex-basis:100%; border-bottom:1px solid var(--line); }
+    #task-filter { display:block; grid-column:1/-1; }
+    .filters { display:none; }
+    .preview-art { width:100%; height:92px; }
+    .preview-art .demo-thumb { zoom:.4; min-height:230px; }
+    .gallery-intro { gap:16px; }
+    .demos-hero { padding-block:20px; }
+    .controls { gap:10px; }
+    .saved-bar:not([hidden]) { bottom:calc(16px + env(safe-area-inset-bottom)); }
+    :global(body:has(.saved-bar:not([hidden])) .to-top) { bottom:100px; }
+  }
 </style>

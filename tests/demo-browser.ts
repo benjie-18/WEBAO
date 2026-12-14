@@ -139,6 +139,15 @@ async function checkGallery(page: Page, path: string) {
   assert.deepEqual((await page.locator("[data-quicklook-open]").evaluateAll(
     elements => elements.map(el => el.getAttribute("data-quicklook-open")),
   )).sort(), publicDemos.map(d => d.id).sort());
+  await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+  const violations = await page.evaluate(async () => {
+    const axe = (window as unknown as { axe: typeof import("axe-core") }).axe;
+    const result = await axe.run({ include: [".demos-hero", "#demo-grid"] }, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
+    });
+    return result.violations.map(v => [v.id, v.nodes[0].target]);
+  });
+  assert.deepEqual(violations, []);
   await page.fill("#search", "Leduc");
   const trigger = page.locator("[data-quicklook-open=leduc]");
   await trigger.click();
@@ -149,6 +158,68 @@ async function checkGallery(page: Page, path: string) {
   await page.locator("[data-quicklook]").waitFor({ state: "hidden" });
   assert.ok(await trigger.evaluate(el => el === document.activeElement), "lost preview focus");
   assert.equal(await page.inputValue("#search"), "Leduc");
+}
+
+async function checkComparison(page: Page, locale: typeof locales[number]) {
+  const paths = localizedPaths[locale];
+  const home = origin + paths.home;
+  const gallery = origin + paths.demos + "/";
+  await page.goto(home);
+  await page.evaluate(() => localStorage.removeItem("webao_shortlist_v1"));
+  const shortcut = async (task: string) => {
+    await page.goto(home);
+    const link = page.locator(`.task-links a[href$="task=${task}"]`);
+    await link.click();
+    await page.waitForURL(gallery + "?task=" + task);
+    await page.waitForSelector(`[data-task-filter="${task}"][aria-pressed=true]`, { state: "attached" });
+    assert.equal(await page.locator(`.demo-card-wrap:not([data-task="${task}"]):visible`).count(), 0);
+  };
+  await shortcut("call");
+  await page.selectOption("#style-filter", "elegant");
+  await page.selectOption("#trade-filter", "plumbing");
+  await page.fill("#search", "Leduc");
+  await page.waitForURL(u => u.searchParams.get("q") === "Leduc");
+  const url = new URL(page.url());
+  assert.deepEqual(Object.fromEntries(url.searchParams), { task: "call", style: "elegant", trade: "plumbing", q: "Leduc" });
+  const otherLang = locale === "fr" ? "en" : "fr";
+  const switcher = page.locator(`.lang-switcher [data-lang="${otherLang}"]`).first();
+  assert.equal(new URL(await switcher.evaluate(a => (a as HTMLAnchorElement).href)).search, url.search);
+  await page.reload();
+  assert.equal(await page.inputValue("#search"), "Leduc");
+  assert.equal(await page.locator(".demo-card-wrap:visible").count(), 1);
+  await page.click("[data-shortlist-toggle=leduc]");
+  await shortcut("quote");
+  await page.click("[data-shortlist-toggle=boreal]");
+  await page.click("[data-reset]");
+  await page.click("[data-favorites-only]");
+  assert.equal(await page.locator(".demo-card-wrap:visible").count(), 2);
+  await page.fill("#search", "missing-demo");
+  await page.click("#clear");
+  assert.equal(await page.locator(".demo-card-wrap:visible").count(), publicDemos.length);
+  if (locale === "fr") await page.selectOption("#task-filter", "book");
+  else await page.click("[data-task-filter=book]");
+  await page.click("[data-shortlist-toggle=sora]");
+  await page.click("[data-compare]");
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.ok(await page.locator("#compare").evaluate(el => el.scrollWidth <= el.clientWidth), "comparison overflow");
+  }
+  await page.setViewportSize({ width: locale === "fr" ? 390 : 1440, height: 844 });
+  await page.click("[data-remove=sora]");
+  await page.keyboard.press("Escape");
+  await page.click("[data-compare]");
+  const visibleChoices = page.locator("#compare [data-choice]:visible");
+  assert.equal(await visibleChoices.count(), 2);
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await page.click("[data-compare]");
+  assert.equal(await visibleChoices.count(), 2);
+  await page.click("[data-choice=boreal] .choose");
+  await page.waitForURL(origin + paths.start + "/?demo=boreal");
+  await page.waitForSelector("[data-primary-demo]");
+  assert.equal(new URL(await switcher.evaluate(a => (a as HTMLAnchorElement).href)).searchParams.get("demo"), "boreal");
+  assert.equal(await page.innerText("[data-primary-demo] span"), "Déménagement Boréal");
+  assert.equal(await page.textContent("[data-start-shortlist-names]"), "Plomberie Leduc, Déménagement Boréal");
 }
 
 const queue = locales.flatMap(locale => [
@@ -173,6 +244,14 @@ async function consume() {
 }
 try {
   await Promise.all(Array.from({ length: 4 }, consume));
+  for (const locale of locales) {
+    const page = await context.newPage();
+    page.setDefaultTimeout(10000);
+    page.on("pageerror", error => failures.push(locale + " " + error.message));
+    await page.setViewportSize(locale === "fr" ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+    await checkComparison(page, locale);
+    await page.close();
+  }
 } finally {
   await browser.close();
 }

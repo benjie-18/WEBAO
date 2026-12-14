@@ -49,6 +49,10 @@ const total = String(demos.length).padStart(2, "0");
       </div>
       <div class="split-head-actions">
         <p class="prose" style="font-size: 15px; max-width: 38ch;">{sub}</p>
+        <div class="task-links">
+          <a href={paths.demos + "/?task=call"}>{t.demos.callLink} →</a>
+          <a href={paths.demos + "/?task=quote"}>{t.demos.quoteLink} →</a>
+        </div>
         <a href={paths.demos} class="btn btn--ghost btn--sm" style="margin-top:16px;">{browse}</a>
       </div>
     </div>
@@ -293,6 +297,8 @@ const total = String(demos.length).padStart(2, "0");
 </script>
 
 <style>
+  .task-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 8px; }
+  .task-links a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 650; font-size: 14px; text-underline-offset: 4px; }
   .proof { padding-block: clamp(48px, 7vw, 96px); overflow: clip; }
 
   /* ---------- Horizontal strip (default, pure CSS) ----------

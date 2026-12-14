@@ -44,8 +44,9 @@ export function writeShortlist(win: Window | null | undefined, ids: string[]): v
 export function toggleShortlist(
   win: Window | null | undefined,
   id: string,
+  current = readShortlist(win),
 ): { ids: string[]; added: boolean; full: boolean } {
-  const ids = readShortlist(win);
+  const ids = [...current];
   const at = ids.indexOf(id);
   if (at !== -1) {
     ids.splice(at, 1);

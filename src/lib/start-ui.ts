@@ -507,6 +507,18 @@ function notifyOwner(doc: Document, details: CustomerDetails, cart: CartItem[]):
 // Shortlist: show the visitor's shortlisted demos under the form so they
 // see what travels with the order. Without a shortlist the line stays hidden.
 export function renderShortlist(doc: Document): void {
+  const selected = doc.querySelector<HTMLElement>("[data-primary-demo]");
+  const id = new URLSearchParams(doc.defaultView?.location.search).get("demo");
+  const [name] = shortlistNames(id ? [id] : []);
+  if (selected && name) {
+    selected.querySelector("span")!.textContent = name;
+    selected.hidden = false;
+    for (const link of doc.querySelectorAll<HTMLAnchorElement>('.lang-switcher [data-lang]')) {
+      const target = new URL(link.href);
+      target.searchParams.set("demo", id!);
+      link.href = target.href;
+    }
+  }
   const el = doc.querySelector("[data-start-shortlist]") as HTMLElement | null;
   const namesEl = doc.querySelector("[data-start-shortlist-names]") as HTMLElement | null;
   if (!el || !namesEl) return;

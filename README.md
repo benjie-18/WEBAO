@@ -111,6 +111,8 @@ Project architecture:
 - `src/styles/global.css`: tokens, typography (Instrument Serif + Inter + IBM Plex Mono), layout, motion (respects `prefers-reduced-motion`)
 - `src/components/{ui,layout,anim}`: reusable Button, Card, Badge, Section, Reveal, **IntroSequence**
 - `src/lib/{demos,motion}.ts`: demo registry and motion helpers. Add each ID and style once, then create both locale pages. Set `hidden: true` for unlisted work like Boba Club. Public counts, filters, SEO and sitemap entries derive from this registry.
+- Each public demo needs a task and a short EN/FR inspection note in `src/lib/demo-guide.ts`. The featured choices stay fixed while the grid keeps its session order.
+- Share filtered galleries with `task`, `style`, `trade` and `q`, for example `/fr/demos/?task=call&trade=plumbing`. The favourites filter stays local. Visitors can compare up to three saved examples and choose one as their primary reference on the start page.
 - `src/lib/intro/{config,engine}.ts`: the intro's art direction (`INTRO_CONFIG`) and its dependency-free motion engine
 - `src/pages/{index,pricing,contact,demos,404,sitemap.xml.ts}`: polished marketing site; demos are a searchable/filterable catalog, each visible demo shipping its own standalone microsite under `src/pages/{,fr/}demos/`
 

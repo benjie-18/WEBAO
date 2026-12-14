@@ -9,6 +9,7 @@
 export interface DemoCardFilters {
   style: string;
   trade: string;
+  task?: string;
   query: string;
   /** When true, only cards whose demo id is in `favorites` show. */
   onlyFavorites?: boolean;
@@ -36,7 +37,8 @@ export function filterDemoCards(cards: readonly HTMLElement[], filters: DemoCard
     const matchQuery = !q || text.includes(q);
     const matchFavorites =
       !filters.onlyFavorites || (filters.favorites?.has(card.getAttribute("data-demo-id") || "") ?? false);
-    const show = matchStyle && matchTrade && matchQuery && matchFavorites;
+    const matchTask = !filters.task || filters.task === "All" || card.dataset.task === filters.task;
+    const show = matchTask && matchStyle && matchTrade && matchQuery && matchFavorites;
     card.style.display = show ? "" : "none";
     if (show) visible++;
   }
