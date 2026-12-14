@@ -979,6 +979,25 @@ test('the guide pages link the start page and use the plural of "frais"', () => 
   assert.ok(read('src/pages/fr/guides/cout-site-web-canada/index.astro').includes('Aucuns frais'), 'the FR cost guide uses "Aucuns frais"');
 });
 
+test('the FR law guides link the French versions of their sources', () => {
+  // The FR Bill 96 and Law 25 guides linked the English Educaloi, Fasken,
+  // FCEI and Koumbit pages, with English labels, while each source
+  // publishes the same page in French. A francophone reader following a
+  // source link landed on an English page.
+  const frBill96 = read('src/pages/fr/guides/loi-96-site-web-quebec/index.astro');
+  assert.ok(frBill96.includes('https://educaloi.qc.ca/capsules/exigences-linguistiques-exploiter-une-entreprise-au-quebec/'), 'FR Bill 96 guide links the French Educaloi capsule');
+  assert.ok(frBill96.includes('https://www.fasken.com/fr/knowledge/projet-de-loi-96/faq-pl96-comment-faire-affaire-au-quebec'), 'FR Bill 96 guide links the French Fasken FAQ');
+  const frLaw25 = read('src/pages/fr/guides/loi-25-site-web-quebec/index.astro');
+  assert.ok(frLaw25.includes('https://www.cfib-fcei.ca/fr/ressources/loi-25-questions-frequentes'), 'FR Law 25 guide links the French FCEI FAQ');
+  assert.ok(frLaw25.includes('https://www.koumbit.org/fr/content/rendre-votre-site-web-conforme-la-loi-25-au-quebec'), 'FR Law 25 guide links the French Koumbit page');
+  for (const page of [frBill96, frLaw25]) {
+    assert.equal(page.includes('educaloi.qc.ca/en/'), false, 'no English Educaloi link left in the FR guides');
+    assert.equal(page.includes('fasken.com/en/'), false, 'no English Fasken link left in the FR guides');
+    assert.equal(page.includes('cfib-fcei.ca/en/'), false, 'no English FCEI link left in the FR guides');
+    assert.equal(page.includes('koumbit.org/en/'), false, 'no English Koumbit link left in the FR guides');
+  }
+});
+
 test('the ads guide upgrade price matches the pricing page and the catalog', () => {
   // The ads guide said the upgrade to both channels was "C$450 more per
   // month, plus a C$250 setup top-up" — the pre-rework prices (899.99 to
