@@ -1,18 +1,13 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Hexline Systems, fictional neural interface security startup.
 // Rebuilt as a TERMINAL. No marketing hero: the page opens with a boot
 // sequence, navigation is a command line, and every section reads as terminal
 // output. Cybercore art direction: near-black, neon cyan/magenta.
-const IMG = {
-  hero: "/demos/hexline/01.jpg",
-  lock: "https://images.unsplash.com/photo-1614064641938-3bbee52942c7?q=80&w=800&auto=format&fit=crop",
-  servers: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=800&auto=format&fit=crop",
-  ops: "/demos/hexline/02.jpg",
-  neon: "https://images.unsplash.com/photo-1563089145-599997674d42?q=80&w=800&auto=format&fit=crop",
-};
+const IMG = demoImages["hexline"];
 ---
 
 <!DOCTYPE html>
@@ -244,7 +239,7 @@ const IMG = {
       --tm-cyan: #00F0FF;
       --tm-mag: #FF2EA6;
       --tm-text: #C9D6E8;
-      --tm-dim: #6E7A90;
+      --tm-dim: #8996ac;
       --tm-mono: "JetBrains Mono", ui-monospace, monospace;
       margin: 0;
       background: var(--tm-bg);
@@ -350,6 +345,9 @@ const IMG = {
     @media (prefers-reduced-motion: reduce) {
       .tm-caret { animation: none; }
       .tm-form button { transition: none; }
+    }
+    @media (max-width: 640px) {
+      .tm :global(.demo-exit) { left: auto; right: 8px; }
     }
   </style>
 </body>

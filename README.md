@@ -110,7 +110,7 @@ Project architecture:
 - `src/layouts/BaseLayout.astro`: SEO, header/footer, scroll progress, ClientRouter, reveal
 - `src/styles/global.css`: tokens, typography (Instrument Serif + Inter + IBM Plex Mono), layout, motion (respects `prefers-reduced-motion`)
 - `src/components/{ui,layout,anim}`: reusable Button, Card, Badge, Section, Reveal, **IntroSequence**
-- `src/lib/{demos,motion}.ts`: demo catalog (46 art-directed fictional businesses, clearly labeled as demos; 45 visible in the public catalog) + motion helpers
+- `src/lib/{demos,motion}.ts`: demo registry and motion helpers. Add each ID and style once, then create both locale pages. Set `hidden: true` for unlisted work like Boba Club. Public counts, filters, SEO and sitemap entries derive from this registry.
 - `src/lib/intro/{config,engine}.ts`: the intro's art direction (`INTRO_CONFIG`) and its dependency-free motion engine
 - `src/pages/{index,pricing,contact,demos,404,sitemap.xml.ts}`: polished marketing site; demos are a searchable/filterable catalog, each visible demo shipping its own standalone microsite under `src/pages/{,fr/}demos/`
 
@@ -283,10 +283,21 @@ Local URLs such as `/demos/tactile/01.jpg` and `/carousel/tactile.jpg` first use
 static assets, then KV keys such as `img:/demos/tactile/01.jpg`. KV values must be
 raw image bytes, not base64 text or source-page HTML.
 
-The repository currently contains **no demo/carousel image binaries or `.b64`
-files**. The restore script therefore restores zero files; a successful build
-is not proof that images exist. Production depends on the separately populated
-KV namespace. `npm run dev` runs Astro, not the custom Worker, so it cannot serve
+The restore script decodes the Boréal and Rive-Nord assets from `.b64` files.
+Most artwork depends on separately populated KV. A successful build alone
+cannot verify those images. Both languages use `src/lib/demo-images.ts`.
+When replacing artwork, add or increment its path in `revisions` (default 1)
+so browsers request the new version. KV keys exclude the query string.
+
+Run `npm run build`, `npx playwright install --only-shell chromium` and
+`npm run test:demos` for offline browser checks. Use `CHROMIUM_PATH` to
+select an installed browser. Both deploy workflows check the built pages
+at 320, 390, 768 and 1440 CSS pixels and in 568×320 and 844×390 landscape
+windows, with axe at 390. The checks use a
+fixture image and fallback fonts. Verify actual artwork, keyboard navigation,
+screen readers and touch on real devices before release.
+
+To check live artwork, remember that `npm run dev` runs Astro, not the custom Worker, so it cannot serve
 KV-only images. Use a Workers preview with separately seeded local KV to test
 that path. `src/lib/sources.json` is attribution, not an image download manifest.
 

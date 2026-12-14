@@ -1,5 +1,5 @@
 ---
-import { demos } from "../../lib/demos";
+import { publicDemos } from "../../lib/demos";
 import type { Locale } from "../../lib/i18n";
 
 interface Props {
@@ -9,8 +9,7 @@ const { locale } = Astro.props as Props;
 const fr = locale === "fr";
 
 // Style-direction picker: the public catalog, same hidden set as DemosPage.
-const hiddenDemos = new Set(["boba-club"]);
-const visibleDemos = demos.filter((d) => !hiddenDemos.has(d.id)).map((d) => ({ id: d.id, name: d.name }));
+const visibleDemos = publicDemos.map((d) => ({ id: d.id, name: d.name }));
 
 const copy = fr
   ? {

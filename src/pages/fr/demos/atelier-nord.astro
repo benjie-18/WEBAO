@@ -1,5 +1,6 @@
 ---
 import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../../lib/demo-images";
 import DemoSeo from "../../../components/demos/DemoSeo.astro";
 
 // Démo : Atelier Nord · studio automobile haut de gamme, Brossard QC.
@@ -7,12 +8,7 @@ import DemoSeo from "../../../components/demos/DemoSeo.astro";
 // dernier bon de travail estampillé, puis un registre des travaux passés,
 // une carte des tarifs épinglée au mur, et un formulaire de dépôt de bon.
 // Direction artistique autonome.
-const IMG = {
-  hero: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=1200&auto=format&fit=crop",
-  garage: "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?q=80&w=1200&auto=format&fit=crop",
-  detail: "/demos/atelier-nord/01.jpg",
-  engine: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?q=80&w=1200&auto=format&fit=crop",
-};
+const IMG = demoImages["atelier-nord"];
 ---
 
 <!DOCTYPE html>
@@ -189,7 +185,7 @@ const IMG = {
     .an .an-wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
     .an .an-mono { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; }
     .an .an-h1 { font-size: clamp(34px, 6vw, 62px); line-height: 1.02; letter-spacing: -0.02em; margin: 18px 0 0; font-weight: 700; }
-    .an .an-h1-sub { display: block; font-size: clamp(16px, 2.4vw, 22px); font-weight: 500; color: var(--amber); letter-spacing: 0; margin-top: 10px; }
+    .an .an-h1-sub { display: block; font-size: clamp(16px, 2.4vw, 22px); font-weight: 500; color: #875700; letter-spacing: 0; margin-top: 10px; }
     .an .an-h2 { font-size: clamp(26px, 4vw, 40px); letter-spacing: -0.02em; margin: 0; line-height: 1.05; }
     .an .an-btn { display: inline-block; font-family: var(--sans); font-weight: 600; font-size: 15px; padding: 13px 22px; border-radius: 8px; text-decoration: none; border: 0; cursor: pointer; }
     .an .an-btn-sm { padding: 9px 15px; font-size: 13px; }
@@ -214,7 +210,7 @@ const IMG = {
     .an-ticket-body { background: var(--paper); color: #201b12; border-radius: 0 0 10px 10px; padding: clamp(22px, 4vw, 44px); position: relative; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
     .an-ticket-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
     .an-ticket-kicker { color: #6d6350; margin: 0; text-transform: uppercase; }
-    .an-stamp { font-family: var(--mono); font-weight: 600; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--red); border: 3px double var(--red); border-radius: 6px; padding: 7px 14px; transform: rotate(-4deg); margin: 0; }
+    .an-stamp { font-family: var(--mono); font-weight: 600; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: #b3362b; border: 3px double var(--red); border-radius: 6px; padding: 7px 14px; transform: rotate(-4deg); margin: 0; }
     .an-ticket-body .an-h1 { color: #171204; }
     .an-ticket-meta { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 26px 0 0; padding: 18px 0; border-top: 2px solid #201b12; border-bottom: 2px solid #201b12; }
     .an-ticket-meta div { margin: 0; }
@@ -289,6 +285,7 @@ const IMG = {
     }
 
     @media (max-width: 480px) {
+      .an-top-in { gap: 8px; flex-wrap: wrap; }
       .an-row { grid-template-columns: 48px minmax(0, 1fr) 68px; column-gap: 6px; }
       .an-veh { flex-wrap: wrap; overflow-wrap: anywhere; }
       .an-board-list li { flex-wrap: wrap; }

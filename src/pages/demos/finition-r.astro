@@ -1,5 +1,6 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Finition R, fictional renovation contractor, Montréal.
@@ -7,15 +8,7 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
 // REBUILD: the page is a transformation study. It opens on an interactive
 // before/after slider and every project is a numbered dossier with its own
 // slider, spec table, and one-line note. The transformation IS the page.
-const IMG = {
-  hero: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1200&auto=format&fit=crop",
-  kitchen: "/demos/finition-r/01.jpg",
-  bathroom: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?q=80&w=800&auto=format&fit=crop",
-  living: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=800&auto=format&fit=crop",
-  interior: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=800&auto=format&fit=crop",
-  detail: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?q=80&w=800&auto=format&fit=crop",
-  site: "/demos/finition-r/02.png",
-};
+const IMG = demoImages["finition-r"];
 ---
 
 <!DOCTYPE html>
@@ -186,7 +179,7 @@ const IMG = {
           <p class="fnr-index">What we build</p>
           <h2 class="fnr-h2">The rate sheet</h2>
         </div>
-        <div class="fnr-tablewrap">
+        <div class="fnr-tablewrap" tabindex="0">
           <table class="fnr-table">
             <thead>
               <tr><th scope="col">Discipline</th><th scope="col">Scope</th><th scope="col">Typical duration</th><th scope="col">From</th></tr>
@@ -306,7 +299,7 @@ const IMG = {
       --fnr-ink: #111111;
       --fnr-gray: #6E6E6E;
       --fnr-line: #E4E4E4;
-      --fnr-orange: #FF6B00;
+      --fnr-orange: #b74700;
       --fnr-black: #0E0E0E;
       --fnr-font: "Archivo", "Helvetica Neue", Arial, sans-serif;
       margin: 0;
@@ -451,7 +444,7 @@ const IMG = {
     .fnr-quote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 90px); align-items: start; }
     .fnr-quote-copy { font-size: 17px; line-height: 1.65; color: #CFCFCF; max-width: 42ch; margin: 24px 0; }
     .fnr-quote-direct { font-size: 15px; color: #CFCFCF; }
-    .fnr-quote-direct a { color: var(--fnr-orange); font-weight: 700; }
+    .fnr-quote-direct a { color: #ff8733; font-weight: 700; }
     .fnr-form { display: grid; gap: 20px; }
     .fnr-form label { display: grid; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #8A8A8A; }
     .fnr-form input, .fnr-form select, .fnr-form textarea {
@@ -471,11 +464,11 @@ const IMG = {
     .fnr-footer { background: var(--fnr-black); color: #fff; padding: 30px 0 90px; text-align: center; overflow: hidden; border-top: 1px solid #222; }
     .fnr-footer-giant {
       font-weight: 900; font-size: clamp(3.2rem, 12.5vw, 10rem); line-height: 1; margin: 0 0 30px;
-      letter-spacing: -0.03em; color: #1C1C1C;
+      letter-spacing: -0.03em; color: #626262;
     }
     .fnr-footer-in { display: grid; gap: 10px; font-size: 13.5px; color: #8A8A8A; }
     .fnr-footer-in p { margin: 0; }
-    .fnr-footer-in a { color: var(--fnr-orange); }
+    .fnr-footer-in a { color: #ff8733; }
 
     @media (max-width: 1020px) {
       .fnr-steps { grid-template-columns: 1fr 1fr; row-gap: 36px; }

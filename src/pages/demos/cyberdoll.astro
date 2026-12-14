@@ -1,20 +1,13 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 
 // Demo microsite: CYBERDOLL, fictional Y2K fashion label, Los Angeles.
 // Rebuilt as a LOOKBOOK ZINE: editorial spreads, sticker prices, tear-out order form.
 // Standalone art direction. Chrome gradients, sparkles, glossy bubbles.
 // Not connected to the WEBAO theme system.
-const IMG = {
-  hero: "/demos/cyberdoll/01.jpg",
-  cargo: "https://images.unsplash.com/photo-1552902865-b72c031ac5ea?q=80&w=800&auto=format&fit=crop",
-  tee: "/demos/cyberdoll/02.jpg",
-  puffa: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=800&auto=format&fit=crop",
-  sneakers: "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?q=80&w=800&auto=format&fit=crop",
-  look1: "/demos/cyberdoll/03.jpg",
-  look2: "/demos/cyberdoll/04.jpg",
-};
+const IMG = demoImages["cyberdoll"];
 ---
 
 <!DOCTYPE html>
@@ -271,7 +264,7 @@ const IMG = {
       background: radial-gradient(circle at 35% 30%, #ff9ed8, var(--cd-pink) 65%, #d63f9c); }
     .cd-sticker-b { width: 110px; height: 110px; font-size: 15px; bottom: 60px; left: -30px; transform: rotate(-10deg); line-height: 1.2;
       background: radial-gradient(circle at 35% 30%, #cdb4ff, var(--cd-lav) 65%, #7f5fe0); }
-    .cd-cover-foot { margin: 30px 0 26px; font-size: 14px; letter-spacing: 0.12em; color: #9b8ba3; max-width: 52ch; }
+    .cd-cover-foot { margin: 30px 0 26px; font-size: 14px; letter-spacing: 0.12em; color: #9B8BA3; max-width: 52ch; }
     .cd-scroll-cue { color: var(--cd-pink); font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; font-size: 13px; text-decoration: none; }
 
     /* spreads */
@@ -330,12 +323,12 @@ const IMG = {
     .cd-tear-fields input:focus { outline: 3px solid var(--cd-pink); outline-offset: 1px; }
     .cd-form-note { margin: 18px 0 0; font-weight: 700; font-size: 16px; color: #c2267f; text-align: center; }
     .cd-form-note:empty { display: none; }
-    .cd-tear-fine { margin: 26px 0 0; font-size: 13px; color: #9b8ba3; text-align: center; line-height: 1.7; }
+    .cd-tear-fine { margin: 26px 0 0; font-size: 13px; color: #74637e; text-align: center; line-height: 1.7; }
 
     /* footer */
     .cd-footer { padding: 70px 20px 90px; text-align: center; border-top: 2px solid rgba(255,110,199,0.4); }
-    .cd-footer-giant { font-family: var(--cd-display); font-size: clamp(3rem, 14vw, 11rem); line-height: 1; margin: 0 0 24px; }
-    .cd-footer p:last-child { color: #9b8ba3; font-size: 14px; margin: 0; }
+    .cd-footer-giant { font-family: var(--cd-display); font-size: clamp(3rem, 12vw, 11rem); line-height: 1; margin: 0 0 24px; }
+    .cd-footer p:last-child { color: #9B8BA3; font-size: 14px; margin: 0; }
 
     @media (max-width: 860px) {
       .cd-spread { grid-template-columns: 1fr; min-height: 0; }

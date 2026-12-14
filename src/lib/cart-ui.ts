@@ -732,7 +732,7 @@ export function renderDrawer(doc: Document): void {
     // common first step (Grow) plus a way to browse demos instead.
     const starter = label(doc, "emptyStarter", "Most small businesses start with Grow ({price}).");
     const addGrow = label(doc, "emptyAddGrow", "Add Grow to cart");
-    const browseDemos = label(doc, "emptyBrowseDemos", "Browse 47 demos");
+    const browseDemos = label(doc, "emptyBrowseDemos", "Browse demos");
     const demosPath = label(doc, "demosPath", "/demos");
     // The starter button's prices come from the catalog, not literals: a
     // Grow price change used to leave the drawer adding Grow at the old

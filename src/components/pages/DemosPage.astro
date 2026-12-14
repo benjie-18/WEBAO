@@ -1,6 +1,7 @@
 ---
-import { useTranslations, localizedPaths, getDemos, type Locale } from "../../lib/i18n";
-import { styleFamilies, getDemoFamily, tradeFilters, liveDemoIds } from "../../lib/demos";
+import { demoPath } from "../../lib/demo-path";
+import { useTranslations, localizedPaths, getPublicDemos, type Locale } from "../../lib/i18n";
+import { styleFamilies, tradeFilters, liveDemoIds } from "../../lib/demos";
 import QuickLook from "../demos/QuickLook.astro";
 
 interface Props {
@@ -9,20 +10,15 @@ interface Props {
 const { locale } = Astro.props as Props;
 const t = useTranslations(locale);
 const paths = localizedPaths[locale];
-const demos = getDemos(locale);
-
-// Demos with published standalone microsites
+const visibleDemos = getPublicDemos(locale);
 const liveDemos = liveDemoIds;
-// Hidden from the catalog: style already covered by another demo (boba-club = Y2K, covered by cyberdoll)
-const hiddenDemos = new Set(["boba-club"]);
-const visibleDemos = demos.filter((d) => !hiddenDemos.has(d.id));
 // Canonical catalog index, so the shared session shuffle rebuilds the same
 // input even when the static fallback shows the pinned demos first.
 const catalogIndex = new Map(visibleDemos.map((d, i) => [d.id, i]));
 // Static fallback order is the canonical order: the one-week moving-demo
 // pin expired 2026-11-16 and is gone, so nothing leads the list any more.
 const displayDemos = visibleDemos;
-const demoHref = (id: string) => `${paths.demos}/${id}`;
+const demoHref = (id: string) => demoPath(id, locale);
 
 // Style families for the filter: broad, plain-language groups
 const families = styleFamilies;
@@ -73,8 +69,8 @@ const families = styleFamilies;
   <div class="shell">
     <div id="demo-grid" class="demo-grid">
       {displayDemos.map((d, i) => (
-        <div class="demo-card-wrap" data-category={d.category} data-search={`${d.name} ${d.category} ${d.city} ${d.tone} ${d.palette} ${d.localizedDescription} ${((t.demos.categories as any)[d.category] ?? d.category)} ${d.trade ? ((t.demos.trades as any)[d.trade] ?? d.trade) : ""}`.toLowerCase()} data-reveal style={`--d:${(i%3)*80}ms`} data-demo-id={d.id} data-demo-index={catalogIndex.get(d.id)} data-demo-family={getDemoFamily(d.id)} data-demo-trade={d.trade ?? ""} data-live={liveDemos.has(d.id) ? "true" : undefined}>
-          <a href={demoHref(d.id)} class="demo-card-demo" aria-label={`${d.name} — ${t.demos.viewDemo.replace(" →", "")}`}>
+        <div class="demo-card-wrap" data-category={d.category} data-search={`${d.name} ${d.category} ${d.city} ${d.tone} ${d.palette} ${d.localizedDescription} ${((t.demos.categories as any)[d.category] ?? d.category)} ${d.trade ? ((t.demos.trades as any)[d.trade] ?? d.trade) : ""}`.toLowerCase()} data-reveal style={`--d:${(i%3)*80}ms`} data-demo-id={d.id} data-demo-index={catalogIndex.get(d.id)} data-demo-family={d.family} data-demo-trade={d.trade ?? ""} data-live={liveDemos.has(d.id) ? "true" : undefined}>
+          <a data-astro-prefetch="hover" href={demoHref(d.id)} class="demo-card-demo" aria-label={`${d.name} — ${t.demos.viewDemo.replace(" →", "")}`}>
           {(
             <div class={`demo-thumb dthumb dthumb-${d.id}`}>
               {d.id === "nora" && (

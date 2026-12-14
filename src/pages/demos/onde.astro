@@ -1,5 +1,6 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 // Demo microsite: ONDE · fictional audiophile audio brand, Longueuil QC.
 ---
@@ -27,7 +28,7 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
       --od-bg: #f4f2f8;
       --od-ink: #17141d;
       --od-muted: rgba(23, 20, 29, 0.64);
-      --od-faint: rgba(23, 20, 29, 0.42);
+      --od-faint: rgba(23, 20, 29, 0.6);
       --od-accent: #d946ef;
       --od-accent-ink: #b01fc7;
       --od-violet: #8b5cf6;
@@ -581,7 +582,7 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
 
         <div class="od-hero-stage" id="od-stage">
           <div class="od-hero-card" id="od-hero-card">
-            <img src="/demos/onde/01.jpg" alt="Graphite and chrome over-ear headphones floating above a pearl-white surface under violet and fuchsia light" width="1536" height="1024" decoding="async" fetchpriority="high" />
+            <img src={demoImages["onde"].photo1} alt="Graphite and chrome over-ear headphones floating above a pearl-white surface under violet and fuchsia light" width="1536" height="1024" decoding="async" fetchpriority="high" />
             <span class="od-hero-chip" aria-hidden="true">$449</span>
             <div class="od-hero-tag od-mono"><b>Aura X1</b> · flagship ANC</div>
             <div class="od-hero-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -655,7 +656,7 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
         <div class="od-products">
           <article class="od-product od-reveal">
             <div class="od-product-img">
-              <img src="/demos/onde/02.jpg" alt="Matte graphite and chrome over-ear headphones three-quarter view on a pearl surface" width="1536" height="1024" loading="lazy" decoding="async" />
+              <img src={demoImages["onde"].photo2} alt="Matte graphite and chrome over-ear headphones three-quarter view on a pearl surface" width="1536" height="1024" loading="lazy" decoding="async" />
               <span class="od-badge"><b>NEW</b> · FLAGSHIP</span>
             </div>
             <div class="od-product-body">
@@ -677,7 +678,7 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
 
           <article class="od-product od-reveal">
             <div class="od-product-img">
-              <img src="/demos/onde/03.jpg" alt="Graphite true-wireless earbuds beside their open charging case on a pearl surface" width="1536" height="1024" loading="lazy" decoding="async" />
+              <img src={demoImages["onde"].photo3} alt="Graphite true-wireless earbuds beside their open charging case on a pearl surface" width="1536" height="1024" loading="lazy" decoding="async" />
               <span class="od-badge">BEST <b>SELLER</b></span>
             </div>
             <div class="od-product-body">
@@ -699,7 +700,7 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
 
           <article class="od-product od-reveal">
             <div class="od-product-img">
-              <img src="/demos/onde/04.jpg" alt="Cylindrical graphite portable speaker with chrome end caps on a pearl surface" width="1536" height="1024" loading="lazy" decoding="async" />
+              <img src={demoImages["onde"].photo4} alt="Cylindrical graphite portable speaker with chrome end caps on a pearl surface" width="1536" height="1024" loading="lazy" decoding="async" />
               <span class="od-badge">SALE · <b>−15%</b></span>
             </div>
             <div class="od-product-body">

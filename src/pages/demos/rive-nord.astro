@@ -1,17 +1,13 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Déménagement Rive-Nord, fictional mover, Terrebonne QC.
 // Bold highway service-board voice: charcoal and signal yellow, oversized
 // Oswald headlines, availability first, 3-step instant-range calculator in
 // the hero, plain-language pricing explainer. All details fictional.
-const IMG = {
-  hero: "/demos/rive-nord/01.jpg",
-  crew: "/demos/rive-nord/02.jpg",
-  packing: "/demos/rive-nord/03.jpg",
-  truck: "/demos/rive-nord/04.jpg",
-};
+const IMG = demoImages["rive-nord"];
 ---
 
 <!DOCTYPE html>
@@ -586,7 +582,7 @@ const IMG = {
       max-width: 1180px; margin: 0 auto; padding: clamp(40px, 7vh, 76px) clamp(16px, 4vw, 32px) 32px;
       display: grid; grid-template-columns: 1.05fr 0.95fr; gap: clamp(28px, 4vw, 56px); align-items: center;
     }
-    .rn-hero .rn-h1 { color: #fff; font-size: clamp(3rem, 8.5vw, 5.6rem); }
+    .rn-hero .rn-h1 { color: #fff; font-size: clamp(min(3rem, 12vw), 8.5vw, 5.6rem); overflow-wrap: anywhere; }
     .rn-avail { margin: 0 0 18px; color: var(--rn-yellow); font-weight: 700; font-size: 15px; }
     .rn-lede { font-size: 18px; line-height: 1.65; max-width: 52ch; margin: 18px 0 22px; color: rgba(255,255,255,0.92); }
     .rn-hero-call { margin: 0 0 24px; }
@@ -605,7 +601,8 @@ const IMG = {
     .rn-hero-img figcaption, .rn-wide-img figcaption, .rn-how figcaption, .rn-areas figcaption {
       font-size: 13.5px; color: rgba(255,255,255,0.7); margin-top: 10px;
     }
-    .rn-wide-img figcaption, .rn-how figcaption, .rn-areas figcaption { color: rgba(27,29,33,0.65); }
+    .rn-wide-img figcaption { color: rgba(27,29,33,0.75); }
+    .rn-how figcaption, .rn-areas figcaption { color: var(--rn-plaster); }
 
     .rn-calc {
       max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px) clamp(44px, 7vh, 72px);

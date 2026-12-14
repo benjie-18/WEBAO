@@ -1,5 +1,6 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 // Demo microsite: Sneaker Pro · fictional sneaker e-commerce, Montréal QC.
 ---
@@ -28,7 +29,7 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
       --snk-panel: #0b0f14;
       --snk-ink: #eef4f2;
       --snk-muted: rgba(238, 244, 242, 0.62);
-      --snk-faint: rgba(238, 244, 242, 0.38);
+      --snk-faint: rgba(238, 244, 242, 0.54);
       --snk-mint: #3df5c0;
       --snk-violet: #8b7bff;
       --snk-coral: #ff7a59;
@@ -138,6 +139,9 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
     .snk-burger { display: none; }
 
     /* Hero ---------------------------------------------------------------- */
+    @media (min-width: 1024px) {
+      .snk-body :global(.demo-exit) { left: auto; right: 16px; }
+    }
     .snk-hero { padding: 150px 0 40px; }
     .snk-hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; }
     .snk-drop-pill {
@@ -486,7 +490,7 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
         </div>
         <div class="snk-hero-visual" id="snk-tilt">
           <div class="snk-hero-frame" id="snk-frame">
-            <img src="/demos/sneaker-pro/01.jpg" alt="White and mint sneaker floating above a glass pedestal under violet aurora light" width="1536" height="1024" decoding="async" fetchpriority="high" />
+            <img src={demoImages["sneaker-pro"].photo1} alt="White and mint sneaker floating above a glass pedestal under violet aurora light" width="1536" height="1024" decoding="async" fetchpriority="high" />
             <span class="snk-hero-chip" aria-hidden="true">$189</span>
             <div class="snk-hero-tag snk-mono"><b>Aero Pulse 01</b> · Drop 07 exclusive</div>
           </div>
@@ -548,7 +552,7 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
         <div class="snk-products">
           <article class="snk-product snk-reveal" data-cat="running">
             <div class="snk-product-img">
-              <img src="/demos/sneaker-pro/02.jpg" alt="Mint and white knit running sneaker on reflective glass, three-quarter view" width="1536" height="1024" loading="lazy" decoding="async" />
+              <img src={demoImages["sneaker-pro"].photo2} alt="Mint and white knit running sneaker on reflective glass, three-quarter view" width="1536" height="1024" loading="lazy" decoding="async" />
               <span class="snk-badge"><b>NEW</b> · DROP 07</span>
             </div>
             <div class="snk-product-body">
@@ -563,7 +567,7 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
           </article>
           <article class="snk-product snk-reveal" data-cat="basketball">
             <div class="snk-product-img">
-              <img src="/demos/sneaker-pro/03.jpg" alt="Black and violet high-top basketball sneaker with glossy midsole on dark glass" width="1536" height="1024" loading="lazy" decoding="async" />
+              <img src={demoImages["sneaker-pro"].photo3} alt="Black and violet high-top basketball sneaker with glossy midsole on dark glass" width="1536" height="1024" loading="lazy" decoding="async" />
               <span class="snk-badge"><b>LIMITED</b> · 300 PAIRS</span>
             </div>
             <div class="snk-product-body">
@@ -578,7 +582,7 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
           </article>
           <article class="snk-product snk-reveal" data-cat="lifestyle">
             <div class="snk-product-img">
-              <img src="/demos/sneaker-pro/04.jpg" alt="Coral and grey retro lifestyle sneaker with cream midsole, three-quarter rear view" width="1536" height="1024" loading="lazy" decoding="async" />
+              <img src={demoImages["sneaker-pro"].photo4} alt="Coral and grey retro lifestyle sneaker with cream midsole, three-quarter rear view" width="1536" height="1024" loading="lazy" decoding="async" />
               <span class="snk-badge"><b>RESTOCK</b> · CORAL</span>
             </div>
             <div class="snk-product-body">

@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { getPublicDemos } from '../src/lib/i18n';
 import { demos, liveDemoIds } from '../src/lib/demos';
 import { HIDDEN_DEMOS } from '../src/lib/demo-seo';
 import en from '../src/lib/i18n/en';
@@ -98,19 +99,13 @@ test('every demo has an English and a French page on disk', () => {
   }
 });
 
-test('the catalog page hides the same demo the sitemap excludes', () => {
-  const page = read('src/components/pages/DemosPage.astro');
-  const hidden = /hiddenDemos\s*=\s*new Set\(\[([^\]]*)\]\)/.exec(page)?.[1] ?? '';
-  assert.match(hidden, /"boba-club"/, 'DemosPage hides boba-club');
-  const sitemap = read('src/pages/sitemap.xml.ts');
-  const sitemapHidden = /hiddenDemos\s*=\s*new Set\(\[([^\]]*)\]\)/.exec(sitemap)?.[1] ?? '';
-  assert.match(sitemapHidden, /"boba-club"/, 'sitemap hides boba-club');
-  const setOf = (source: string) => new Set(source.match(/"[a-z0-9-]+"/g)?.map((token) => token.replace(/"/g, '')) ?? []);
-  assert.deepEqual([...setOf(hidden)].sort(), [...setOf(sitemapHidden)].sort(), 'both files hide the same demos');
-  // The demo SEO helpers hide the same demo, so its page stays noindex.
-  const demoSeo = read('src/lib/demo-seo.ts');
-  const seoHidden = /HIDDEN_DEMOS[^=]*=\s*new Set\(\[([^\]]*)\]\)/.exec(demoSeo)?.[1] ?? '';
-  assert.deepEqual([...setOf(seoHidden)].sort(), [...setOf(hidden)].sort(), 'demo-seo hides the same demos');
+test('public surfaces share a single catalog in both languages', () => {
+  const expected = demos.filter(d => !d.hidden).map(d => d.id);
+  assert.deepEqual([...liveDemoIds], expected);
+  assert.deepEqual([...HIDDEN_DEMOS], demos.filter(d => d.hidden).map(d => d.id));
+  for (const locale of ['en', 'fr'] as const) {
+    assert.deepEqual(getPublicDemos(locale).map(d => d.id), expected);
+  }
 });
 
 test('the plan definitions match the dictionaries', () => {
@@ -425,7 +420,7 @@ test('the hero shows a random live demo and the intro lives only in the archive'
   assert.ok(home.includes('aria-label={t.home.craft.collageAlt}'), 'the craft collage label comes from i18n');
   const preview = read('src/components/home/HeroPreview.astro');
   assert.ok(preview.includes('Math.floor(Math.random() * demos.length)'), 'the preview picks a random demo on every load');
-  assert.ok(preview.includes('liveDemoIds'), 'the preview draws from the live demos only');
+  assert.ok(preview.includes('getPublicDemos'), 'the preview draws from the live demos only');
   // Intro archived, not live.
   assert.ok(existsSync('src/archive/intro-animation/IntroSequence.astro'), 'the archived intro component exists');
   assert.ok(existsSync('src/archive/intro-animation/README.md'), 'the archive explains how to restore it');
@@ -876,7 +871,7 @@ test('the service pages use the pricing SEO term and agree in French', () => {
       assert.equal(page.includes(bad), false, `${path} has no "${bad}" left`);
     }
   }
-  // The Montreal pages name the 47-demo catalog as the source of the demo
+  // The Montreal pages name the demo catalog as the source of the demo
   // directions; the mention links to the catalog instead of leaving the
   // reader to find it.
   const montrealEn = read('src/pages/services/montreal-web-design/index.astro');
@@ -1206,10 +1201,7 @@ test('the homepage timeline agrees with the FAQ: two to three weeks, not one wee
   // The process heading once said "about a week" while the FAQ and the
   // service pages said "2 to 3 weeks", and the scrub readout counted
   // DAY 0..7 to match. Both locales now count weeks, and the carousel
-  // sub no longer claims every frame is a real homepage screenshot:
-  // boreal and rive-nord have no carousel image (repo or KV), so their
-  // panels render the name/tone fallback while the card still opens the
-  // real demo homepage.
+  // sub no longer claims every frame is a real homepage screenshot. A missing preview can render a name/tone fallback.
   const cases = [
     { locale: en, title: 'two to three weeks', weekLabel: 'WEEK', faqWeeks: '2 to 3 weeks', opens: 'opens the real homepage' },
     { locale: fr, title: 'deux à trois semaines', weekLabel: 'SEMAINE', faqWeeks: '2 à 3 semaines', opens: 'ouvre la page d’accueil réelle' },

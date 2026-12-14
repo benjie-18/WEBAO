@@ -7,6 +7,7 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { publicDemos } from '../src/lib/demos';
 import { unstable_dev } from 'wrangler';
 
 const image = Buffer.from(readFileSync(new URL('./fixtures/image.jpg.b64', import.meta.url), 'utf8'), 'base64');
@@ -433,7 +434,7 @@ test('built pages carry the full SEO head', () => {
   // Demos catalog: ItemList of the visible demos stays in static fallback order.
   const catalog = head('demos/index.html');
   assert.match(catalog, /"@type":"ItemList"/);
-  assert.match(catalog, /"numberOfItems":47/);
+  assert.ok(catalog.includes(`"numberOfItems":${publicDemos.length}`));
   const itemListJson = /<script type="application\/ld\+json">(\{"@context":"https:\/\/schema\.org","@type":"ItemList".*?)<\/script>/s.exec(catalog)?.[1];
   assert.ok(itemListJson, 'catalog ItemList script is present');
   const itemList = JSON.parse(itemListJson!) as { itemListElement: Array<{ position: number; name: string; url: string }> };
@@ -581,15 +582,7 @@ test('built success page shows the purchased selection', async () => {
 // their one-week pin is active), and canonical data-demo-index values for the
 // shared shuffle input.
 test('built demo surfaces keep cacheable fallback order and canonical shuffle indices', () => {
-  const canonical = [
-    'noctua', 'lisiere', 'brume', 'sahara-sage', 'esquisse', 'tactile', 'prism', 'hexline',
-    'papier-ciseaux', 'finition-r', 'studio-reve', 'sora', 'cyberdoll', 'aeris', 'kanso',
-    'pixelforge', 'toit-fils', 'pouf', 'vhs-dreams', 'atelier-caractere', 'leduc', 'maison-lune',
-    'maximal', 'verte', 'mira', 'lune', 'atelier-nord', 'lattice', 'boise', 'forma', 'nora',
-    'encre-brute', 'debit', 'bec-fin', 'voltige', 'lueur', '21-degres', 'extreme-climat',
-    'confort-76', 'zenith', 'toitures-tempete', 'chantier-brut', 'maison-dore', 'sneaker-pro', 'onde',
-    'boreal', 'rive-nord',
-  ];
+  const canonical = publicDemos.map(d => d.id);
   const ids = (html: string, selector: string) => {
     const dom = new JSDOM(html);
     const nodes = Array.from(dom.window.document.querySelectorAll(selector));
@@ -610,7 +603,7 @@ test('built demo surfaces keep cacheable fallback order and canonical shuffle in
   for (const file of ['dist/client/demos/index.html', 'dist/client/fr/demos/index.html']) {
     const html = readFileSync(file, 'utf-8');
     const cards = ids(html, '#demo-grid [data-demo-id]');
-    assert.equal(cards.length, 47, file);
+    assert.equal(cards.length, publicDemos.length, file);
     assert.deepEqual(cards.map((card) => card.id), catalogOrder, `${file} catalog fallback order`);
     assert.deepEqual(cards.map((card) => card.index), catalogOrder.map((id) => canonical.indexOf(id!)), `${file} canonical indices`);
     assert.equal(cards.some((card) => card.id === 'boba-club'), false, `${file} hides boba-club`);
@@ -618,7 +611,7 @@ test('built demo surfaces keep cacheable fallback order and canonical shuffle in
   for (const file of ['dist/client/index.html', 'dist/client/fr/index.html']) {
     const html = readFileSync(file, 'utf-8');
     const panels = ids(html, '[data-proof-track] [data-proof-panel]');
-    assert.equal(panels.length, 47, file);
+    assert.equal(panels.length, publicDemos.length, file);
     assert.deepEqual(panels.map((panel) => panel.id), panelOrder, `${file} carousel fallback order`);
     assert.equal(panels[panels.length - 1].id, 'nora', `${file} pinned last fallback`);
     assert.equal(panels.some((panel) => panel.id === 'boba-club'), false, `${file} hides boba-club`);

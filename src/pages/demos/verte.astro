@@ -1,20 +1,13 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Verte · zero-waste grocery, Montréal QC.
 // Rebuilt as a MARKET STALL: the header IS the weekly harvest board,
 // products sit in a dense irregular market grid with chalk price tags,
 // and the philosophy is a hand-painted sign. Standalone art direction.
-const IMG = {
-  hero: "/demos/verte/01.jpg",
-  tomatoes: "https://images.unsplash.com/photo-1488459716781-31db52582fe9?q=80&w=800&auto=format&fit=crop",
-  bread: "https://images.pexels.com/photos/543276/pexels-photo-543276.jpeg?auto=compress&cs=tinysrgb&w=800",
-  greens: "https://images.pexels.com/photos/2280567/pexels-photo-2280567.jpeg?auto=compress&cs=tinysrgb&w=800",
-  fruit: "https://images.pexels.com/photos/18624831/pexels-photo-18624831.jpeg?auto=compress&cs=tinysrgb&w=800",
-  salad: "https://images.unsplash.com/photo-1540420773420-3366772f4999?q=80&w=800&auto=format&fit=crop",
-  prep: "https://images.unsplash.com/photo-1498837167922-ddd27525d352?q=80&w=800&auto=format&fit=crop",
-};
+const IMG = demoImages["verte"];
 ---
 
 <!DOCTYPE html>

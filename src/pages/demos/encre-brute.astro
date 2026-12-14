@@ -1,16 +1,12 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Encre Brute, fictional tattoo studio, Montréal QC.
 // Rebuilt as a FLASH WALL: the homepage IS the flash sheet. Pick a design, claim it.
 // Standalone art direction. Neo-brutalism. Not connected to the WEBAO theme system.
-const IMG = {
-  hero: "https://images.unsplash.com/photo-1568515045052-f9a854d70bfd?q=80&w=1600&auto=format&fit=crop",
-  a1: "/demos/encre-brute/01.jpg",
-  a2: "/demos/encre-brute/02.jpg",
-  a3: "https://images.unsplash.com/photo-1565058379802-bbe93b2f703a?q=80&w=800&auto=format&fit=crop",
-};
+const IMG = demoImages["encre-brute"];
 ---
 
 <!DOCTYPE html>
@@ -268,7 +264,7 @@ const IMG = {
     .eb {
       --eb-paper: #FFFFFF;
       --eb-ink: #000000;
-      --eb-red: #FF0000;
+      --eb-red: #d90000;
       --eb-grey: #F2F2F2;
       --eb-font-h: "Archivo Black", system-ui, sans-serif;
       --eb-font-b: system-ui, -apple-system, "Segoe UI", sans-serif;

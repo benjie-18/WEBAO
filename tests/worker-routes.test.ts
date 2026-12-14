@@ -98,7 +98,7 @@ test('images fall back to KV when the asset is missing, with the right type', as
     );
     assert.equal(response.status, 200, path);
     assert.equal(response.headers.get('content-type'), type, path);
-    assert.equal(response.headers.get('cache-control'), 'public, max-age=31536000, immutable');
+    assert.equal(response.headers.get('cache-control'), 'public, max-age=3600, stale-while-revalidate=86400');
     assert.equal((await response.arrayBuffer()).byteLength, image.byteLength, path);
   }
 });

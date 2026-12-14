@@ -1,3 +1,4 @@
+import { publicDemoCount } from "../demos";
 import type { Translation } from "./en";
 
 const fr = {
@@ -34,9 +35,9 @@ const fr = {
         "Voyez comment votre site web se classe, et quoi corriger en premier. Gratuit, sans obligation.",
     },
     demos: {
-      title: "Exemples de sites web · 47 démos pour entreprises locales | WEBAO",
+      title: `Exemples de sites web · ${publicDemoCount} démos pour entreprises locales | WEBAO`,
       description:
-        "Parcourez 47 directions de design pour des entreprises locales fictives. Filtrez par métier, ton ou ville. Chaque démo est un design différent, pas le même modèle en 47 couleurs.",
+        `Parcourez ${publicDemoCount} directions de design pour des entreprises locales fictives. Filtrez par métier, ton ou ville. Chaque démo est un design différent, pas le même modèle en ${publicDemoCount} couleurs.`,
     },
     notfound: {
       title: "Page introuvable · WEBAO",
@@ -140,9 +141,9 @@ const fr = {
     },
     proof: {
       eyebrow: "Le catalogue en mouvement",
-      heading: "Quarante-sept directions. Zéro modèle.",
+      heading: `${publicDemoCount} directions. Zéro modèle.`,
       sub: "Chaque carte ouvre la page d’accueil réelle d’un site démo. Laissez défiler, cliquez pour explorer.",
-      browse: "Parcourir les 47 démos →",
+      browse: `Parcourir les ${publicDemoCount} démos →`,
       prev: "Précédent",
       next: "Suivant",
       imgAlt: "Page d’accueil de {name}",
@@ -209,10 +210,10 @@ const fr = {
       },
       demos: {
         top: "03 · DÉMOS",
-        title: "47 directions de design,<br />toutes fictives.",
+        title: `${publicDemoCount} directions de design,<br />toutes fictives.`,
         desc: "Parcourez le catalogue par métier ou par style.",
         cta: "Parcourir le catalogue de démos",
-        mini: ["Filtrable", "·", "Recherchable", "·", "47 styles"],
+        mini: ["Filtrable", "·", "Recherchable", "·", `${publicDemoCount} styles`],
       },
       noteLeft: "FAIT À MONTRÉAL · CONÇU POUR LES MÉTIERS, COMMERCES ET ENTREPRISES LOCALES PARTOUT AU CANADA",
       noteRight: "→ Survolez, jetez un œil, puis choisissez votre chemin.",
@@ -612,7 +613,7 @@ const fr = {
 
   ctaBand: {
     title: "Et maintenant ?",
-    demos: "Parcourir les 47 directions de démo →",
+    demos: `Parcourir les ${publicDemoCount} directions de démo →`,
     audit: "Auditer votre site actuel →",
     plans: "Voir les tarifs →",
     relatedDemos: "Trois directions de démo pour commencer",
@@ -675,7 +676,7 @@ const fr = {
     emptyHint: "Ajoutez des articles depuis la page des tarifs.",
     emptyStarter: "La plupart des petites entreprises commencent avec Grow ({price}).",
     emptyAddGrow: "Ajouter Grow au panier",
-    emptyBrowseDemos: "Parcourir les 47 démos",
+    emptyBrowseDemos: `Parcourir les ${publicDemoCount} démos`,
     addedToast: "{name} ajouté au panier",
     packSuggest: "SEO local + Avis coûtent {combined}. Le Pack leads couvre les deux, plus la Réceptionniste en ligne, pour {pack}, {value} de services, soit {save} d'économie.",
     packSwitch: "Passer au Pack leads",
@@ -1509,7 +1510,7 @@ const fr = {
     labels: [
       { t: "Tarifs", s: "→ 89,99 $/mois · tout inclus" },
       { t: "Contact", s: "→ contact@webao.ca" },
-      { t: "Démos", s: "→ 47 directions artistiques" },
+      { t: "Démos", s: `→ ${publicDemoCount} directions artistiques` },
     ],
   },
 

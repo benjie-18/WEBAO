@@ -1,4 +1,5 @@
 ---
+import { demoPath } from "../../lib/demo-path";
 // Hero preview: the hero's right column is a live, interactive demo site
 // in a browser frame — not the old outline stars. Shows one real catalog
 // demo, picked at random on every page load, from the live demos only
@@ -7,8 +8,7 @@
 // switches the demo's own locale route (both exist). Without JS the first
 // live demo still loads in the frame; the controls just don't work. The
 // demos carry their own EscapeHatch, same as Quick Look.
-import { getDemos, localizedPaths, useTranslations, type Locale } from "../../lib/i18n";
-import { liveDemoIds } from "../../lib/demos";
+import { getPublicDemos, localizedPaths, useTranslations, type Locale } from "../../lib/i18n";
 
 interface Props {
   locale: Locale;
@@ -16,24 +16,22 @@ interface Props {
 const { locale } = Astro.props as Props;
 const t = useTranslations(locale);
 const paths = localizedPaths[locale];
-const all = getDemos(locale);
-const demos = all.filter((d) => liveDemoIds.has(d.id));
+const demos = getPublicDemos(locale);
 const first = demos[0];
-const demoPath = (id: string) => `${paths.demos}/${id}`;
 const data = demos.map((d) => ({ id: d.id, name: d.name, tone: d.tone }));
 ---
 
 <div class="hero-preview" data-hero-preview>
   <div class="hero-preview-chrome">
     <span class="hero-preview-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="hero-preview-url mono" data-hero-preview-url>webao.ca{demoPath(first.id)}</span>
+    <span class="hero-preview-url mono" data-hero-preview-url>webao.ca{demoPath(first.id, locale)}</span>
     <span class="hero-preview-tag mono">{t.home.heroPreview.tag}</span>
   </div>
   <div class="hero-preview-frame" data-hero-preview-frame>
     <iframe
       data-hero-preview-iframe
       title={first.name}
-      src={demoPath(first.id)}
+      src={demoPath(first.id, locale)}
       loading="lazy"
     ></iframe>
   </div>
@@ -63,6 +61,7 @@ const data = demos.map((d) => ({ id: d.id, name: d.name, tone: d.tone }));
 <script type="application/json" data-hero-preview-data set:html={JSON.stringify(data)}></script>
 
 <script>
+  import { demoPath } from "../../lib/demo-path";
   (function () {
     const root = document.querySelector("[data-hero-preview]") as HTMLElement | null;
     if (!root || root.dataset.init) return;
@@ -83,7 +82,7 @@ const data = demos.map((d) => ({ id: d.id, name: d.name, tone: d.tone }));
     const startBase = buildEl ? (buildEl.getAttribute("href") || "/start").split("?")[0] : "/start";
 
     function pathFor(d: { id: string }) {
-      return (lang === "fr" ? "/fr/demos/" : "/demos/") + d.id;
+      return demoPath(d.id, lang === "fr" ? "fr" : "en");
     }
     function show(i: number) {
       idx = (i + demos.length) % demos.length;

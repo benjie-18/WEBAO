@@ -1,17 +1,11 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Boba Club, fictional bubble tea shop, Québec City.
 // Standalone art direction. Y2K chrome gloss. Not connected to the WEBAO theme system.
-const IMG = {
-  hero: "https://images.unsplash.com/photo-1558857563-b371033873b8?q=80&w=1200&auto=format&fit=crop",
-  m1: "https://images.unsplash.com/photo-1587080413959-06b859fb107d?q=80&w=800&auto=format&fit=crop",
-  m2: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?q=80&w=800&auto=format&fit=crop",
-  m3: "https://images.unsplash.com/photo-1541696432-82c6da8ce7bf?q=80&w=800&auto=format&fit=crop",
-  m4: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?q=80&w=800&auto=format&fit=crop",
-  g1: "https://images.unsplash.com/photo-1551024506-0bccd828d307?q=80&w=800&auto=format&fit=crop",
-};
+const IMG = demoImages["boba-club"];
 ---
 
 <!DOCTYPE html>
@@ -167,7 +161,7 @@ const IMG = {
         <p class="bc-kicker">✦ fresh from the counter ✦</p>
         <h2 class="bc-h2">Sip, snap, repeat</h2>
       </div>
-      <div class="bc-strip">
+      <div class="bc-strip" tabindex="0">
         <figure><img src={IMG.m2} alt="Close-up of a swirled brown sugar boba drink" loading="lazy" decoding="async" /><figcaption>@boba.club</figcaption></figure>
         <figure><img src={IMG.m1} alt="Taro bubble tea held up against a pastel wall" loading="lazy" decoding="async" /><figcaption>@boba.club</figcaption></figure>
         <figure><img src={IMG.g1} alt="Dessert-style boba drink with whipped topping" loading="lazy" decoding="async" /><figcaption>@boba.club</figcaption></figure>

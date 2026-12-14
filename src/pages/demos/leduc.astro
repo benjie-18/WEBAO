@@ -1,5 +1,6 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Plomberie Leduc, fictional plumber, Longueuil QC.
@@ -7,12 +8,7 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
 // action: giant phone number, 20-minute answer promise. Services are a plain
 // price list, the story is one paragraph, contact is the phone number again.
 // Vintage Americana service badge: cream/red/navy. Standalone art direction.
-const IMG = {
-  hero: "/demos/leduc/01.jpg",
-  portrait: "/demos/leduc/02.jpg",
-  tools: "/demos/leduc/03.jpg",
-  wrench: "/demos/leduc/04.jpg",
-};
+const IMG = demoImages["leduc"];
 ---
 
 <!DOCTYPE html>

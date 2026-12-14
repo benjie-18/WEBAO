@@ -1,26 +1,16 @@
 ---
 import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../../lib/demo-images";
+import { soraSchedule } from "../../../lib/sora-schedule";
 import DemoSeo from "../../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Clinique Sora, fictional physiotherapy and wellness clinic, Brossard QC.
 // Rebuilt as an APPOINTMENT BOOK: schedule-first. Day tabs, time slots, practitioner roster,
 // treatment menu. Clinic info is secondary.
 // Standalone art direction. Soft clinical calm. Not connected to the WEBAO theme system.
-const IMG = {
-  physio: "/demos/sora/01.jpg",
-  massage: "/demos/sora/04.jpg",
-  team1: "/demos/sora/02.jpg",
-  team2: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=700&auto=format&fit=crop",
-  team3: "/demos/sora/03.jpg",
-};
+const IMG = demoImages["sora"];
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"];
-const SLOTS: Record<string, { t: string; taken?: boolean }[]> = {
-  Lundi: [{ t: "8:00" }, { t: "9:30", taken: true }, { t: "11:00" }, { t: "14:00", taken: true }, { t: "16:30" }, { t: "18:00" }],
-  Mardi: [{ t: "8:00", taken: true }, { t: "10:00" }, { t: "12:30" }, { t: "15:00" }, { t: "17:00", taken: true }, { t: "19:00" }],
-  Mercredi: [{ t: "9:00" }, { t: "10:30" }, { t: "13:00", taken: true }, { t: "15:30" }, { t: "17:30" }],
-  Jeudi: [{ t: "8:30" }, { t: "10:00", taken: true }, { t: "11:30" }, { t: "14:30" }, { t: "16:00", taken: true }, { t: "18:30" }],
-  Vendredi: [{ t: "8:00" }, { t: "9:30" }, { t: "11:00", taken: true }, { t: "13:30" }],
-};
+const SLOTS = soraSchedule(DAYS);
 ---
 
 <!DOCTYPE html>
@@ -44,6 +34,7 @@ const SLOTS: Record<string, { t: string; taken?: boolean }[]> = {
     </a>
     <p class="sr-nav-note">Brossard QC · nouveaux patients acceptés</p>
     <a class="sr-nav-book" href="#book">Réserver</a>
+    <EscapeHatch locale="fr" />
   </header>
 
   <main id="top">
@@ -172,7 +163,6 @@ const SLOTS: Record<string, { t: string; taken?: boolean }[]> = {
     <p class="sr-fine">© 2026 Clinique Sora. Site de démonstration fictif, pas une vraie clinique. Facturation directe à la plupart des assureurs.</p>
   </footer>
 
-  <EscapeHatch locale="fr" />
 
   <script>import "../../../lib/sora-booking";</script>
 
@@ -208,6 +198,19 @@ const SLOTS: Record<string, { t: string; taken?: boolean }[]> = {
       background: rgba(255,255,255,0.9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--sr-mist-2);
     }
+    .sr-nav :global(.demo-exit) { position: static; flex: none; }
+    @media (max-width: 1060px) {
+      .sr-nav { justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+      .sr-nav .sr-nav-note { display: none; }
+    }
+    @media (max-width: 540px) {
+      .sr-nav { padding: 8px 14px; }
+      .sr-nav .sr-brand { font-size: 17px; gap: 6px; }
+      .sr-nav .sr-nav-book { padding-inline: 14px; }
+      .sr-nav :global(.demo-exit) { margin-left: auto; }
+      .sr-daytabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sr-daytab { padding: 12px 4px; font-size: 14px; min-height: 48px; }
+    }
     .sr-brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; color: var(--sr-ink); font-size: 21px; font-weight: 700; }
     .sr-brand strong { font-weight: 800; }
     .sr-brand-dot { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #9DC3C3, var(--sr-teal)); box-shadow: 0 4px 12px rgba(94,139,139,0.4); }
@@ -216,7 +219,7 @@ const SLOTS: Record<string, { t: string; taken?: boolean }[]> = {
     .sr-nav-book:hover { background: var(--sr-teal-deep); transform: translateY(-2px); }
 
     /* le cahier */
-    .sr-book { padding: clamp(56px, 9vh, 110px) 0 clamp(60px, 9vh, 100px); background: radial-gradient(1100px 520px at 12% 8%, var(--sr-mist) 0%, transparent 60%); }
+    .sr-book { scroll-margin-top: 118px; padding: clamp(56px, 9vh, 110px) 0 clamp(60px, 9vh, 100px); background: radial-gradient(1100px 520px at 12% 8%, var(--sr-mist) 0%, transparent 60%); }
     .sr-daytabs { display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
     .sr-daytab {
       font-family: var(--sr-sans); font-weight: 800; font-size: 16px; cursor: pointer;

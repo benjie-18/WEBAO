@@ -1,18 +1,13 @@
 ---
 import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../../lib/demo-images";
 import DemoSeo from "../../../components/demos/DemoSeo.astro";
 
 // Site de démonstration : Studio Rêve, agence fictive d'expériences de marque surréalistes, Montréal.
 // Direction artistique autonome : nuit de rêve surréaliste. Non relié au système de thème WEBAO.
 // Structure : PAYSAGE ONIRIQUE. Une chute non linéaire à travers des fragments de rêve
 // à différentes profondeurs : les œuvres dérivent, le texte serpente entre elles, sans grille ni sections marketing.
-const IMG = {
-  sky: "/demos/studio-reve/01.jpg",
-  nebula: "/demos/studio-reve/04.jpg",
-  clouds: "/demos/studio-reve/02.jpg",
-  mountains: "/demos/studio-reve/03.jpg",
-  stars: "https://images.unsplash.com/photo-1520034475321-cbe63696469a?q=80&w=1200&auto=format&fit=crop",
-};
+const IMG = demoImages["studio-reve"];
 ---
 
 <!DOCTYPE html>
@@ -280,7 +275,7 @@ const IMG = {
   .rv-addr { margin-top: 34px; font-style: normal; font-size: 0.92rem; color: rgba(245,241,232,.6); line-height: 1.8; }
   .rv-addr a { color: var(--rv-gold); }
 
-  .rv-footer { text-align: center; padding: 40px 20px 110px; color: rgba(245,241,232,.45); font-size: 0.9rem; letter-spacing: .06em; }
+  .rv-footer { text-align: center; padding: 40px 20px 110px; color: rgba(245,241,232,.58); font-size: 0.9rem; letter-spacing: .06em; }
   .rv-footer em { font-family: var(--rv-serif); color: var(--rv-gold); }
 
   @media (max-width: 760px) {

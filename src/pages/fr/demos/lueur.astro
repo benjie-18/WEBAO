@@ -1,16 +1,12 @@
 ---
 import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../../lib/demo-images";
 import DemoSeo from "../../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Lueur Électrique · fictional lighting-design electricians, Gatineau QC.
 // Warm Scandinavian hygge: oat backgrounds, amber lamplight gradients, Fraunces serif.
 // Positioned as lighting designers — "we design light, not just wiring."
-const IMG = {
-  hero: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=1600&auto=format&fit=crop",
-  lamp: "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?q=80&w=1200&auto=format&fit=crop",
-  living: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=1200&auto=format&fit=crop",
-  evening: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?q=80&w=1200&auto=format&fit=crop",
-};
+const IMG = demoImages["lueur"];
 ---
 
 <!DOCTYPE html>

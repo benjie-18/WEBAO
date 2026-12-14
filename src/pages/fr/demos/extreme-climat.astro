@@ -1,17 +1,12 @@
 ---
 import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../../lib/demo-images";
 import DemoSeo from "../../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Extrême Climat · fictional HVAC, Lévis QC.
 // Cinematic hot/cold duality: split-screen ice vs flame, full-bleed photography,
 // giant condensed type — "WE OWN BOTH EXTREMES". Cinema, not a dashboard.
-const IMG = {
-  ice: "https://images.unsplash.com/photo-1418985991508-e47386d96a71?q=80&w=1600&auto=format&fit=crop",
-  fire: "https://images.unsplash.com/photo-1477763858572-cda7deaa9bc5?q=80&w=1600&auto=format&fit=crop",
-  ice2: "https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1400&auto=format&fit=crop",
-  fire2: "https://images.unsplash.com/photo-1523861751938-121b5323b48b?q=80&w=1400&auto=format&fit=crop",
-  tech: "https://images.unsplash.com/photo-1581094794329-c8112a89af12?q=80&w=1200&auto=format&fit=crop",
-};
+const IMG = demoImages["extreme-climat"];
 ---
 
 <!DOCTYPE html>
@@ -398,6 +393,7 @@ const IMG = {
 
     @media (max-width: 900px) {
       .xc-half { min-height: max(52svh, 380px); }
+      .xc-title h1, .xc-emergency h2 { font-size: min(14vw, 3.8rem); overflow-wrap: anywhere; }
       .xc-ice .xc-deg { top: 94px; bottom: auto; font-size: 2rem; }
       .xc-fire .xc-deg { font-size: 2rem; }
       .xc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

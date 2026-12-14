@@ -1,5 +1,6 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 
 // Demo microsite: AERIS, fictional clean-tech company, Québec City.
@@ -7,14 +8,7 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
 // dewy nature meets tech. Not connected to the WEBAO theme system.
 // Structure: a product page. One product (Aeris One), Apple-style: big glossy
 // visuals, feature deep-dives, a spec sheet table, minimal nav.
-const IMG = {
-  hero: "/demos/aeris/01.jpg",
-  chip: "/demos/aeris/02.jpg",
-  solar: "https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=1000&auto=format&fit=crop",
-  hills: "https://images.unsplash.com/photo-1501854140801-50d01698950b?q=80&w=1000&auto=format&fit=crop",
-  leaves: "/demos/aeris/03.jpg",
-  wave: "https://images.unsplash.com/photo-1439405326854-014607f694d7?q=80&w=1600&auto=format&fit=crop",
-};
+const IMG = demoImages["aeris"];
 
 const FEATURES = [
   {

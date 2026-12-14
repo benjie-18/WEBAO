@@ -1,5 +1,6 @@
 ---
 import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../../lib/demo-images";
 import DemoSeo from "../../../components/demos/DemoSeo.astro";
 
 // Démo : Pouf Studio, studio fictif de design de personnages 3D et jouets, Montréal.
@@ -8,15 +9,7 @@ import DemoSeo from "../../../components/demos/DemoSeo.astro";
 // blobs à écraser, les jouets sont des blobs tactiles éparpillés comme des
 // spécimens, le processus est un journal de labo, et chaque forfait est un
 // pouf qu'on peut pincer. Aucune section standard.
-const IMG = {
-  hero: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1600&auto=format&fit=crop",
-  boba: "/demos/pouf/01.jpg",
-  pup: "/demos/pouf/02.jpg",
-  bot: "/demos/pouf/03.jpg",
-  cat: "/demos/pouf/04.jpg",
-  lab: "https://images.unsplash.com/photo-1559454403-b8fb88521f11?q=80&w=800&auto=format&fit=crop",
-  extra: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=800&auto=format&fit=crop",
-};
+const IMG = demoImages["pouf"];
 ---
 
 <!DOCTYPE html>
@@ -332,7 +325,7 @@ const IMG = {
       --pf-sky: #C4E3FF;
       --pf-plum: #6C4AB0;
       --pf-ink: #4A3B32;
-      --pf-ink-soft: #7A665C;
+      --pf-ink-soft: #685045;
       --pf-display: "Baloo 2", "Comic Sans MS", cursive;
       --pf-body: "Quicksand", system-ui, sans-serif;
       margin: 0;

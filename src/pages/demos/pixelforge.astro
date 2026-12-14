@@ -1,5 +1,6 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Pixelforge Games, fictional indie game studio, Montreal.
@@ -7,14 +8,7 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
 // attract mode with a blinking INSERT COIN, games are arcade marquee entries
 // (not cards), high scores are a leaderboard table, the devlog reads as patch
 // notes. 8-bit art direction, CRT scanlines, chunky buttons.
-const IMG = {
-  hero: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=1600&auto=format&fit=crop",
-  game1: "/demos/pixelforge/02.jpg",
-  game2: "/demos/pixelforge/01.jpg",
-  game3: "/demos/pixelforge/04.png",
-  game4: "/demos/pixelforge/03.jpg",
-  studio: "https://images.unsplash.com/photo-1556438064-2d7646166914?q=80&w=1000&auto=format&fit=crop",
-};
+const IMG = demoImages["pixelforge"];
 ---
 
 <!DOCTYPE html>
@@ -218,7 +212,7 @@ const IMG = {
     }
     .ac *, .ac *::before, .ac *::after { box-sizing: border-box; }
     .ac img { display: block; max-width: 100%; image-rendering: pixelated; }
-    .ac a { color: inherit; }
+    .ac a:where(:not(.ac-btn)) { color: inherit; }
     .ac-scan {
       position: fixed; inset: 0; z-index: 90; pointer-events: none;
       background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 2px, transparent 2px 4px);
@@ -366,6 +360,9 @@ const IMG = {
     @media (max-width: 410px) {
       .ac-attract-in { min-width: 0; width: 100%; }
       .ac-logo { font-size: 8.5vw; }
+      .ac-table { font-size: 18px; }
+      .ac-table th, .ac-table td { padding-inline: 6px; }
+      .ac-studio, .ac-contact { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
     }
   </style>
 </body>

@@ -1,16 +1,13 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Kanso, fictional Japanese tea house, Montréal QC.
 // Rebuilt as CEREMONY: one idea per screen, vast whitespace, a vertical meditative rhythm.
 // No cards. The tea menu is a single vertical list. The visit is a quiet footer.
 // Standalone art direction. Extreme restraint. Not connected to the WEBAO theme system.
-const IMG = {
-  hero: "/demos/kanso/01.jpg",
-  philo: "https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?q=80&w=1000&auto=format&fit=crop",
-  visit: "/demos/kanso/02.jpg",
-};
+const IMG = demoImages["kanso"];
 ---
 
 <!DOCTYPE html>

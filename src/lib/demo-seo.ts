@@ -3,14 +3,13 @@
 // document — so the canonical/hreflang/robots decisions live here and are
 // rendered by src/components/demos/DemoSeo.astro.
 
-import { demos, type Demo } from "./demos";
+import { demos, publicDemos, HIDDEN_DEMOS, type Demo } from "./demos";
+import { demoPath } from "./demo-path";
 import sourcesData from "./sources.json";
 
 export const SITE_URL = "https://webao.ca";
 
-// Hidden from the public catalog (mirrors DemosPage's hiddenDemos and the
-// sitemap's hidden set): the page stays reachable but out of the search index.
-export const HIDDEN_DEMOS: ReadonlySet<string> = new Set(["boba-club"]);
+export { HIDDEN_DEMOS };
 
 // Local (KV-served) imagery per demo, from the provenance list. Remote-only
 // demos have no entry here.
@@ -36,8 +35,8 @@ export function isHiddenDemo(id: string): boolean {
  * (matching sitemap.xml and the post-redirect URL).
  */
 export function demoAlternates(id: string): { canonical: string; en: string; fr: string; xDefault: string } {
-  const en = `${SITE_URL}/demos/${id}/`;
-  const fr = `${SITE_URL}/fr/demos/${id}/`;
+  const en = `${SITE_URL}${demoPath(id, "en")}/`;
+  const fr = `${SITE_URL}${demoPath(id, "fr")}/`;
   return { canonical: en, en, fr, xDefault: en };
 }
 
@@ -73,4 +72,20 @@ export function demoBreadcrumb(
     catalogUrl: locale === "fr" ? `${SITE_URL}/fr/demos/` : `${SITE_URL}/demos/`,
     name: getDemo(id)?.name ?? id,
   };
+}
+
+// Use the initial order before the gallery shuffles items for each visitor.
+export function demoCatalogSchema(locale: "en" | "fr", title: string) {
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: title,
+    numberOfItems: publicDemos.length,
+    itemListElement: publicDemos.map((demo, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: demo.name,
+      url: demoAlternatesForLocale(demo.id, locale).canonical,
+    })),
+  });
 }

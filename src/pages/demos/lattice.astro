@@ -1,18 +1,13 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Lattice · fictional modular productivity app, Toronto.
 // Rebuilt as ONE GIANT BENTO GRID: no sections at all. Nav, headline,
 // stats, modules, pricing, testimonials, contact form and footer are all
 // cells in a single continuous grid. Standalone art direction.
-const IMG = {
-  desk: "/demos/lattice/01.jpg",
-  planner: "/demos/lattice/02.jpg",
-  team: "https://images.unsplash.com/photo-1553877522-43269d4ea984?q=80&w=800&auto=format&fit=crop",
-  notes: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?q=80&w=800&auto=format&fit=crop",
-  office: "https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=800&auto=format&fit=crop",
-};
+const IMG = demoImages["lattice"];
 ---
 
 <!DOCTYPE html>

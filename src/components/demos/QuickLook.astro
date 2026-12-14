@@ -108,9 +108,12 @@ const paths = localizedPaths[locale];
     };
     // A same-origin frame has its own keyboard events. Let its own menu or
     // dialog handle the first Escape and rebind on every preview navigation.
-    iframe?.addEventListener("load", () => {
-      const doc = iframe.contentDocument;
-      doc?.addEventListener("keydown", (event) => {
+    const bound = new WeakSet<Document>();
+    const bindFrame = () => {
+      const doc = iframe?.contentDocument;
+      if (!iframe || !doc || bound.has(doc)) return;
+      bound.add(doc);
+      doc.addEventListener("keydown", (event) => {
         if (event.key !== "Escape" || event.repeat || modal.hidden) return;
         const dialogs = doc.querySelectorAll('dialog[open], [aria-modal="true"]');
         if (Array.from(dialogs).some(el => el.getClientRects().length)) return;
@@ -126,7 +129,9 @@ const paths = localizedPaths[locale];
           close();
         });
       }, true);
-    });
+    };
+    iframe?.addEventListener("demo-ready", bindFrame);
+    iframe?.addEventListener("load", bindFrame);
     document.addEventListener("click", (e) => {
       const trigger = (e.target as HTMLElement).closest("[data-quicklook-open]") as HTMLElement | null;
       if (trigger) {

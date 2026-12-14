@@ -32,6 +32,11 @@ jobs:
       - name: Build and validate Cloudflare image serving
         run: npm run test:integration
 
+      - name: Check bilingual demos in Chromium
+        run: |
+          npx playwright install --with-deps --only-shell chromium
+          npm run test:demos
+
       - name: Deploy test Worker + assets to Cloudflare
         run: |
           rm -f dist/client/wrangler.json

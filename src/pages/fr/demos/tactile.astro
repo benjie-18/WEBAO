@@ -1,17 +1,13 @@
 ---
 import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../../lib/demo-images";
 import DemoSeo from "../../../components/demos/DemoSeo.astro";
 
 // Site de démonstration : Tactile, marque fictive de domotique, Portland.
 // Direction artistique autonome. Neumorphisme intégral. Non relié au système de thème WEBAO.
 // Structure : CONFIGURATEUR DE PIÈCE. La page EST un panneau de pièce interactif;
 // les échantillons de finition et les commandes en direct modifient la photo en temps réel.
-const IMG = {
-  living: "/demos/tactile/01.jpg",
-  lounge: "/demos/tactile/02.jpg",
-  bedroom: "/demos/tactile/03.jpg",
-  kitchen: "https://images.pexels.com/photos/6920631/pexels-photo-6920631.jpeg?auto=compress&cs=tinysrgb&w=800",
-};
+const IMG = demoImages["tactile"];
 const ROOMS = [
   { id: "living", label: "Salon", img: IMG.living, alt: "Salon calme baigné de lumière douce", devices: "6 appareils", temp: 21, scene: "Scène du soir prête" },
   { id: "lounge", label: "Boudoir", img: IMG.lounge, alt: "Boudoir chaleureux éclairé par une lampe", devices: "4 appareils", temp: 20, scene: "Mode cinéma armé" },
@@ -144,7 +140,7 @@ const ROOMS = [
         <p class="tx-kicker">Adoucies en un week-end</p>
         <h2 class="tx-h2">Des pièces apaisées</h2>
       </div>
-      <div class="tx-film" role="list" aria-label="Transformations de pièces">
+      <div class="tx-film" tabindex="0" role="list" aria-label="Transformations de pièces">
         {ROOMS.map((r) => (
           <figure class="tx-frame" role="listitem">
             <img src={r.img} alt={r.alt} loading="lazy" decoding="async" />
@@ -322,7 +318,7 @@ const ROOMS = [
   .tx {
     --bg: #E0E5EC;
     --ink: #4c566a;
-    --ink-soft: #7b8499;
+    --ink-soft: #586278;
     --dark: #a3b1c6;
     --light: #ffffff;
     --accent: #EDE6DA;

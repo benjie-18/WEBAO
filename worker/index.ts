@@ -170,7 +170,8 @@ async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): P
     // restored at build time, but KV is the durable fallback).
     // NOTE: env.ASSETS.fetch() throws (rather than returning 404) for paths
     // absent from the asset manifest, so it must stay inside try/catch.
-    if (url.pathname.startsWith("/demos/") || url.pathname.startsWith("/carousel/")) {
+    if ((request.method === "GET" || request.method === "HEAD") &&
+        /^\/(demos|carousel)\/.+\.(?:jpe?g|png|webp)$/i.test(url.pathname)) {
       try {
         const asset = await env.ASSETS.fetch(request);
         if (asset.status !== 404) return asset;
@@ -180,13 +181,19 @@ async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): P
       try {
         const data = await env.WEBAO_KV.get("img:" + url.pathname, "arrayBuffer");
         if (data) {
-          const ct = url.pathname.endsWith(".png") ? "image/png"
-            : url.pathname.endsWith(".webp") ? "image/webp"
+          const path = url.pathname.toLowerCase();
+          const ct = path.endsWith(".png") ? "image/png"
+            : path.endsWith(".webp") ? "image/webp"
             : "image/jpeg";
-          return new Response(data, {
+          // The revision changes the browser URL, never the deployed KV key.
+          const versioned = /^[1-9]\d*$/.test(url.searchParams.get("v") ?? "");
+          return new Response(request.method === "HEAD" ? null : data, {
             headers: {
               "content-type": ct,
-              "cache-control": "public, max-age=31536000, immutable",
+              "content-length": String(data.byteLength),
+              "cache-control": versioned
+                ? "public, max-age=31536000, immutable"
+                : "public, max-age=3600, stale-while-revalidate=86400",
             },
           });
         }

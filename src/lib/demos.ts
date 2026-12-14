@@ -1,7 +1,6 @@
 // WEBAO Demo Architecture
 // Demo = fictional microsite with its own identity. Catalog is filterable/searchable.
-// This file is the source of truth for demo metadata; individual demo sites
-// will import this and extend with their own routes.
+// Catalog visibility, counts and style filters derive from this registry.
 
 export type DemoCategory =
   | "Trades"
@@ -26,8 +25,13 @@ export type DemoCategory =
 // the catalog derives its trade filter chips from demos that have one.
 export type DemoTrade = "plumbing" | "electrical" | "hvac" | "roofing" | "renovation";
 
+export const styleFamilies = ["timeless", "elegant", "bold", "playful", "soft"] as const;
+export type StyleFamily = (typeof styleFamilies)[number];
+
 export type Demo = {
-  id: string; // slug, used for future microsite routing e.g. /demos/nora
+  id: string;
+  family: StyleFamily;
+  hidden?: boolean; // Direct URL only, excluded from listings and search.
   name: string;
   category: DemoCategory;
   trade?: DemoTrade;
@@ -42,6 +46,7 @@ export type Demo = {
 export const demos: Demo[] = [
   {
     id: "noctua",
+    family: "elegant",
     name: "Noctua",
     category: "Hospitality",
     city: "Baie-Saint-Paul",
@@ -53,6 +58,7 @@ export const demos: Demo[] = [
   },
   {
     id: "lisiere",
+    family: "timeless",
     name: "Lisière",
     category: "Creative",
     city: "Danville",
@@ -64,6 +70,7 @@ export const demos: Demo[] = [
   },
   {
     id: "brume",
+    family: "soft",
     name: "Brume Parfums",
     category: "Beauty",
     city: "Grasse",
@@ -75,6 +82,7 @@ export const demos: Demo[] = [
   },
   {
     id: "sahara-sage",
+    family: "soft",
     name: "Sahara & Sage",
     category: "Retail",
     city: "Montréal",
@@ -86,6 +94,7 @@ export const demos: Demo[] = [
   },
   {
     id: "esquisse",
+    family: "soft",
     name: "Esquisse",
     category: "Design",
     city: "Montréal",
@@ -97,6 +106,7 @@ export const demos: Demo[] = [
   },
   {
     id: "tactile",
+    family: "soft",
     name: "Tactile",
     category: "Technology",
     city: "Portland",
@@ -108,6 +118,7 @@ export const demos: Demo[] = [
   },
   {
     id: "prism",
+    family: "elegant",
     name: "Prism",
     category: "Finance",
     city: "Toronto",
@@ -119,6 +130,7 @@ export const demos: Demo[] = [
   },
   {
     id: "hexline",
+    family: "bold",
     name: "Hexline Systems",
     category: "Technology",
     city: "Montréal",
@@ -130,6 +142,7 @@ export const demos: Demo[] = [
   },
   {
     id: "papier-ciseaux",
+    family: "playful",
     name: "Papier Ciseaux",
     category: "Retail",
     city: "Québec",
@@ -141,6 +154,7 @@ export const demos: Demo[] = [
   },
   {
     id: "finition-r",
+    family: "timeless",
     name: "Finition R",
     category: "Trades",
     city: "Montréal",
@@ -153,6 +167,7 @@ export const demos: Demo[] = [
   },
   {
     id: "studio-reve",
+    family: "bold",
     name: "Studio Rêve",
     category: "Creative",
     city: "Montréal",
@@ -164,6 +179,7 @@ export const demos: Demo[] = [
   },
   {
     id: "sora",
+    family: "timeless",
     name: "Clinique Sora",
     category: "Health",
     city: "Brossard",
@@ -175,6 +191,7 @@ export const demos: Demo[] = [
   },
   {
     id: "cyberdoll",
+    family: "playful",
     name: "CYBERDOLL",
     category: "Fashion",
     city: "Montréal",
@@ -186,6 +203,7 @@ export const demos: Demo[] = [
   },
   {
     id: "aeris",
+    family: "playful",
     name: "AERIS",
     category: "Technology",
     city: "Montréal",
@@ -197,6 +215,7 @@ export const demos: Demo[] = [
   },
   {
     id: "kanso",
+    family: "timeless",
     name: "Kanso",
     category: "Restaurant",
     city: "Montréal",
@@ -208,6 +227,7 @@ export const demos: Demo[] = [
   },
   {
     id: "pixelforge",
+    family: "playful",
     name: "Pixelforge Games",
     category: "Gaming",
     city: "Montréal",
@@ -219,6 +239,8 @@ export const demos: Demo[] = [
   },
   {
     id: "boba-club",
+    family: "playful",
+    hidden: true,
     name: "Boba Club",
     category: "Retail",
     city: "Québec",
@@ -230,6 +252,7 @@ export const demos: Demo[] = [
   },
   {
     id: "toit-fils",
+    family: "timeless",
     name: "Toit & Fils",
     category: "Trades",
     city: "Québec",
@@ -242,6 +265,7 @@ export const demos: Demo[] = [
   },
   {
     id: "pouf",
+    family: "playful",
     name: "Pouf Studio",
     category: "Creative",
     city: "Montréal",
@@ -253,6 +277,7 @@ export const demos: Demo[] = [
   },
   {
     id: "vhs-dreams",
+    family: "playful",
     name: "VHS Dreams",
     category: "Music",
     city: "Montréal",
@@ -264,6 +289,7 @@ export const demos: Demo[] = [
   },
   {
     id: "atelier-caractere",
+    family: "elegant",
     name: "Atelier Caractère",
     category: "Design",
     city: "Montréal",
@@ -275,6 +301,7 @@ export const demos: Demo[] = [
   },
   {
     id: "leduc",
+    family: "elegant",
     name: "Plomberie Leduc",
     category: "Trades",
     city: "Longueuil",
@@ -287,6 +314,7 @@ export const demos: Demo[] = [
   },
   {
     id: "maison-lune",
+    family: "elegant",
     name: "Maison Lune",
     category: "Hospitality",
     city: "Magog",
@@ -298,6 +326,7 @@ export const demos: Demo[] = [
   },
   {
     id: "maximal",
+    family: "bold",
     name: "MAXIMAL",
     category: "Creative",
     city: "Montréal",
@@ -309,6 +338,7 @@ export const demos: Demo[] = [
   },
   {
     id: "verte",
+    family: "playful",
     name: "Verte Épicerie",
     category: "Retail",
     city: "Sherbrooke",
@@ -320,6 +350,7 @@ export const demos: Demo[] = [
   },
   {
     id: "mira",
+    family: "timeless",
     name: "Mira Cantine",
     category: "Restaurant",
     city: "Vieux-Montréal",
@@ -331,6 +362,7 @@ export const demos: Demo[] = [
   },
   {
     id: "lune",
+    family: "bold",
     name: "Lune Fitness",
     category: "Wellness",
     city: "Trois-Rivières",
@@ -342,6 +374,7 @@ export const demos: Demo[] = [
   },
   {
     id: "atelier-nord",
+    family: "elegant",
     name: "Atelier Nord",
     category: "Automotive",
     city: "Brossard",
@@ -353,6 +386,7 @@ export const demos: Demo[] = [
   },
   {
     id: "lattice",
+    family: "bold",
     name: "Lattice",
     category: "Technology",
     city: "Toronto",
@@ -364,6 +398,7 @@ export const demos: Demo[] = [
   },
   {
     id: "boise",
+    family: "timeless",
     name: "Boisé Paysage",
     category: "Landscaping",
     city: "Gatineau",
@@ -375,6 +410,7 @@ export const demos: Demo[] = [
   },
   {
     id: "forma",
+    family: "elegant",
     name: "Studio Forma",
     category: "Creative",
     city: "Montréal",
@@ -386,6 +422,7 @@ export const demos: Demo[] = [
   },
   {
     id: "nora",
+    family: "timeless",
     name: "Nora Électrique",
     category: "Trades",
     city: "Laval",
@@ -398,6 +435,7 @@ export const demos: Demo[] = [
   },
   {
     id: "encre-brute",
+    family: "bold",
     name: "Encre Brute",
     category: "Creative",
     city: "Montréal",
@@ -409,6 +447,7 @@ export const demos: Demo[] = [
   },
   {
     id: "debit",
+    family: "timeless",
     name: "Débit Plomberie",
     category: "Trades",
     trade: "plumbing",
@@ -421,6 +460,7 @@ export const demos: Demo[] = [
   },
   {
     id: "bec-fin",
+    family: "playful",
     name: "Bec Fin Plomberie",
     category: "Trades",
     trade: "plumbing",
@@ -433,6 +473,7 @@ export const demos: Demo[] = [
   },
   {
     id: "voltige",
+    family: "bold",
     name: "Voltige Électrique",
     category: "Trades",
     trade: "electrical",
@@ -445,6 +486,7 @@ export const demos: Demo[] = [
   },
   {
     id: "lueur",
+    family: "soft",
     name: "Lueur Électrique",
     category: "Trades",
     trade: "electrical",
@@ -457,6 +499,7 @@ export const demos: Demo[] = [
   },
   {
     id: "21-degres",
+    family: "bold",
     name: "21 Degrés",
     category: "Trades",
     trade: "hvac",
@@ -469,6 +512,7 @@ export const demos: Demo[] = [
   },
   {
     id: "extreme-climat",
+    family: "bold",
     name: "Extrême Climat",
     category: "Trades",
     trade: "hvac",
@@ -481,6 +525,7 @@ export const demos: Demo[] = [
   },
   {
     id: "confort-76",
+    family: "playful",
     name: "Confort 76",
     category: "Trades",
     trade: "hvac",
@@ -493,6 +538,7 @@ export const demos: Demo[] = [
   },
   {
     id: "zenith",
+    family: "elegant",
     name: "Toitures Zénith",
     category: "Trades",
     trade: "roofing",
@@ -505,6 +551,7 @@ export const demos: Demo[] = [
   },
   {
     id: "toitures-tempete",
+    family: "bold",
     name: "Toitures Tempête",
     category: "Trades",
     trade: "roofing",
@@ -517,6 +564,7 @@ export const demos: Demo[] = [
   },
   {
     id: "chantier-brut",
+    family: "bold",
     name: "Chantier Brut",
     category: "Trades",
     trade: "renovation",
@@ -529,6 +577,7 @@ export const demos: Demo[] = [
   },
   {
     id: "maison-dore",
+    family: "elegant",
     name: "Maison Doré",
     category: "Trades",
     trade: "renovation",
@@ -541,6 +590,7 @@ export const demos: Demo[] = [
   },
   {
     id: "sneaker-pro",
+    family: "bold",
     name: "Sneaker Pro",
     category: "Fashion",
     city: "Montréal",
@@ -552,6 +602,7 @@ export const demos: Demo[] = [
   },
   {
     id: "onde",
+    family: "bold",
     name: "ONDE",
     category: "Technology",
     city: "Longueuil",
@@ -563,6 +614,7 @@ export const demos: Demo[] = [
   },
   {
     id: "boreal",
+    family: "timeless",
     name: "Déménagement Boréal",
     category: "Trades",
     city: "Gatineau",
@@ -574,6 +626,7 @@ export const demos: Demo[] = [
   },
   {
     id: "rive-nord",
+    family: "bold",
     name: "Déménagement Rive-Nord",
     category: "Trades",
     city: "Terrebonne",
@@ -585,79 +638,10 @@ export const demos: Demo[] = [
   },
 ];
 
-
-
-// Live demos: the catalog ids with a real published demo site behind them.
-// Shared by the catalog page and the hero preview; keep in one place.
-export const liveDemoIds: ReadonlySet<string> = new Set(["nora", "mira", "atelier-nord", "encre-brute", "kanso", "leduc", "boise", "sora", "forma", "toit-fils", "verte", "lune", "maison-lune", "finition-r", "pouf", "hexline", "papier-ciseaux", "studio-reve", "cyberdoll", "pixelforge", "vhs-dreams", "prism", "tactile", "lattice", "maximal", "atelier-caractere", "esquisse", "brume", "sahara-sage", "aeris", "debit", "bec-fin", "voltige", "lueur", "21-degres", "extreme-climat", "confort-76", "zenith", "toitures-tempete", "chantier-brut", "maison-dore", "sneaker-pro", "onde", "noctua", "lisiere", "boreal", "rive-nord"]);
-
-// Style families: broad, plain-language groups for the style filter.
-// Each visible demo belongs to exactly one family.
-export type StyleFamily = "timeless" | "elegant" | "bold" | "playful" | "soft";
-
-export const styleFamilies: StyleFamily[] = ["timeless", "elegant", "bold", "playful", "soft"];
-export const demoFamily: Record<string, StyleFamily> = {
-  // Timeless: clean, professional, never looks dated
-  "finition-r": "timeless",
-  kanso: "timeless",
-  nora: "timeless",
-  mira: "timeless",
-  "toit-fils": "timeless",
-  boise: "timeless",
-  sora: "timeless",
-  // Elegant: refined, premium, luxurious
-  forma: "elegant",
-  "atelier-caractere": "elegant",
-  "atelier-nord": "elegant",
-  "maison-lune": "elegant",
-  leduc: "elegant",
-  prism: "elegant",
-  // Bold: striking, unconventional, impossible to ignore
-  "encre-brute": "bold",
-  maximal: "bold",
-  lune: "bold",
-  hexline: "bold",
-  "studio-reve": "bold",
-  lattice: "bold",
-  // Playful: fun, creative, full of personality
-  cyberdoll: "playful",
-  "boba-club": "playful",
-  pixelforge: "playful",
-  "vhs-dreams": "playful",
-  "papier-ciseaux": "playful",
-  pouf: "playful",
-  verte: "playful",
-  aeris: "playful",
-  // Soft: gentle, calm, organic
-  brume: "soft",
-  "sahara-sage": "soft",
-  esquisse: "soft",
-  tactile: "soft",
-  lueur: "soft",
-  // New trade demos
-  debit: "timeless",
-  "bec-fin": "playful",
-  voltige: "bold",
-  "21-degres": "bold",
-  "extreme-climat": "bold",
-  "confort-76": "playful",
-  zenith: "elegant",
-  "toitures-tempete": "bold",
-  "chantier-brut": "bold",
-  "maison-dore": "elegant",
-  "sneaker-pro": "bold",
-  "onde": "bold",
-  noctua: "elegant",
-  lisiere: "timeless",
-  boreal: "timeless",
-  "rive-nord": "bold",
-};
-
-export function getDemoFamily(id: string): StyleFamily {
-  return demoFamily[id] ?? "timeless";
-}
-
-
-// Trade filters for the catalog: only trades with at least one demo get a chip.
-// Enables trade-specific landing views like /demos?trade=plumbing.
-export const tradeFilters: DemoTrade[] = ["plumbing", "electrical", "hvac", "roofing", "renovation"];
+// Preserve source order for the gallery, JSON-LD and session shuffle.
+export const publicDemos = demos.filter(d => !d.hidden);
+export const publicDemoCount = publicDemos.length;
+export const liveDemoIds: ReadonlySet<string> = new Set(publicDemos.map(d => d.id));
+export const HIDDEN_DEMOS: ReadonlySet<string> = new Set(demos.filter(d => d.hidden).map(d => d.id));
+export const tradeFilters = (["plumbing", "electrical", "hvac", "roofing", "renovation"] as const)
+  .filter(trade => publicDemos.some(d => d.trade === trade));

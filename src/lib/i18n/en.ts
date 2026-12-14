@@ -1,3 +1,4 @@
+import { publicDemoCount } from "../demos";
 const en = {
   meta: {
     home: {
@@ -31,9 +32,9 @@ const en = {
         "See how your business website scores, and what to fix first. Free, no obligation.",
     },
     demos: {
-      title: "Website Design Examples · 47 Demos for Local Businesses | WEBAO",
+      title: `Website Design Examples · ${publicDemoCount} Demos for Local Businesses | WEBAO`,
       description:
-        "Browse 47 art-directed design directions for fictional local businesses. Search by trade, tone, or city. Each demo is a different design, not the same template in 47 colors.",
+        `Browse ${publicDemoCount} art-directed design directions for fictional local businesses. Search by trade, tone, or city. Each demo is a different design, not the same template in ${publicDemoCount} colors.`,
     },
     notfound: {
       title: "Page not found · WEBAO",
@@ -137,9 +138,9 @@ const en = {
     },
     proof: {
       eyebrow: "The catalog in motion",
-      heading: "Forty-seven directions. Zero templates.",
+      heading: `${publicDemoCount} directions. Zero templates.`,
       sub: "Every card opens the real homepage of a demo site. Let it roll, click to explore.",
-      browse: "Browse all 47 demos →",
+      browse: `Browse all ${publicDemoCount} demos →`,
       prev: "Previous",
       next: "Next",
       imgAlt: "{name} homepage",
@@ -206,10 +207,10 @@ const en = {
       },
       demos: {
         top: "03 · DEMOS",
-        title: "47 design directions,<br />all fictional.",
+        title: `${publicDemoCount} design directions,<br />all fictional.`,
         desc: "Search the catalog by trade or style.",
         cta: "Browse demo catalog",
-        mini: ["Filterable", "·", "Searchable", "·", "47 styles"],
+        mini: ["Filterable", "·", "Searchable", "·", `${publicDemoCount} styles`],
       },
       noteLeft: "MADE IN MONTRÉAL · DESIGNED FOR TRADES, SHOPS & LOCAL BUSINESSES ACROSS CANADA",
       noteRight: "→ Hover, peek, then pick your path.",
@@ -609,7 +610,7 @@ const en = {
 
   ctaBand: {
     title: "What next?",
-    demos: "Browse 47 demo directions →",
+    demos: `Browse ${publicDemoCount} demo directions →`,
     audit: "Audit your current site →",
     plans: "See plans →",
     relatedDemos: "Three demo directions to start from",
@@ -671,7 +672,7 @@ const en = {
     emptyHint: "Add items from the pricing page.",
     emptyStarter: "Most small businesses start with Grow ({price}).",
     emptyAddGrow: "Add Grow to cart",
-    emptyBrowseDemos: "Browse 47 demos",
+    emptyBrowseDemos: `Browse ${publicDemoCount} demos`,
     addedToast: "Added {name} to cart",
     packSuggest: "Local SEO + Reviews cost {combined}. The Lead Pack covers both, plus the Online Receptionist, for {pack}, {value} of services, saving you {save}.",
     packSwitch: "Switch to Lead Pack",
@@ -1502,7 +1503,7 @@ const en = {
     labels: [
       { t: "Pricing", s: "→ $89.99/mo · all-in" },
       { t: "Contact", s: "→ contact@webao.ca" },
-      { t: "Demos", s: "→ 47 art directions" },
+      { t: "Demos", s: `→ ${publicDemoCount} art directions` },
     ],
   },
 

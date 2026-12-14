@@ -1,5 +1,6 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Esquisse, fictional architecture concept studio, Montréal.
@@ -7,13 +8,7 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
 // Structure: OPEN SKETCHBOOK. No hero. The page opens on a sketch page;
 // projects are sketchbook spreads with margin annotations; contact is
 // "commission a sketch".
-const IMG = {
-  hero: "/demos/esquisse/01.jpg",
-  maison: "/demos/esquisse/02.jpg",
-  atelier: "/demos/esquisse/03.jpg",
-  serre: "/demos/esquisse/04.jpg",
-  pavillon: "https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=900&auto=format&fit=crop",
-};
+const IMG = demoImages["esquisse"];
 const PROJECTS = [
   { img: IMG.maison, alt: "Watercolor sketch of a lakeside cabin", title: "Maison Brume", date: "page 12 · march", note: "A lakeside cabin in the Laurentians. One long window, one wood stove, zero hallways.", tags: "residential · 180 m² · concept", margin: "client cried a little. good sign." },
   { img: IMG.atelier, alt: "Sketch of a painter's studio with curved wall", title: "Atelier Lumen", date: "page 27 · may", note: "A painter's studio with a curved north wall that catches soft light all day. The roof lifts like a held breath.", tags: "studio · 90 m² · in development", margin: "north light = free lighting design" },
@@ -183,7 +178,7 @@ const PROJECTS = [
   .esq {
     --esq-paper: #F7F2E8;
     --esq-ink: #3A3A3A;
-    --esq-faint: #8a8272;
+    --esq-faint: #716959;
     --esq-blue: #7FA8C9;
     --esq-ochre: #D9A441;
     --esq-serif: "Cormorant Garamond", Georgia, serif;
@@ -319,7 +314,7 @@ const PROJECTS = [
   @media (max-width: 820px) {
     .esq-spread-grid { grid-template-columns: 1fr; }
     .esq-spread:nth-of-type(even) .esq-spread-grid > .esq-sketch { order: 0; }
-    .esq-steps { grid-template-columns: 1fr 1fr; }
+    .esq-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-wrap: anywhere; }
     .esq-steps li:nth-child(n) { transform: none; }
     .esq-pencils { grid-template-columns: 1fr; }
     .esq-index a:not(.esq-index-cta) { display: none; }

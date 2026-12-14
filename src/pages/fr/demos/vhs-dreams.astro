@@ -1,19 +1,13 @@
 ---
 import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../../lib/demo-images";
 import DemoSeo from "../../../components/demos/DemoSeo.astro";
 
 // Demo microsite: VHS Dreams, fictional synthwave record label, Montréal.
 // Standalone art direction. Chrome, neon, tape hiss. Not connected to the WEBAO theme system.
 // Structure : la page EST une cassette. Pas de hero. La liste des titres est le contenu
 // principal, les artistes sont Face A / Face B, les infos de l'étiquette sont les notes de pochette.
-const IMG = {
-  hero: "/demos/vhs-dreams/01.jpg",
-  chromeHearts: "https://images.pexels.com/photos/6194264/pexels-photo-6194264.jpeg?auto=compress&cs=tinysrgb&w=800",
-  palmStatic: "https://images.unsplash.com/photo-1557672172-298e090bd0f1?q=80&w=800&auto=format&fit=crop",
-  neonRequiem: "https://images.unsplash.com/photo-1563089145-599997674d42?q=80&w=800&auto=format&fit=crop",
-  artist: "/demos/vhs-dreams/02.jpg",
-  tour: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?q=80&w=1400&auto=format&fit=crop",
-};
+const IMG = demoImages["vhs-dreams"];
 
 const SIDE_A = [
   { n: 1, title: "Chrome Hearts", artist: "Midnight Runner", dur: "3:42", secs: 222, img: IMG.chromeHearts, imgAlt: "Pochette du single Chrome Hearts" },
@@ -508,10 +502,11 @@ const TOUR = [
       background: var(--vd-white); color: #2A1658; padding: clamp(28px, 5vw, 54px);
       transform: rotate(-0.6deg); box-shadow: 0 24px 70px rgba(255, 32, 121, 0.22);
     }
+    .vd-insert { --vd-pink: #c00557; --vd-purple: #9021bf; }
     .vd-insert h3 { font-family: var(--vd-display); font-size: 14px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--vd-pink); margin: 0 0 10px; }
     .vd-insert h3:not(:first-child) { margin-top: 28px; }
     .vd-insert p { margin: 0; font-size: 15px; line-height: 1.75; }
-    .vd-insert a { color: #B537F2; }
+    .vd-insert a { color: var(--vd-purple); }
 
     /* merch */
     .vd-merch { padding: clamp(50px, 7vw, 90px) 0; background: var(--vd-bg2); border-block: 1px solid rgba(185, 168, 217, 0.16); }
@@ -524,7 +519,7 @@ const TOUR = [
     .vd-mprice { font-family: var(--vd-display); font-weight: 700; font-size: 24px; color: var(--vd-cyan); margin: 0; white-space: nowrap; }
     .vd-btn {
       font-family: var(--vd-display); font-size: 13px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
-      background: var(--vd-pink); color: #fff; border: none; padding: 15px 26px; cursor: pointer; border-radius: 4px; white-space: nowrap;
+      background: #c00557; color: #fff; border: none; padding: 15px 26px; cursor: pointer; border-radius: 4px; white-space: nowrap;
     }
     .vd-btn:hover { filter: brightness(1.15); box-shadow: 0 8px 26px rgba(255, 32, 121, 0.4); }
     .vd-merch-note { margin: 20px 0 0; color: var(--vd-yellow); font-size: 15.5px; min-height: 1.5em; }

@@ -66,3 +66,27 @@ test('deploy and local-preview commands bypass Astro’s assets-only config redi
   assert.match(workflow, /npx wrangler deploy --config wrangler\.jsonc/);
   assert.match(workflow, /run: npm run test:integration/);
 });
+
+test('only revisioned media get immutable caching and HEAD has no body', async () => {
+  for (const folder of ['demos/aeris', 'carousel']) {
+    const path = `/${folder}/01.jpg`;
+    for (const query of ['?v=3', '?v=', '?v=bad', '?other=4']) {
+      const { env, keys } = environment(async () => new Response(null, { status: 404 }));
+      const response = await worker.fetch(new Request(`https://webao.ca${path}${query}`, { method: 'HEAD' }), env, ctx);
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('cache-control')?.includes('immutable'), query === '?v=3');
+      assert.equal(response.headers.get('content-length'), String(bytes.byteLength));
+      assert.equal(response.body, null);
+      assert.deepEqual(keys, [`img:${path}`]);
+    }
+  }
+});
+
+test('non-image paths and writes never look up public image keys', async () => {
+  for (const [path, method] of [['/demos/missing/', 'GET'], ['/demos/aeris/01.jpg', 'POST'], ['/carousel/x.html', 'GET']]) {
+    const { env, keys } = environment(async () => new Response(null, { status: 404 }));
+    const result = await worker.fetch(new Request(`https://webao.ca${path}`, { method }), env, ctx);
+    assert.equal(result.status, 404);
+    assert.deepEqual(keys, []);
+  }
+});

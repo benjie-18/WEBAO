@@ -1,5 +1,6 @@
 ---
 import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../../lib/demo-images";
 import DemoSeo from "../../../components/demos/DemoSeo.astro";
 
 // Démo : Mira Cantine · cantine fictive au feu de bois, Vieux-Montréal.
@@ -7,14 +8,7 @@ import DemoSeo from "../../../components/demos/DemoSeo.astro";
 // directement sur le menu du soir, sans héros ni section philosophique.
 // Le mot de la cheffe est une note en marge. Réservations plus bas.
 // Direction artistique autonome.
-const IMG = {
-  hero: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?q=80&w=1800&auto=format&fit=crop",
-  interior: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=1200&auto=format&fit=crop",
-  table: "/demos/mira/02.jpg",
-  dish: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=1200&auto=format&fit=crop",
-  fire: "/demos/mira/01.jpg",
-  oven: "/demos/mira/03.jpg",
-};
+const IMG = demoImages["mira"];
 ---
 
 <!DOCTYPE html>
@@ -172,7 +166,7 @@ const IMG = {
       --mn-cream: #F6EFE1;
       --mn-ink: #221610;
       --mn-ink2: #5C4B3E;
-      --mn-terra: #C2481F;
+      --mn-terra: #b03e19;
       --mn-line: rgba(34, 22, 16, 0.16);
       --mn-serif: "Fraunces", Georgia, serif;
       --mn-sans: "Inter", system-ui, sans-serif;

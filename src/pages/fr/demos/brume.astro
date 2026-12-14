@@ -1,5 +1,6 @@
 ---
 import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../../lib/demo-images";
 import DemoSeo from "../../../components/demos/DemoSeo.astro";
 
 // Démo : Brume Parfums · maison de parfum fictive, Grasse.
@@ -7,13 +8,7 @@ import DemoSeo from "../../../components/demos/DemoSeo.astro";
 // le jour, le crépuscule et la nuit. Ni cartes, ni grille. Chaque parfum est
 // un chapitre plein écran avec un rail de chapitres épinglé qui suit l'heure
 // du jour. Direction artistique autonome.
-const IMG = {
-  aube: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=1600&auto=format&fit=crop",
-  voile: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?q=80&w=1600&auto=format&fit=crop",
-  heure: "https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1600&auto=format&fit=crop",
-  nuit: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?q=80&w=1600&auto=format&fit=crop",
-  flowers: "https://images.unsplash.com/photo-1522748906645-95d8adfd52c7?q=80&w=1400&auto=format&fit=crop",
-};
+const IMG = demoImages["brume"];
 ---
 
 <!DOCTYPE html>

@@ -1,5 +1,6 @@
 ---
 import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../../lib/demo-images";
 import DemoSeo from "../../../components/demos/DemoSeo.astro";
 
 // Site de démonstration : Studio Forma, studio fictif d'architecture intérieure, Montréal QC.
@@ -7,14 +8,7 @@ import DemoSeo from "../../../components/demos/DemoSeo.astro";
 // Structure : PLAN. La page est une feuille de dessin : lignes blanches sur bleu de plan,
 // un cartouche d'en-tête, des projets en planches avec lignes de cote, des services en
 // devis descriptif, un contact en cartouche de commande. Pas de hero marketing.
-const IMG = {
-  hero: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=1800&auto=format&fit=crop",
-  p1: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=1200&auto=format&fit=crop",
-  p2: "https://images.unsplash.com/photo-1556912167-f556f1f39fdf?q=80&w=1200&auto=format&fit=crop",
-  p3: "https://images.unsplash.com/photo-1620626011761-996317b8d101?q=80&w=1200&auto=format&fit=crop",
-  studio: "/demos/forma/01.jpg",
-  detail: "/demos/forma/02.jpg",
-};
+const IMG = demoImages["forma"];
 const SHEETS = [
   { no: "A-101", img: IMG.p1, alt: "Salon minimaliste chaleureux avec canapé courbe et plancher de chêne", title: "Résidence Atelier", spec: "résidentiel · 320 m² · 2024", note: "Une maison familiale composée autour d'une seule épine de chêne : cuisine, bibliothèque et escalier dessinés d'un seul geste. Murs de plâtre, pierre adoucie, rien qui crie.", dim: "18,40 m" },
   { no: "A-102", img: IMG.p2, alt: "Cuisine raffinée avec îlot en cascade de marbre et suspensions globes", title: "Maison Cèdre", spec: "résidentiel · 210 m² · 2023", note: "Une cuisine pensée pour un chef qui déteste le fouillis. Rangement dissimulé, îlot de pierre de douze pieds, et une lumière qui fait la décoration.", dim: "12,00 m" },

@@ -1,5 +1,7 @@
 ---
-import { getDemos, localizedPaths, useTranslations, type Locale } from "../../lib/i18n";
+import { carouselImage } from "../../lib/demo-images";
+import { demoPath } from "../../lib/demo-path";
+import { getPublicDemos, localizedPaths, useTranslations, type Locale } from "../../lib/i18n";
 import { demoFallbackRank } from "../../lib/demo-order";
 
 interface Props {
@@ -14,8 +16,7 @@ const paths = localizedPaths[locale];
 // module replaces it with the shared session shuffle before the carousel
 // initializes. The fallback rank puts noctua, lisiere and studio-reve
 // first, with nora last.
-const hidden = new Set(["boba-club"]);
-const catalogDemos = getDemos(locale).filter((d) => !hidden.has(d.id));
+const catalogDemos = getPublicDemos(locale);
 const catalogIndex = new Map(catalogDemos.map((d, i) => [d.id, i]));
 const rank = (id: string) => demoFallbackRank(id);
 const demos = catalogDemos.slice().sort((a, b) => rank(a.id) - rank(b.id));
@@ -69,12 +70,13 @@ const total = String(demos.length).padStart(2, "0");
         {demos.map((d, i) => (
           <article class="proof-panel" data-proof-panel data-demo-id={d.id} data-demo-index={catalogIndex.get(d.id)}>
             {i > 0 && <span class="proof-fracture" aria-hidden="true"></span>}
-            <a href={`${paths.demos}/${d.id}`} class="proof-shot" aria-label={`${d.name}, ${d.tone}`}>
+            <a data-astro-prefetch="hover" href={demoPath(d.id, locale)} class="proof-shot" aria-label={`${d.name}, ${d.tone}`}>
               <img
-                src={`/carousel/${d.id}.jpg`}
+                src={carouselImage(d.id)}
+                decoding="async"
                 alt={imgAlt(d.name)}
-                loading={i < 2 ? "eager" : "lazy"}
-                fetchpriority={i === 0 ? "high" : undefined}
+                loading="lazy"
+                fetchpriority="low"
                 width="1280"
                 height="800"
                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"

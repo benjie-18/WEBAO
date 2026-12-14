@@ -82,3 +82,7 @@ const schema = {
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImage} />
 <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+<script is:inline>
+  // Make Escape available in Quick Look while images and fonts are still loading.
+  window.frameElement?.dispatchEvent(new Event("demo-ready"));
+</script>

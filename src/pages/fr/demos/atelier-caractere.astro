@@ -1,5 +1,6 @@
 ---
 import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../../lib/demo-images";
 import DemoSeo from "../../../components/demos/DemoSeo.astro";
 
 // Démo : Atelier Caractère, fonderie typographique fictive haut de gamme, Montréal.
@@ -8,12 +9,7 @@ import DemoSeo from "../../../components/demos/DemoSeo.astro";
 // REFONTE : la page EST un spécimen imprimé. Couverture, index, testeur de
 // caractères interactif, quatre planches de familles, planches d'application,
 // grille tarifaire et colophon. La typographie est toute l'expérience visuelle.
-const IMG = {
-  editorial: "/demos/atelier-caractere/01.jpg",
-  stationery: "/demos/atelier-caractere/02.jpg",
-  publishing: "/demos/atelier-caractere/03.jpg",
-  foundry: "/demos/atelier-caractere/04.jpg",
-};
+const IMG = demoImages["atelier-caractere"];
 ---
 
 <!DOCTYPE html>
@@ -354,7 +350,7 @@ const IMG = {
       --ac-ink: #0E0D0B;
       --ac-ink-soft: #3A3733;
       --ac-gold: #C6A15B;
-      --ac-gold-deep: #96742F;
+      --ac-gold-deep: #795a21;
       --ac-line: rgba(14, 13, 11, 0.18);
       --ac-serif: "Playfair Display", "Didot", Georgia, serif;
       --ac-sans: system-ui, -apple-system, "Segoe UI", sans-serif;

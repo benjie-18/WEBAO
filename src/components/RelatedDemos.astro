@@ -1,10 +1,12 @@
 ---
+import { carouselImage } from "../lib/demo-images";
+import { demoPath } from "../lib/demo-path";
 // Related demos (#26): service pages embed three real demo directions
 // plus a mid-page audit link, so the pages show what WEBAO builds instead
 // of only describing it. Demos are fictional design directions, never
 // clients. Screenshots use the carousel JPGs with the same onerror text
-// fallback as DemoCarousel (only 19 of 47 demos have screenshots).
-import { getDemos, localizedPaths, useTranslations, type Locale } from "../lib/i18n";
+// fallback as DemoCarousel.
+import { getPublicDemos, localizedPaths, useTranslations, type Locale } from "../lib/i18n";
 
 interface Props {
   locale: Locale;
@@ -13,7 +15,7 @@ const { locale } = Astro.props as Props;
 const t = useTranslations(locale);
 const paths = localizedPaths[locale];
 const featuredIds = ["boreal", "leduc", "sora"];
-const all = getDemos(locale);
+const all = getPublicDemos(locale);
 const demos = featuredIds
   .map((id) => all.find((d) => d.id === id))
   .filter((d): d is NonNullable<typeof d> => Boolean(d));
@@ -24,10 +26,11 @@ const demos = featuredIds
     <h2 class="display" style="font-size: clamp(1.6rem, 3.5vw, 2.4rem); line-height:.95;">{t.ctaBand.relatedDemos}</h2>
     <div class="related-grid">
       {demos.map((d) => (
-        <a href={`${paths.demos}/${d.id}`} class="related-card">
+        <a data-astro-prefetch="hover" href={demoPath(d.id, locale)} class="related-card">
           <span class="related-thumb">
             <img
-              src={`/carousel/${d.id}.jpg`}
+              src={carouselImage(d.id)}
+              decoding="async"
               alt={d.name}
               loading="lazy"
               width="1280"

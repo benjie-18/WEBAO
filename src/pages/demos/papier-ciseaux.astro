@@ -1,5 +1,6 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Papier Ciseaux, fictional artisan stationery brand, Quebec City.
@@ -7,14 +8,7 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
 // Structure: THE WORKTABLE. The page is a crafter's worktable: scattered taped
 // photos, a torn-paper supplies list as the shop, pinned index cards for workshops,
 // sticky love notes, and a stamped-envelope zine signup.
-const IMG = {
-  pen: "/demos/papier-ciseaux/01.jpg",
-  desk: "/demos/papier-ciseaux/02.jpg",
-  journals: "https://live.staticflickr.com/3787/11289145593_4d6c7f1441_b.jpg",
-  pens: "https://images.unsplash.com/photo-1456735190827-d1262f71b8a3?q=80&w=800&auto=format&fit=crop",
-  washi: "https://images.unsplash.com/photo-1452860606245-08befc0ff44b?q=80&w=800&auto=format&fit=crop",
-  craft: "/demos/papier-ciseaux/03.jpg",
-};
+const IMG = demoImages["papier-ciseaux"];
 ---
 
 <!DOCTYPE html>
@@ -209,8 +203,8 @@ const IMG = {
   .pc {
     --pc-paper: #F3EAD8;
     --pc-ink: #3d3428;
-    --pc-faint: #8a7a63;
-    --pc-red: #D95D4E;
+    --pc-faint: #74634d;
+    --pc-red: #b94438;
     --pc-blue: #5B8DC9;
     --pc-yellow: #F2C94C;
     --pc-green: #7FB069;
@@ -332,7 +326,7 @@ const IMG = {
     flex: 1 1 240px; max-width: 320px; margin: 0; padding: 28px 24px;
     font-size: 1.05rem; line-height: 1.55; box-shadow: 0 16px 34px rgba(61,52,40,.2);
   }
-  .pc-sticky cite { display: block; margin-top: 12px; font-family: var(--pc-hand); font-size: 1.3rem; font-style: normal; color: rgba(61,52,40,.7); }
+  .pc-sticky cite { display: block; margin-top: 12px; font-family: var(--pc-hand); font-size: 1.3rem; font-style: normal; color: rgba(61,52,40,.82); }
   .pc-s1 { background: #FFF3B0; transform: rotate(-2deg); }
   .pc-s2 { background: #FFD6E0; transform: rotate(1.4deg); }
   .pc-s3 { background: #CDEAC0; transform: rotate(-1deg); }

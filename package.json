@@ -14,6 +14,7 @@
     "lint": "astro check",
     "prebuild": "node scripts/restore-images.mjs",
     "test": "tsx --test tests/*.test.ts",
+    "test:demos": "tsx tests/demo-browser.ts",
     "test:integration": "npm run build && tsx --test tests/cloudflare.integration.ts"
   },
   "dependencies": {
@@ -22,7 +23,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
+    "axe-core": "^4.11.1",
     "jsdom": "^30.1.2",
+    "playwright": "^1.58.2",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "wrangler": "^4.147.0"

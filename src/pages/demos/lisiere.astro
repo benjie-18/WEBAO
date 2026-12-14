@@ -1,4 +1,5 @@
 ---
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
 // Demo microsite: Lisière · fictional handweaving atelier, Danville (Québec).
@@ -40,7 +41,7 @@ import EscapeHatch from "../../components/demos/EscapeHatch.astro";
       --ls-char: #26262a;
       --ls-ink: #241f1a;
       --ls-ink-2: rgba(36, 31, 26, 0.7);
-      --ls-ink-3: rgba(36, 31, 26, 0.48);
+      --ls-ink-3: rgba(36, 31, 26, 0.65);
       --ls-paper: #f6f1e4;
       --ls-rail: 42px;
       --ls-warp-gap: 17px;
@@ -496,7 +497,7 @@ import EscapeHatch from "../../components/demos/EscapeHatch.astro";
           </div>
         </div>
         <div class="ls-title-plate ls-row" style="--ls-d: 260ms">
-          <img src="/demos/lisiere/01.jpg" alt="Macro view of linen and indigo warp threads passing through a loom reed with a madder-red weft line just beaten in" width="1536" height="1024" decoding="async" fetchpriority="high" />
+          <img src={demoImages["lisiere"].photo1} alt="Macro view of linen and indigo warp threads passing through a loom reed with a madder-red weft line just beaten in" width="1536" height="1024" decoding="async" fetchpriority="high" />
         </div>
       </div>
     </section>
@@ -722,7 +723,7 @@ import EscapeHatch from "../../components/demos/EscapeHatch.astro";
           </ul>
         </div>
         <div class="ls-plate-full ls-under">
-          <img src="/demos/lisiere/02.jpg" alt="Warp threads of linen and undyed wool running through heddle eyes on a floor loom with a shuttle resting on the cloth beam" width="1536" height="1024" loading="lazy" decoding="async" />
+          <img src={demoImages["lisiere"].photo2} alt="Warp threads of linen and undyed wool running through heddle eyes on a floor loom with a shuttle resting on the cloth beam" width="1536" height="1024" loading="lazy" decoding="async" />
           <p class="ls-plate-cap ls-mono">Plate II · 1,134 ends, tied on this morning</p>
         </div>
       </div>
@@ -797,7 +798,7 @@ import EscapeHatch from "../../components/demos/EscapeHatch.astro";
           <h2 class="ls-h2" id="ls-pieces-h">What comes off the loom, at what price</h2>
         </div>
         <div class="ls-under" style="margin-top: 8px;">
-          <img src="/demos/lisiere/04.jpg" alt="Stack of folded handwoven throws in undyed wool, linen, indigo and charcoal with a madder stripe and twisted fringe edges" width="1536" height="1024" loading="lazy" decoding="async" style="max-height:40vh; width:100%; object-fit:cover;" />
+          <img src={demoImages["lisiere"].photo4} alt="Stack of folded handwoven throws in undyed wool, linen, indigo and charcoal with a madder stripe and twisted fringe edges" width="1536" height="1024" loading="lazy" decoding="async" style="max-height:40vh; width:100%; object-fit:cover;" />
         </div>
         <table class="ls-drawdown ls-row" style="margin-top: 26px; --ls-d: 100ms;">
           <thead>
@@ -812,7 +813,7 @@ import EscapeHatch from "../../components/demos/EscapeHatch.astro";
           </tbody>
         </table>
         <div class="ls-plate-full ls-under">
-          <img src="/demos/lisiere/03.jpg" alt="Overhead workbench with a hand-drawn weaving draft on graph paper, indigo and madder bobbins, tape measure and wool swatches" width="1536" height="1024" loading="lazy" decoding="async" />
+          <img src={demoImages["lisiere"].photo3} alt="Overhead workbench with a hand-drawn weaving draft on graph paper, indigo and madder bobbins, tape measure and wool swatches" width="1536" height="1024" loading="lazy" decoding="async" />
           <p class="ls-plate-cap ls-mono">Plate III · the draft goes to the bench before the yarn does</p>
         </div>
       </div>

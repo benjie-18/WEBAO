@@ -44,7 +44,7 @@ export function t(locale: Locale, path: string): string {
 }
 
 // Localized demos
-import { demos as baseDemos, type Demo } from "../demos";
+import { demos as baseDemos, publicDemos, type Demo } from "../demos";
 
 type LocalizedDemo = Demo & { localizedDescription: string };
 
@@ -151,8 +151,12 @@ const demoDescriptions: Record<Locale, Record<string, string>> = {
   },
 };
 
-export function getDemos(locale: Locale): LocalizedDemo[] {
-  return baseDemos.map((d) => ({
+export function getPublicDemos(locale: Locale): LocalizedDemo[] {
+  return getDemos(locale, publicDemos);
+}
+
+export function getDemos(locale: Locale, entries = baseDemos): LocalizedDemo[] {
+  return entries.map((d) => ({
     ...d,
     localizedDescription: demoDescriptions[locale]?.[d.id] ?? d.description,
   }));

@@ -7,6 +7,7 @@ import test from 'node:test';
 import { demos } from '../src/lib/demos';
 import { HIDDEN_DEMOS, localHeroFor } from '../src/lib/demo-seo';
 import { getAlternateUrls } from '../src/lib/i18n/config';
+import { GET as robotsTxt } from '../src/pages/robots.txt.ts';
 import { GET } from '../src/pages/sitemap.xml.ts';
 
 const SITE = 'https://webao.ca';
@@ -41,7 +42,7 @@ test('the sitemap lists every locale page, the standalone pages and every visibl
   const expected =
     (28 + 77) * 2 + // home, pricing, contact, demos, start, audit, terms, refunds, support, privacy + 8 service pages + 3 guide pages + guides index + 6 new guide pages × en/fr, + 77 ranking pages (services x CA/QC/MTL, best-of, one page per product) x en/fr
     2 + // /sources, /fr/sources
-    (demos.length - 1) * 2; // every demo except the hidden one, × en/fr
+    (demos.length - HIDDEN_DEMOS.size) * 2; // every demo except the hidden one, × en/fr
   assert.equal(locs.length, expected, `${locs.length} urls`);
 
   for (const url of [
@@ -366,12 +367,12 @@ test('the sitemap declares the image namespace and lists demo lead images', asyn
   }
   // The escaped ampersand in "Sahara & Sage" must survive as &amp; in the XML.
   assert.ok(body.includes('<image:title>Sahara &amp; Sage</image:title>'));
-  const expectedUrls = (28 + 77) * 2 + 2 + (demos.length - 1) * 2; // locale pages + 77 ranking pages x en/fr + /sources pair + visible demos
+  const expectedUrls = (28 + 77) * 2 + 2 + (demos.length - HIDDEN_DEMOS.size) * 2; // locale pages + 77 ranking pages x en/fr + /sources pair + visible demos
   assert.ok(locs.length === expectedUrls, 'image entries do not add url entries');
 });
 
-test('robots.txt allows the site, blocks the API and points at the sitemap', () => {
-  const robots = readFileSync('public/robots.txt', 'utf8');
+test('robots.txt allows the site, blocks the API and points at the sitemap', async () => {
+  const robots = await robotsTxt().text();
   const lines = robots.split('\n').map((line) => line.trim()).filter(Boolean);
   assert.equal(lines[0], 'User-agent: *');
   assert.ok(lines.includes('Allow: /'));

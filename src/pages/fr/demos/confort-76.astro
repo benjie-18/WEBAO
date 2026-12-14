@@ -1,5 +1,7 @@
 ---
 import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../../lib/demo-images";
+import { confortPhone } from "../../../lib/demo-contact";
 import DemoSeo from "../../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Confort 76 · fictional HVAC contractor, Drummondville QC.
@@ -8,11 +10,7 @@ import DemoSeo from "../../../components/demos/DemoSeo.astro";
 // masthead, starburst hero, product blurbs, letters to the editor,
 // clip-this-coupon booking slip. Standalone art direction, not connected
 // to the WEBAO theme system.
-const IMG = {
-  hero: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?q=80&w=1600&auto=format&fit=crop",
-  tech: "https://images.unsplash.com/photo-1581578731548-c64695cc6952?q=80&w=1200&auto=format&fit=crop",
-  home: "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?q=80&w=1200&auto=format&fit=crop",
-};
+const IMG = demoImages["confort-76"];
 ---
 
 <!DOCTYPE html>
@@ -52,7 +50,7 @@ const IMG = {
           <div class="cf7-badges">
             <div class="cf7-burst"><span>Nouveau!<br />Thermo-<br />pompes</span></div>
             <div class="cf7-burst cf7-burst-green"><span>Soumissions<br />gra-<br />tuites</span></div>
-            <a class="cf7-phone" href="tel:+18195550138">(819) 555-0138</a>
+            <a class="cf7-phone" href={confortPhone.href}>{confortPhone.label}</a>
           </div>
         </div>
         <figure class="cf7-herofig">
@@ -148,7 +146,7 @@ const IMG = {
             <button type="submit">Échanger mon coupon de 76 $</button>
           </form>
           <p class="cf7-form-note" role="status" aria-live="polite"></p>
-          <p class="cf7-coupon-fine">Ou appelez comme en 1976 : <a href="tel:+18195550138">(819) 555-0138</a></p>
+          <p class="cf7-coupon-fine">Ou appelez comme en 1976 : <a href={confortPhone.href}>{confortPhone.label}</a></p>
         </div>
       </section>
 

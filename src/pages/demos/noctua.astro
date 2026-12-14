@@ -1,4 +1,5 @@
 ---
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
 // Demo microsite: Noctua · auberge du ciel sombre fictive, Baie-Saint-Paul (Charlevoix).
@@ -337,7 +338,7 @@ import EscapeHatch from "../../components/demos/EscapeHatch.astro";
     /* ——— Station V · Booking orbit ————————————————————————————— */
     .nt-book { max-width: 880px; margin: 0 auto; text-align: center; }
     .nt-book-ring {
-      position: relative; width: min(74vw, 420px); aspect-ratio: 1; margin: 0 auto 30px;
+      position: relative; --radius: min(24vw, 180px); width: min(74vw, 420px); aspect-ratio: 1; margin: 0 auto 30px;
       border: 1px solid var(--nt-line); border-radius: 50%;
       transition: transform 0.7s cubic-bezier(0.3, 0.9, 0.25, 1);
     }
@@ -356,7 +357,7 @@ import EscapeHatch from "../../components/demos/EscapeHatch.astro";
     }
     .nt-sess {
       position: absolute; left: 50%; top: 50%;
-      transform: translate(-50%, -50%) rotate(var(--a)) translateY(-46%) rotate(calc(var(--a) * -1));
+      transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(-1 * var(--radius))) rotate(calc(var(--a) * -1));
       transition: transform 0.7s cubic-bezier(0.3, 0.9, 0.25, 1);
       font-family: "Courier Prime", monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
       color: var(--nt-star-3); border: 1px solid var(--nt-line); background: var(--nt-ink);
@@ -575,7 +576,7 @@ import EscapeHatch from "../../components/demos/EscapeHatch.astro";
 
         <figure class="nt-plate nt-reveal">
           <div class="nt-plate-frame">
-            <img src="/demos/noctua/02.jpg" alt="Engraving of a brass orrery with concentric gear rings and tilted planetary arms on an ink background" width="1536" height="1024" loading="lazy" decoding="async" />
+            <img src={demoImages["noctua"].photo2} alt="Engraving of a brass orrery with concentric gear rings and tilted planetary arms on an ink background" width="1536" height="1024" loading="lazy" decoding="async" />
           </div>
           <figcaption>Plate II. The house orrery, cut 1894, still keeping the booking calendar.</figcaption>
         </figure>
@@ -783,13 +784,13 @@ import EscapeHatch from "../../components/demos/EscapeHatch.astro";
           <div class="nt-plates">
             <figure class="nt-plate">
               <div class="nt-plate-frame">
-                <img src="/demos/noctua/04.jpg" alt="Engraving of an observatory dome with its shutter open above a spruce clearing under a stippled Milky Way" width="1536" height="1024" loading="lazy" decoding="async" />
+                <img src={demoImages["noctua"].photo4} alt="Engraving of an observatory dome with its shutter open above a spruce clearing under a stippled Milky Way" width="1536" height="1024" loading="lazy" decoding="async" />
               </div>
               <figcaption>Plate IV. East pier, shutter open, 23 h 10.</figcaption>
             </figure>
             <figure class="nt-plate">
               <div class="nt-plate-frame">
-                <img src="/demos/noctua/03.jpg" alt="Antique star-chart engraving of northern constellations joined by fine brass lines inside a graduated circle" width="1536" height="1024" loading="lazy" decoding="async" />
+                <img src={demoImages["noctua"].photo3} alt="Antique star-chart engraving of northern constellations joined by fine brass lines inside a graduated circle" width="1536" height="1024" loading="lazy" decoding="async" />
               </div>
               <figcaption>Plate VI. The chart every room keeps by the bed.</figcaption>
             </figure>
@@ -1493,7 +1494,7 @@ import EscapeHatch from "../../components/demos/EscapeHatch.astro";
         if (bookRing) bookRing.style.transform = "rotate(" + rot + "deg)";
         document.querySelectorAll<HTMLElement>(".nt-sess").forEach(function (btn) {
           const a = Number((btn.getAttribute("style") ?? "").match(/--a:\s*(-?\d+)/)?.[1] ?? "0");
-          btn.style.transform = "translate(-50%, -50%) rotate(" + (-rot) + "deg) translateY(-46%) rotate(" + (-a - rot) + "deg)";
+          btn.style.transform = "translate(-50%, -50%) rotate(" + a + "deg) translateY(calc(-1 * var(--radius))) rotate(" + (-a - rot) + "deg)";
           btn.setAttribute("aria-pressed", String(btn.getAttribute("data-sess") === id));
         });
         showPanel(id);

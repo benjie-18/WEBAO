@@ -1,5 +1,6 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Sahara & Sage, fictional bohemian home goods studio, Montréal.
@@ -7,14 +8,7 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
 // Not connected to the WEBAO theme system.
 // REBUILD: shop by room, not by product. Three full room scenes with
 // shoppable hotspots woven into the photography. No product cards anywhere.
-const IMG = {
-  hero: "/demos/sahara-sage/01.jpg",
-  throw: "/demos/sahara-sage/02.jpg",
-  vase: "/demos/sahara-sage/03.jpg",
-  artisan: "/demos/sahara-sage/04.jpg",
-  look1: "https://images.unsplash.com/photo-1567016432779-094069958ea5?q=80&w=1000&auto=format&fit=crop",
-  look2: "https://i.etsystatic.com/64597397/r/il/7d8bb7/7820596923/il_800x800.7820596923_818k.jpg",
-};
+const IMG = demoImages["sahara-sage"];
 ---
 
 <!DOCTYPE html>
@@ -293,7 +287,7 @@ const IMG = {
       --ss-sand: #E8DCC8;
       --ss-sand-deep: #DCCBAA;
       --ss-terra: #C67B5C;
-      --ss-terra-deep: #A85F42;
+      --ss-terra-deep: #85452e;
       --ss-sage: #9CAF88;
       --ss-sage-deep: #7A8F68;
       --ss-bark: #6B4A35;
@@ -311,6 +305,7 @@ const IMG = {
     .ss *, .ss *::before, .ss *::after { box-sizing: border-box; }
     .ss img { display: block; max-width: 100%; }
     .ss-wrap { max-width: 1180px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 40px); }
+    .ss-caveat.ss-center { color: var(--ss-sand); }
     .ss-center { text-align: center; }
     .ss-max { max-width: 56ch; margin-left: auto; margin-right: auto; }
     .ss-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -331,7 +326,7 @@ const IMG = {
     /* buttons */
     .ss-btn {
       display: inline-flex; align-items: center; justify-content: center;
-      background: var(--ss-terra); color: #fff; font-family: var(--ss-serif);
+      background: #9b5034; color: #fff; font-family: var(--ss-serif);
       font-weight: 600; font-size: 1.02rem; padding: 15px 34px;
       border-radius: 999px; border: 2px solid var(--ss-terra);
       text-decoration: none; cursor: pointer;
@@ -365,7 +360,7 @@ const IMG = {
     .ss-open-in { max-width: 860px; }
     .ss-hint { display: flex; align-items: center; gap: 12px; font-family: var(--ss-hand); font-size: 1.5rem; color: var(--ss-bark); margin: 0; }
     .ss-dot {
-      width: 30px; height: 30px; border-radius: 50%; background: var(--ss-terra); color: #fff;
+      width: 30px; height: 30px; border-radius: 50%; background: #9b5034; color: #fff;
       display: inline-grid; place-items: center; font-family: var(--ss-serif); font-size: 15px; font-weight: 700;
       box-shadow: 0 0 0 6px rgba(198, 123, 92, 0.25);
       animation: ss-pulse 2.4s ease-in-out infinite;
@@ -400,7 +395,7 @@ const IMG = {
     .ss-piece[hidden] { display: none; }
     .ss-piece-n {
       flex: none; width: 40px; height: 40px; border-radius: 50%;
-      background: var(--ss-terra); color: #fff; display: grid; place-items: center;
+      background: #9b5034; color: #fff; display: grid; place-items: center;
       font-weight: 700; font-size: 18px; margin: 0;
     }
     .ss-piece h3 { margin: 0 0 6px; font-size: 1.35rem; font-weight: 600; }

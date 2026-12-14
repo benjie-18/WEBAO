@@ -1,17 +1,13 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Tactile, fictional smart home control brand, Portland.
 // Standalone art direction. Full neumorphism. Not connected to the WEBAO theme system.
 // Structure: ROOM CONFIGURATOR. The page IS an interactive room panel;
 // material swatches and live controls re-tint the room photo in real time.
-const IMG = {
-  living: "/demos/tactile/01.jpg",
-  lounge: "/demos/tactile/02.jpg",
-  bedroom: "/demos/tactile/03.jpg",
-  kitchen: "https://images.pexels.com/photos/6920631/pexels-photo-6920631.jpeg?auto=compress&cs=tinysrgb&w=800",
-};
+const IMG = demoImages["tactile"];
 const ROOMS = [
   { id: "living", label: "Living room", img: IMG.living, alt: "Calm living room with soft daylight", devices: "6 devices", temp: 21, scene: "Evening scene ready" },
   { id: "lounge", label: "Lounge", img: IMG.lounge, alt: "Cozy lounge with warm lamp light", devices: "4 devices", temp: 20, scene: "Movie mode armed" },
@@ -144,7 +140,7 @@ const ROOMS = [
         <p class="tx-kicker">Softened in a weekend</p>
         <h2 class="tx-h2">Rooms we have calmed</h2>
       </div>
-      <div class="tx-film" role="list" aria-label="Room transformations">
+      <div class="tx-film" tabindex="0" role="list" aria-label="Room transformations">
         {ROOMS.map((r) => (
           <figure class="tx-frame" role="listitem">
             <img src={r.img} alt={r.alt} loading="lazy" decoding="async" />
@@ -322,7 +318,7 @@ const ROOMS = [
   .tx {
     --bg: #E0E5EC;
     --ink: #4c566a;
-    --ink-soft: #7b8499;
+    --ink-soft: #586278;
     --dark: #a3b1c6;
     --light: #ffffff;
     --accent: #EDE6DA;

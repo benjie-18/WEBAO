@@ -1,20 +1,13 @@
 ---
 import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../../lib/demo-images";
 import DemoSeo from "../../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Lune Fitness, fictional crossfit gym, Trois-Rivières.
 // Standalone art direction. After-dark neon. Not connected to the WEBAO theme system.
 // Structure : un programme d'entraînement. La semaine EST la navigation; chaque jour ouvre
 // un carnet de séance (mouvements, séries x reps), pas des cartes.
-const IMG = {
-  hero: "/demos/lune/01.jpg",
-  gym: "/demos/lune/02.jpg",
-  weights: "https://images.unsplash.com/photo-1518310383802-640c2de311b2?q=80&w=800&auto=format&fit=crop",
-  workout: "https://images.unsplash.com/photo-1599058917212-d750089bc07e?q=80&w=800&auto=format&fit=crop",
-  barbell: "https://images.unsplash.com/photo-1517963879433-6ad2b056d712?q=80&w=800&auto=format&fit=crop",
-  deadlift: "https://images.unsplash.com/photo-1605296867304-46d5465a13f1?q=80&w=800&auto=format&fit=crop",
-  training: "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?q=80&w=800&auto=format&fit=crop",
-};
+const IMG = demoImages["lune"];
 
 const DAYS = [
   { id: "mon", short: "LUN", name: "Lundi", focus: "Jour de squat", coach: "Jo", dur: "75 min", img: IMG.barbell, imgAlt: "Athlète qui soulève une barre chargée",
@@ -201,7 +194,7 @@ const TIERS = [
       <div class="lf-wrap">
         <h2 class="lf-h2">ABONNE<span class="lf-volt">MENTS</span></h2>
         <p class="lf-sec-lede">Trois formules, pas de frais d'adhésion, pas de contrat de 40 pages. Annule par texto.</p>
-        <div class="lf-table-scroll">
+        <div class="lf-table-scroll" tabindex="0">
           <table class="lf-table">
             <caption class="lf-sr">Formules d'abonnement</caption>
             <thead>
@@ -470,7 +463,7 @@ const TIERS = [
     .lf-footer { padding: 80px 0 90px; text-align: center; overflow: hidden; border-top: 1px solid var(--lf-line); }
     .lf-footer-giant {
       font-family: var(--lf-display); font-size: clamp(4rem, 17vw, 13rem); line-height: 0.9; margin: 0 0 30px;
-      color: transparent; -webkit-text-stroke: 2px var(--lf-line); letter-spacing: 0.04em;
+      color: transparent; -webkit-text-stroke: 2px #62626c; letter-spacing: 0.04em;
     }
     .lf-footer-in { display: grid; gap: 10px; color: var(--lf-gray); font-size: 14px; }
     .lf-footer-in p { margin: 0; }

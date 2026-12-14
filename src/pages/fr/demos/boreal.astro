@@ -1,17 +1,13 @@
 ---
 import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../../lib/demo-images";
 import DemoSeo from "../../../components/demos/DemoSeo.astro";
 
 // Démo : Déménagement Boréal, déménageur fictif, Gatineau QC.
 // Propre et moderne : marine et blanc avec un seul accent sarcelle, Sora et Inter.
 // Le héros contient un calculateur de fourchette de planification en 3 étapes.
 // Les coordonnées sont saisies avant que le prix apparaisse. Tout est fictif.
-const IMG = {
-  hero: "/demos/boreal/01.jpg",
-  crew: "/demos/boreal/02.jpg",
-  packing: "/demos/boreal/03.jpg",
-  truck: "/demos/boreal/04.jpg",
-};
+const IMG = demoImages["boreal"];
 ---
 
 <!DOCTYPE html>

@@ -1,17 +1,13 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Déménagement Boréal, fictional mover, Gatineau QC.
 // Clean and modern: navy and white with one teal accent, Sora and Inter.
 // Hero holds a 3 step instant planning range calculator. Contact is
 // captured before the price appears. All details are fictional.
-const IMG = {
-  hero: "/demos/boreal/01.jpg",
-  crew: "/demos/boreal/02.jpg",
-  packing: "/demos/boreal/03.jpg",
-  truck: "/demos/boreal/04.jpg",
-};
+const IMG = demoImages["boreal"];
 ---
 
 <!DOCTYPE html>

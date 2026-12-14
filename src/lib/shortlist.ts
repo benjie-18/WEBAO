@@ -2,7 +2,7 @@
 // /contact and /start. Stored in localStorage as an array of demo slugs;
 // unknown slugs (a removed demo) are dropped on read so a stale list
 // never shows a dead entry.
-import { demos } from "./demos";
+import { publicDemos as demos } from "./demos";
 
 export const SHORTLIST_KEY = "webao_shortlist_v1";
 export const SHORTLIST_MAX = 3;

@@ -1,12 +1,9 @@
 import type { APIRoute } from "astro";
 import { localizedPaths, type Locale } from "../lib/i18n/config";
-import { demos } from "../lib/demos";
+import { publicDemos } from "../lib/demos";
 import { localHeroFor } from "../lib/demo-seo";
 import { rankingPagePairs } from "../lib/ranking-pages";
-
-// Hidden from the public catalog (matches DemosPage's visibleDemos) —
-// excluded from the sitemap too.
-const hiddenDemos = new Set(["boba-club"]);
+import { demoPath } from "../lib/demo-path";
 
 const pagesByLocale: Record<Locale, { key: keyof typeof localizedPaths.en; changefreq: string; priority: string }[]> = {
   en: [
@@ -170,10 +167,9 @@ export const GET: APIRoute = () => {
   }
 
   // Demo detail pages (/demos/<id> + /fr/demos/<id>), one entry per visible demo.
-  for (const demo of demos) {
-    if (hiddenDemos.has(demo.id)) continue;
-    const enPath = `/demos/${demo.id}`;
-    const frPath = `/fr/demos/${demo.id}`;
+  for (const demo of publicDemos) {
+    const enPath = demoPath(demo.id, "en");
+    const frPath = demoPath(demo.id, "fr");
     // Image sitemap entry: the demo's lead image, for image search results.
     const hero = localHeroFor(demo.id);
     const images = hero ? [{ loc: hero, title: demo.name }] : undefined;

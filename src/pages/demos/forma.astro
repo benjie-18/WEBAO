@@ -1,5 +1,6 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Studio Forma, fictional interior architecture studio, Montréal QC.
@@ -7,14 +8,7 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
 // Structure: BLUEPRINT. The page is a drawing sheet: white lines on blueprint blue,
 // a title block header, projects as plan sheets with dimension lines, services as
 // a spec schedule, contact as a commissioning title block. No marketing hero.
-const IMG = {
-  hero: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=1800&auto=format&fit=crop",
-  p1: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=1200&auto=format&fit=crop",
-  p2: "https://images.unsplash.com/photo-1556912167-f556f1f39fdf?q=80&w=1200&auto=format&fit=crop",
-  p3: "https://images.unsplash.com/photo-1620626011761-996317b8d101?q=80&w=1200&auto=format&fit=crop",
-  studio: "/demos/forma/01.jpg",
-  detail: "/demos/forma/02.jpg",
-};
+const IMG = demoImages["forma"];
 const SHEETS = [
   { no: "A-101", img: IMG.p1, alt: "Warm minimalist living room with curved sofa and oak floors", title: "Atelier Residence", spec: "residential · 320 m² · 2024", note: "A family home composed around a single oak spine: kitchen, library, and stair drawn as one continuous gesture. Plaster walls, honed stone, nothing that shouts.", dim: "18.40 m" },
   { no: "A-102", img: IMG.p2, alt: "Refined kitchen with marble waterfall island and globe pendants", title: "Maison Cèdre", spec: "residential · 210 m² · 2023", note: "A kitchen built for a chef who hates clutter. Concealed storage, a twelve-foot stone island, and light that does the decorating.", dim: "12.00 m" },

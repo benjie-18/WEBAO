@@ -1,21 +1,13 @@
 ---
 import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../../lib/demo-images";
 import DemoSeo from "../../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Maison Lune, fictional lakeside inn, Magog.
 // Standalone art direction. Night blues, moon silver. Not connected to the WEBAO theme system.
 // Structure : un carnet de bord. Pages datées avec photos; les quatre chambres se
 // révèlent par les récits, jamais en cartes. La table des matières est la navigation.
-const IMG = {
-  hero: "/demos/maison-lune/01.jpg",
-  cabin: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?q=80&w=1200&auto=format&fit=crop",
-  room1: "https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=1000&auto=format&fit=crop",
-  room2: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?q=80&w=1000&auto=format&fit=crop",
-  room3: "https://live.staticflickr.com/4094/4782854535_9d45e25d2c_b.jpg",
-  room4: "https://images.unsplash.com/photo-1591088398332-8a7791972843?q=80&w=1000&auto=format&fit=crop",
-  dining: "/demos/maison-lune/02.jpg",
-  canoe: "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?q=80&w=1000&auto=format&fit=crop",
-};
+const IMG = demoImages["maison-lune"];
 
 const ENTRIES = [
   {

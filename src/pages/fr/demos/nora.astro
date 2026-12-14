@@ -1,5 +1,6 @@
 ---
 import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../../lib/demo-images";
 import DemoSeo from "../../../components/demos/DemoSeo.astro";
 
 // Démo : Nora Électrique · électricienne fictive, Laval QC.
@@ -7,11 +8,7 @@ import DemoSeo from "../../../components/demos/DemoSeo.astro";
 // numéro de job, services en lignes facturées, répartition en notes de
 // technicienne, avis en tampons de signature, réservation en coupon détachable.
 // Direction artistique autonome, hors du système de thème WEBAO.
-const IMG = {
-  hero: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?q=80&w=1600&auto=format&fit=crop",
-  about: "/demos/nora/01.jpg",
-  panel: "/demos/nora/02.jpg",
-};
+const IMG = demoImages["nora"];
 ---
 
 <!DOCTYPE html>
@@ -207,7 +204,7 @@ const IMG = {
       --tk-card: #FFFDF7;
       --tk-ink: #1C1A15;
       --tk-ink2: #5C5546;
-      --tk-red: #D92B21;
+      --tk-red: #c5231b;
       --tk-line: #1C1A15;
       --tk-faint: rgba(28, 26, 21, 0.16);
       --tk-mono: "IBM Plex Mono", ui-monospace, monospace;

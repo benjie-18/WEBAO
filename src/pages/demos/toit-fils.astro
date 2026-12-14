@@ -1,18 +1,13 @@
 ---
 import EscapeHatch from "../../components/demos/EscapeHatch.astro";
+import { demoImages } from "../../lib/demo-images";
 import DemoSeo from "../../components/demos/DemoSeo.astro";
 
 // Demo microsite: Toit & Fils, fictional roofing company, Québec City QC.
 // Rebuilt as a PROJECT LOGBOOK: chronological journal entries, no hero.
 // Services are "what we do", the guarantee is a stamped note.
 // Standalone art direction. Heritage craft. Not connected to the WEBAO theme system.
-const IMG = {
-  hero: "/demos/toit-fils/01.jpg",
-  house: "https://images.unsplash.com/photo-1570129477492-45c003edd2be?q=80&w=1000&auto=format&fit=crop",
-  home: "https://images.unsplash.com/photo-1568605114967-8130f3a36994?q=80&w=1000&auto=format&fit=crop",
-  craft: "https://images.pexels.com/photos/31771166/pexels-photo-31771166.jpeg?auto=compress&cs=tinysrgb&w=1000",
-  suburb: "https://images.unsplash.com/photo-1605146769289-440113cc3d00?q=80&w=1000&auto=format&fit=crop",
-};
+const IMG = demoImages["toit-fils"];
 ---
 
 <!DOCTYPE html>
@@ -33,7 +28,7 @@ const IMG = {
   <header class="tf-nav">
     <a class="tf-brand" href="#top" aria-label="Toit et Fils, home">
       <svg class="tf-seal-mini" viewBox="0 0 48 48" aria-hidden="true">
-        <circle cx="24" cy="24" r="21" fill="#A34A2A" />
+        <circle cx="24" cy="24" r="21" fill="#913e22" />
         <circle cx="24" cy="24" r="16.5" fill="none" stroke="#EFE6D2" stroke-width="1.6" stroke-dasharray="3 2.4" />
         <path d="M8 26l16-9 16 9-16 4z" fill="#EFE6D2" />
         <path d="M14 30v6M24 32v6M34 30v6" stroke="#EFE6D2" stroke-width="2.4" stroke-linecap="round" />
@@ -198,7 +193,7 @@ const IMG = {
       --tf-paper: #EFE6D2;
       --tf-paper-2: #E4D7BC;
       --tf-cream: #F7F1E3;
-      --tf-oxide: #A34A2A;
+      --tf-oxide: #913e22;
       --tf-oxide-dark: #7E3519;
       --tf-bark: #2E2620;
       --tf-brass: #B08D3E;

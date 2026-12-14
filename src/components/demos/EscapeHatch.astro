@@ -35,6 +35,17 @@ const label = locale === "fr" ? "Retour aux démos · démo fictive" : "Back to 
       if (__exit) __exit.hidden = true;
     }
   } catch (e) {}
+
+  // Give standalone demos the same Escape behaviour as the gallery.
+  window.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || event.defaultPrevented || event.repeat) return;
+    const menu = document.querySelector('button[aria-expanded="true"][aria-controls*="menu"], button[aria-expanded="true"][aria-controls*="nav"]');
+    if (menu instanceof HTMLButtonElement && menu.getClientRects().length) {
+      event.preventDefault();
+      menu.click();
+      menu.focus();
+    }
+  });
 </script>
 
 <style>
