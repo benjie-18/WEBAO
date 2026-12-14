@@ -675,6 +675,11 @@ const IMG = {
     @media (prefers-reduced-motion: reduce) {
       .br * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
     }
+
+    @media (max-width: 380px) {
+      .br-header-in, .br-header-side { gap: 6px; }
+      .br-header-side .br-cta { padding-inline: 8px; }
+    }
   </style>
 </body>
 </html>

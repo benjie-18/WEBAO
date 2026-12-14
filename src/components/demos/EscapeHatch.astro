@@ -32,16 +32,22 @@ const label = locale === "fr" ? "Retour aux démos · démo fictive" : "Back to 
   try {
     if (window.self !== window.top) {
       var __exit = document.querySelector(".demo-exit");
-      if (__exit) __exit.style.display = "none";
+      if (__exit) __exit.hidden = true;
     }
   } catch (e) {}
 </script>
 
 <style>
+  :global(html:has(.demo-exit:not([hidden]))) {
+    --demo-exit-space: calc(56px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(var(--demo-exit-space) + var(--demo-nav-space, 0px));
+  }
+  .demo-exit[hidden] { display: none; }
   .demo-exit {
+    box-sizing: border-box;
     position: fixed;
     left: 16px;
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     z-index: 9999;
     display: inline-flex;
     align-items: center;
@@ -82,9 +88,12 @@ const label = locale === "fr" ? "Retour aux démos · démo fictive" : "Back to 
   .demo-exit-arrow { flex: none; }
   .demo-exit-word { font-weight: 800; }
   .demo-exit-sep { opacity: 0.6; }
-  .demo-exit-note { opacity: 0.85; }
+
   @media (max-width: 640px) {
-    .demo-exit { left: 12px; padding: 12px 14px; }
+    .demo-exit { left: 8px; display: inline-grid; grid-template-columns: auto auto; gap: 1px 6px; padding: 6px 10px; font-size: 11px; line-height: 1.3; }
+    .demo-exit-arrow { grid-row: span 2; }
+    .demo-exit-sep { display: none; }
+    .demo-exit-word { font-size: 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .demo-exit { transition: none; }

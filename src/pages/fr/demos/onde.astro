@@ -515,6 +515,15 @@ import DemoSeo from "../../../components/demos/DemoSeo.astro";
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
       .od-reveal { opacity: 1; transform: none; }
     }
+
+    @media (max-width: 420px) {
+      .od-h1 { font-size: 9vw; overflow-wrap: anywhere; }
+      .od-nav-in { padding-inline: 10px; gap: 6px; }
+      .od-tools, .od-logo { gap: 5px; }
+      .od-logo { letter-spacing: .1em; font-size: 15px; }
+      .od-lang span { display: none; }
+      .od-lang a { padding: 9px; color: var(--od-ink); }
+    }
   </style>
 </head>
 <body>

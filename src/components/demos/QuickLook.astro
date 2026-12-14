@@ -25,6 +25,7 @@ const paths = localizedPaths[locale];
       <div class="quicklook-heading">
         <p class="quicklook-title" id="quicklook-title" data-quicklook-name></p>
         <p class="mono quicklook-meta" data-quicklook-meta></p>
+        <small>{locale === "fr" ? "Démo fictive · Utilisez des données fictives" : "Fictional demo · Use sample details only"}</small>
       </div>
       <button type="button" class="quicklook-close" data-quicklook-close aria-label={t.demos.quickLookClose}>✕</button>
     </div>
@@ -86,7 +87,7 @@ const paths = localizedPaths[locale];
       const href = trigger.getAttribute("data-demo-href") || "";
       if (!id || !href || !iframe || !nameEl || !metaEl || !buildLink || !openLink) return;
       currentId = id;
-      lastTrigger = trigger;
+      if (modal.hidden) lastTrigger = trigger;
       nameEl.textContent = trigger.getAttribute("data-demo-name") || id;
       metaEl.textContent = trigger.getAttribute("data-demo-meta") || "";
       iframe.title = trigger.getAttribute("data-demo-name") || id;
@@ -105,6 +106,27 @@ const paths = localizedPaths[locale];
       lastTrigger?.focus();
       lastTrigger = null;
     };
+    // A same-origin frame has its own keyboard events. Let its own menu or
+    // dialog handle the first Escape and rebind on every preview navigation.
+    iframe?.addEventListener("load", () => {
+      const doc = iframe.contentDocument;
+      doc?.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || event.repeat || modal.hidden) return;
+        const dialogs = doc.querySelectorAll('dialog[open], [aria-modal="true"]');
+        if (Array.from(dialogs).some(el => el.getClientRects().length)) return;
+        const menu = doc.querySelector<HTMLButtonElement>('button[aria-controls][aria-expanded="true"]');
+        const expanded = menu?.getClientRects().length;
+        setTimeout(() => {
+          if (event.defaultPrevented || iframe.contentDocument !== doc) return;
+          if (menu && expanded) {
+            if (menu.getAttribute("aria-expanded") === "true") menu.click();
+            menu.focus();
+            return;
+          }
+          close();
+        });
+      }, true);
+    });
     document.addEventListener("click", (e) => {
       const trigger = (e.target as HTMLElement).closest("[data-quicklook-open]") as HTMLElement | null;
       if (trigger) {
@@ -128,7 +150,7 @@ const paths = localizedPaths[locale];
     });
     document.addEventListener("keydown", (e) => {
       if (modal.hidden) return;
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !e.repeat) {
         close();
         return;
       }

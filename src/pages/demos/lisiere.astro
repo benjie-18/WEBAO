@@ -418,7 +418,7 @@ import EscapeHatch from "../../components/demos/EscapeHatch.astro";
 
     /* ——— responsive ————————————————————————————————— */
     @media (max-width: 960px) {
-      .ls-loom, .ls-calc, .ls-order, .ls-draftband, .ls-title-deck { grid-template-columns: 1fr; }
+      .ls-loom, .ls-calc, .ls-order, .ls-draftband, .ls-title-deck { grid-template-columns: minmax(0, 1fr); }
       .ls-facts-grid { grid-template-columns: 1fr; }
       .ls-fact { border-right: 0; border-bottom: 1px solid rgba(36, 31, 26, 0.3); }
       .ls-fact:last-child { border-bottom: 0; }
@@ -625,71 +625,71 @@ import EscapeHatch from "../../components/demos/EscapeHatch.astro";
           <div class="ls-row" style="--ls-d: 120ms">
             <div class="ls-draftgrid-wrap">
               <div class="ls-draft-axis" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
-              <div class="ls-draftgrid" id="ls-draftgrid" role="grid" aria-label="Treadling draft, 8 picks by 8 threads">
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 1, thread 1"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 1, thread 2"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 1, thread 3"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 1, thread 4"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 1, thread 5"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 1, thread 6"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 1, thread 7"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 1, thread 8"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 2, thread 1"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 2, thread 2"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 2, thread 3"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 2, thread 4"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 2, thread 5"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 2, thread 6"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 2, thread 7"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 2, thread 8"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 3, thread 1"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 3, thread 2"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 3, thread 3"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 3, thread 4"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 3, thread 5"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 3, thread 6"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 3, thread 7"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 3, thread 8"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 4, thread 1"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 4, thread 2"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 4, thread 3"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 4, thread 4"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 4, thread 5"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 4, thread 6"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 4, thread 7"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 4, thread 8"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 5, thread 1"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 5, thread 2"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 5, thread 3"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 5, thread 4"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 5, thread 5"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 5, thread 6"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 5, thread 7"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 5, thread 8"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 6, thread 1"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 6, thread 2"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 6, thread 3"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 6, thread 4"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 6, thread 5"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 6, thread 6"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 6, thread 7"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 6, thread 8"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 7, thread 1"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 7, thread 2"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 7, thread 3"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 7, thread 4"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 7, thread 5"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 7, thread 6"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 7, thread 7"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 7, thread 8"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 8, thread 1"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 8, thread 2"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 8, thread 3"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 8, thread 4"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 8, thread 5"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 8, thread 6"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Pick 8, thread 7"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Pick 8, thread 8"></button>
+              <div class="ls-draftgrid" id="ls-draftgrid" role="group" aria-label="Treadling draft, 8 picks by 8 threads">
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 1, thread 1"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 1, thread 2"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 1, thread 3"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 1, thread 4"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 1, thread 5"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 1, thread 6"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 1, thread 7"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 1, thread 8"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 2, thread 1"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 2, thread 2"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 2, thread 3"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 2, thread 4"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 2, thread 5"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 2, thread 6"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 2, thread 7"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 2, thread 8"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 3, thread 1"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 3, thread 2"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 3, thread 3"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 3, thread 4"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 3, thread 5"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 3, thread 6"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 3, thread 7"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 3, thread 8"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 4, thread 1"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 4, thread 2"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 4, thread 3"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 4, thread 4"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 4, thread 5"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 4, thread 6"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 4, thread 7"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 4, thread 8"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 5, thread 1"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 5, thread 2"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 5, thread 3"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 5, thread 4"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 5, thread 5"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 5, thread 6"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 5, thread 7"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 5, thread 8"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 6, thread 1"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 6, thread 2"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 6, thread 3"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 6, thread 4"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 6, thread 5"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 6, thread 6"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 6, thread 7"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 6, thread 8"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 7, thread 1"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 7, thread 2"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 7, thread 3"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 7, thread 4"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 7, thread 5"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 7, thread 6"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 7, thread 7"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 7, thread 8"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 8, thread 1"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 8, thread 2"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 8, thread 3"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 8, thread 4"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 8, thread 5"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 8, thread 6"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Pick 8, thread 7"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Pick 8, thread 8"></button>
             </div>
               <div class="ls-draft-legend ls-mono"><span>Rows: picks 1–8</span><span>Cols: threads 1–8 · repeat</span></div>
             </div>
@@ -773,7 +773,7 @@ import EscapeHatch from "../../components/demos/EscapeHatch.astro";
           </div>
 
           <div class="ls-row" style="--ls-d: 240ms">
-            <div class="ls-ledger" role="table" aria-label="Price ledger">
+            <div class="ls-ledger" role="group" aria-label="Price ledger">
               <div class="ls-ledger-row"><span>Warp ends (width ÷ 2.54 × EPI)</span><b id="ls-o-ends">1,134</b></div>
               <div class="ls-ledger-row"><span>Warp yarn (ends × (len + 1.4 m))</span><b id="ls-o-warp">3.2 m/end · C$58.06</b></div>
               <div class="ls-ledger-row"><span>Weft picks (len × 39.37 × EPI)</span><b id="ls-o-picks">1,701</b></div>

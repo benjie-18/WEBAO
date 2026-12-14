@@ -49,7 +49,7 @@ const IMG = {
 
     <!-- THE HEADER IS THE HARVEST BOARD: an A-frame chalkboard, no hero -->
     <div class="vt-wrap">
-      <section class="vt-board" aria-labelledby="harvest-title">
+      <section id="harvest" class="vt-board" aria-labelledby="harvest-title">
         <div class="vt-board-frame">
           <p class="vt-chalk vt-board-week">Semaine du 5 octobre</p>
           <h1 class="vt-chalk vt-board-title" id="harvest-title">Cette semaine<br />à l'étal</h1>
@@ -133,7 +133,7 @@ const IMG = {
           <label>Ramassage du vendredi<select name="friday"><option>10 oct.</option><option>17 oct.</option><option>24 oct.</option></select></label>
           <label class="vt-check"><input type="checkbox" name="sourdough" checked /> Ajouter le levain du vendredi (+7,50 $)</label>
           <button class="vt-btn vt-btn-full" type="submit">Réserver mon panier</button>
-          <p class="vt-form-done" id="basket-done" hidden>C'est fait. Votre panier vous attendra vendredi après 14 h.</p>
+          <p class="vt-form-done" id="basket-done" role="status" hidden>Simulation terminée. Aucune demande envoyée.</p>
         </form>
       </div>
     </section>
@@ -169,7 +169,7 @@ const IMG = {
     .vt-links a:hover { color: var(--green); }
 
     /* harvest board = the header */
-    .vt-board { margin: 34px auto 0; max-width: 860px; transform: rotate(-.6deg); }
+    .vt-board { scroll-margin-top: 90px; margin: 34px auto 0; max-width: 860px; transform: rotate(-.6deg); }
     .vt-board-frame { background: var(--board); border: 12px solid #4a3826; border-radius: 8px; padding: clamp(26px, 5vw, 52px); box-shadow: 0 20px 50px rgba(43,36,23,.35); position: relative; }
     .vt-chalk { color: var(--chalk); text-shadow: 0 1px 0 rgba(255,255,255,.12); margin: 0; }
     .vt-board-week { font-family: var(--hand); font-size: 24px; color: #e8c86a; transform: rotate(-2deg); display: inline-block; }

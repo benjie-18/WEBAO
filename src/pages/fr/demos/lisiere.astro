@@ -418,7 +418,7 @@ import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
 
     /* ——— responsive ————————————————————————————————— */
     @media (max-width: 960px) {
-      .ls-loom, .ls-calc, .ls-order, .ls-draftband, .ls-title-deck { grid-template-columns: 1fr; }
+      .ls-loom, .ls-calc, .ls-order, .ls-draftband, .ls-title-deck { grid-template-columns: minmax(0, 1fr); }
       .ls-facts-grid { grid-template-columns: 1fr; }
       .ls-fact { border-right: 0; border-bottom: 1px solid rgba(36, 31, 26, 0.3); }
       .ls-fact:last-child { border-bottom: 0; }
@@ -625,71 +625,71 @@ import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
           <div class="ls-row" style="--ls-d: 120ms">
             <div class="ls-draftgrid-wrap">
               <div class="ls-draft-axis" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
-              <div class="ls-draftgrid" id="ls-draftgrid" role="grid" aria-label="Pointage de montage, 8 trames sur 8 fils">
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 1, fil 1"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 1, fil 2"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 1, fil 3"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 1, fil 4"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 1, fil 5"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 1, fil 6"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 1, fil 7"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 1, fil 8"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 2, fil 1"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 2, fil 2"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 2, fil 3"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 2, fil 4"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 2, fil 5"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 2, fil 6"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 2, fil 7"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 2, fil 8"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 3, fil 1"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 3, fil 2"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 3, fil 3"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 3, fil 4"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 3, fil 5"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 3, fil 6"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 3, fil 7"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 3, fil 8"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 4, fil 1"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 4, fil 2"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 4, fil 3"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 4, fil 4"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 4, fil 5"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 4, fil 6"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 4, fil 7"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 4, fil 8"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 5, fil 1"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 5, fil 2"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 5, fil 3"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 5, fil 4"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 5, fil 5"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 5, fil 6"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 5, fil 7"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 5, fil 8"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 6, fil 1"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 6, fil 2"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 6, fil 3"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 6, fil 4"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 6, fil 5"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 6, fil 6"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 6, fil 7"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 6, fil 8"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 7, fil 1"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 7, fil 2"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 7, fil 3"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 7, fil 4"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 7, fil 5"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 7, fil 6"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 7, fil 7"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 7, fil 8"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 8, fil 1"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 8, fil 2"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 8, fil 3"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 8, fil 4"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 8, fil 5"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 8, fil 6"></button>
-              <button type="button" class="ls-cell" role="gridcell" aria-pressed="false" aria-label="Trame 8, fil 7"></button>
-              <button type="button" class="ls-cell on" role="gridcell" aria-pressed="true" aria-label="Trame 8, fil 8"></button>
+              <div class="ls-draftgrid" id="ls-draftgrid" role="group" aria-label="Pointage de montage, 8 trames sur 8 fils">
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 1, fil 1"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 1, fil 2"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 1, fil 3"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 1, fil 4"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 1, fil 5"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 1, fil 6"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 1, fil 7"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 1, fil 8"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 2, fil 1"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 2, fil 2"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 2, fil 3"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 2, fil 4"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 2, fil 5"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 2, fil 6"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 2, fil 7"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 2, fil 8"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 3, fil 1"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 3, fil 2"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 3, fil 3"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 3, fil 4"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 3, fil 5"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 3, fil 6"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 3, fil 7"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 3, fil 8"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 4, fil 1"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 4, fil 2"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 4, fil 3"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 4, fil 4"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 4, fil 5"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 4, fil 6"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 4, fil 7"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 4, fil 8"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 5, fil 1"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 5, fil 2"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 5, fil 3"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 5, fil 4"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 5, fil 5"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 5, fil 6"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 5, fil 7"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 5, fil 8"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 6, fil 1"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 6, fil 2"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 6, fil 3"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 6, fil 4"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 6, fil 5"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 6, fil 6"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 6, fil 7"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 6, fil 8"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 7, fil 1"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 7, fil 2"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 7, fil 3"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 7, fil 4"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 7, fil 5"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 7, fil 6"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 7, fil 7"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 7, fil 8"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 8, fil 1"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 8, fil 2"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 8, fil 3"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 8, fil 4"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 8, fil 5"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 8, fil 6"></button>
+              <button type="button" class="ls-cell" aria-pressed="false" aria-label="Trame 8, fil 7"></button>
+              <button type="button" class="ls-cell on" aria-pressed="true" aria-label="Trame 8, fil 8"></button>
             </div>
               <div class="ls-draft-legend ls-mono"><span>Rangées : trames 1–8</span><span>Colonnes : fils 1–8 · répétition</span></div>
             </div>
@@ -773,7 +773,7 @@ import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
           </div>
 
           <div class="ls-row" style="--ls-d: 240ms">
-            <div class="ls-ledger" role="table" aria-label="Registre de prix">
+            <div class="ls-ledger" role="group" aria-label="Registre de prix">
               <div class="ls-ledger-row"><span>Fils de chaîne (largeur ÷ 2,54 × EPI)</span><b id="ls-o-ends">1,134</b></div>
               <div class="ls-ledger-row"><span>Fil de chaîne (fils × (long. + 1,4 m))</span><b id="ls-o-warp">3.2 m/end · C$58.06</b></div>
               <div class="ls-ledger-row"><span>Trames (long. × 39,37 × EPI)</span><b id="ls-o-picks">1,701</b></div>

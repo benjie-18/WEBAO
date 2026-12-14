@@ -85,29 +85,29 @@ const IMG = {
         <h2 class="an-h2" id="log-title">Le journal de baie</h2>
         <p class="an-log-sub">Chaque travail approuvé entre dans le registre. Noms tenus confidentiels, voitures et chiffres sont réels.</p>
       </div>
-      <div class="an-ledger" role="table" aria-label="Travaux récents">
-        <div class="an-row an-row-head" role="row" aria-hidden="true">
+      <div class="an-ledger" role="group" aria-label="Travaux récents">
+        <div class="an-row an-row-head" aria-hidden="true">
           <span class="an-mono">Date</span><span class="an-mono">N° bon</span><span class="an-mono">Véhicule</span><span class="an-mono">Travail</span><span class="an-mono">Tech</span><span class="an-mono">Total</span>
         </div>
-        <a class="an-row" role="row" href="#order">
+        <a class="an-row" href="#order">
           <span class="an-mono an-date">2 oct.</span><span class="an-mono an-wo">#2480</span>
           <span class="an-veh"><img src={IMG.engine} alt="" loading="lazy" decoding="async" />Audi RS6 Avant</span>
           <span class="an-work">Diagnostic complet, ratés intermittents. Bobines 2 et 5 remplacées, essai routier concluant.</span>
           <span class="an-mono an-tech">J.R.</span><span class="an-mono an-total">$1,240</span>
         </a>
-        <a class="an-row" role="row" href="#order">
+        <a class="an-row" href="#order">
           <span class="an-mono an-date">1er oct.</span><span class="an-mono an-wo">#2479</span>
           <span class="an-veh"><img src={IMG.garage} alt="" loading="lazy" decoding="async" />BMW M4 Competition</span>
           <span class="an-work">Inspection préachat, 140 points. Deux raccords de peinture détectés, l'acheteur est reparti informé.</span>
           <span class="an-mono an-tech">M.L.</span><span class="an-mono an-total">$380</span>
         </a>
-        <a class="an-row" role="row" href="#order">
+        <a class="an-row" href="#order">
           <span class="an-mono an-date">30 sept.</span><span class="an-mono an-wo">#2478</span>
           <span class="an-veh"><img src={IMG.detail} alt="" loading="lazy" decoding="async" />Mercedes-AMG GT</span>
           <span class="an-work">Remise à neuf de l'intérieur, décontamination et scellant. Volant en Alcantara ramené à la vie.</span>
           <span class="an-mono an-tech">J.R.</span><span class="an-mono an-total">$1,650</span>
         </a>
-        <a class="an-row" role="row" href="#order">
+        <a class="an-row" href="#order">
           <span class="an-mono an-date">27 sept.</span><span class="an-mono an-wo">#2477</span>
           <span class="an-veh"><img src={IMG.hero} alt="" loading="lazy" decoding="async" fetchpriority="high" />Tesla Model 3</span>
           <span class="an-work">Alignement performance, service des freins, filtre d'habitacle. Entrée et sortie le même jour.</span>
@@ -286,6 +286,13 @@ const IMG = {
     }
     @media (prefers-reduced-motion: reduce) {
       .an * { transition: none !important; }
+    }
+
+    @media (max-width: 480px) {
+      .an-row { grid-template-columns: 48px minmax(0, 1fr) 68px; column-gap: 6px; }
+      .an-veh { flex-wrap: wrap; overflow-wrap: anywhere; }
+      .an-board-list li { flex-wrap: wrap; }
+      .an-board-list li .an-mono { white-space: normal; }
     }
   </style>
 

@@ -202,7 +202,7 @@ const IMG = {
       form?.addEventListener('submit', function (e) {
         e.preventDefault();
         var note = form?.querySelector('.lu-form-note');
-        if (note) note.textContent = 'Merci! We\u2019ll call within one business day to schedule your dusk walkthrough.';
+        if (note) note.textContent = 'Simulation complete. No request was sent.';
         if (form instanceof HTMLFormElement) form.reset();
       });
     })();
@@ -214,9 +214,9 @@ const IMG = {
       --lu-oat-2: #E6DCC9;
       --lu-card: #F8F3E8;
       --lu-ink: #38312A;
-      --lu-ink-2: #6E6455;
+      --lu-ink-2: #594f40;
       --lu-amber: #D99A2B;
-      --lu-amber-deep: #B57A1E;
+      --lu-amber-deep: #885510;
       --lu-glow: #F2B950;
       --lu-serif: "Fraunces", Georgia, serif;
       --lu-sans: "Inter", system-ui, sans-serif;
@@ -229,7 +229,7 @@ const IMG = {
     }
     .lu *, .lu *::before, .lu *::after { box-sizing: border-box; }
     .lu img { display: block; max-width: 100%; }
-    .lu a { color: inherit; }
+    :where(.lu a) { color: inherit; }
 
     .lu-top {
       position: sticky; top: 0; z-index: 20;
@@ -259,7 +259,7 @@ const IMG = {
       max-width: 1280px; margin: 0 auto;
     }
     .lu-hero-glow {
-      position: absolute; top: -12%; right: -8%; width: 62vw; height: 62vw; max-width: 760px; max-height: 760px;
+      position: absolute; top: -12%; right: 0; width: 62vw; height: 62vw; max-width: 760px; max-height: 760px;
       background: radial-gradient(circle, rgba(242, 185, 80, 0.4) 0%, rgba(242, 185, 80, 0.12) 42%, transparent 68%);
       pointer-events: none;
     }

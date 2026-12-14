@@ -52,7 +52,7 @@ const IMG = {
           <div class="cf7-badges">
             <div class="cf7-burst"><span>New!<br />Heat<br />pumps</span></div>
             <div class="cf7-burst cf7-burst-green"><span>Free<br />esti-<br />mates</span></div>
-            <a class="cf7-phone" href="tel:+18195550176">(819) 555-0138</a>
+            <a class="cf7-phone" href="tel:+18195550138">(819) 555-0138</a>
           </div>
         </div>
         <figure class="cf7-herofig">
@@ -148,7 +148,7 @@ const IMG = {
             <button type="submit">Redeem my $76 coupon</button>
           </form>
           <p class="cf7-form-note" role="status" aria-live="polite"></p>
-          <p class="cf7-coupon-fine">Or just call like it's 1976: <a href="tel:+18195550176">(819) 555-0138</a></p>
+          <p class="cf7-coupon-fine">Or just call like it's 1976: <a href="tel:+18195550138">(819) 555-0138</a></p>
         </div>
       </section>
 
@@ -170,7 +170,7 @@ const IMG = {
       form?.addEventListener('submit', function (e) {
         e.preventDefault();
         var note = form?.querySelector('.cf7-form-note');
-        if (note) note.textContent = 'Coupon clipped! We\u2019ll call you within one business day to book your free estimate.';
+        if (note) note.textContent = 'Simulation complete. No request was sent.';
         if (form instanceof HTMLFormElement) form.reset();
       });
     })();
@@ -179,14 +179,14 @@ const IMG = {
   <style>
     .cf7 {
       --cf7-gold: #d9a441;
-      --cf7-gold-deep: #b9832c;
-      --cf7-avo: #7a8450;
+      --cf7-gold-deep: #774415;
+      --cf7-avo: #606936;
       --cf7-avo-deep: #5c6539;
       --cf7-walnut: #4a2e1b;
       --cf7-walnut-deep: #2e1c10;
       --cf7-cream: #f7efdc;
       --cf7-paper: #fdf8ec;
-      --cf7-rust: #b4552d;
+      --cf7-rust: #923e1e;
       --cf7-disp: "Shrikhand", "Cooper Black", serif;
       --cf7-bang: "Bungee", "Arial Black", sans-serif;
       --cf7-body: "Karla", Verdana, sans-serif;
@@ -292,7 +292,7 @@ const IMG = {
     .cf7-card p { margin: 0 0 14px; font-size: 15px; line-height: 1.65; }
     .cf7-price { font-size: 15px; font-weight: 700; }
     .cf7-price strong { font-family: var(--cf7-bang); font-size: 1.5rem; color: var(--cf7-rust); }
-    .cf7-price s { color: rgba(74,46,27,0.5); font-weight: 600; }
+    .cf7-price s { color: rgba(74,46,27,0.78); font-weight: 600; }
 
     /* letters */
     .cf7-letters { background: var(--cf7-paper); border-top: 4px solid var(--cf7-walnut); border-bottom: 4px solid var(--cf7-walnut); padding: clamp(44px, 7vh, 76px) clamp(20px, 5vw, 52px); }

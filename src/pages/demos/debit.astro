@@ -52,7 +52,7 @@ const IMG = {
         <li><span>SLOPE</span><strong>2.0 %</strong></li>
       </ul>
       <div class="db-hero-actions">
-        <a class="db-btn" href="tel:+14505550167">FILE A SERVICE TICKET</a>
+        <a class="db-btn" href="tel:+14505550167">CALL TO OPEN A SERVICE TICKET</a>
         <a class="db-btn db-btn-ghost" href="#db-atlas">VIEW DRAINAGE ATLAS</a>
       </div>
     </div>
@@ -89,7 +89,7 @@ const IMG = {
       <h2 class="db-h2">SERVICES</h2>
       <p class="db-sect-sub">Priced line items, like a bill of materials. No allowance items, no surprises.</p>
     </div>
-    <div class="db-table-wrap">
+    <div class="db-table-wrap" tabindex="0" role="region" aria-label="Plumbing services">
       <table class="db-table">
         <thead>
           <tr><th scope="col">Code</th><th scope="col">Designation</th><th scope="col">Spec</th><th scope="col">Lead time</th></tr>
@@ -219,7 +219,7 @@ const IMG = {
     .db { margin: 0; background: #0d2f8c; color: #fff; font-family: "Space Grotesk", system-ui, sans-serif; }
     .db * { box-sizing: border-box; }
     .db img { display: block; max-width: 100%; }
-    .db a { color: inherit; }
+    :where(.db a) { color: inherit; }
 
     .db-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 16px;

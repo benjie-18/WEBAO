@@ -309,6 +309,11 @@ const IMG = {
       .bf-burst { animation: none; }
       .bf * { transition: none !important; }
     }
+
+    @media (max-width: 500px) {
+      .bf-menu-list div { flex-direction: column; gap: 4px; }
+      .bf-menu-list dd { white-space: normal; }
+    }
   </style>
 
   <EscapeHatch locale="en" />

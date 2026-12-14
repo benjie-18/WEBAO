@@ -183,7 +183,7 @@ const IMG = {
       form?.addEventListener('submit', function (e) {
         e.preventDefault();
         var note = form?.querySelector('.xc-form-note');
-        if (note) note.textContent = 'RECEIVED. We\u2019ll call within one business hour with your quote visit.';
+        if (note) note.textContent = 'Simulation complete. No request was sent.';
         if (form instanceof HTMLFormElement) form.reset();
       });
     })();
@@ -210,7 +210,7 @@ const IMG = {
     }
     .xc *, .xc *::before, .xc *::after { box-sizing: border-box; }
     .xc img { display: block; max-width: 100%; }
-    .xc a { color: inherit; }
+    :where(.xc a) { color: inherit; }
 
     .xc-top {
       position: absolute; top: 0; left: 0; right: 0; z-index: 20;
@@ -394,6 +394,15 @@ const IMG = {
     }
     @media (prefers-reduced-motion: reduce) {
       .xc-btn { transition: none; }
+    }
+
+    @media (max-width: 900px) {
+      .xc-half { min-height: max(52svh, 380px); }
+      .xc-ice .xc-deg { top: 94px; bottom: auto; font-size: 2rem; }
+      .xc-fire .xc-deg { font-size: 2rem; }
+      .xc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .xc-stats div { padding-inline: 8px; overflow-wrap: anywhere; }
+      .xc-top-call { white-space: nowrap; padding-inline: 12px; }
     }
   </style>
 </body>

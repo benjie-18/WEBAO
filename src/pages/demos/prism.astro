@@ -33,11 +33,12 @@ const IMG = {
   <div class="pr-bg" aria-hidden="true"><span class="pr-blob pr-blob-a"></span><span class="pr-blob pr-blob-b"></span><span class="pr-blob pr-blob-c"></span></div>
 
   <!-- LOGIN GATE: the "landing" is a sign-in, not a hero -->
-  <div class="pr-gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <div class="pr-gate" id="gate" role="region" aria-labelledby="gate-title">
     <div class="pr-gate-card">
       <p class="pr-wordmark">Prism</p>
       <h1 class="pr-gate-title" id="gate-title">Welcome back, Maya</h1>
-      <p class="pr-gate-sub">Enter your PIN to open the demo</p>
+      <button class="pr-skip" id="gate-skip" type="button">Explore sample account</button>
+      <p class="pr-gate-sub">Tap any four keys. Never enter your real PIN.</p>
       <div class="pr-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
       <div class="pr-pad" role="group" aria-label="PIN pad">
         <button type="button" data-pin="1">1</button><button type="button" data-pin="2">2</button><button type="button" data-pin="3">3</button>
@@ -45,13 +46,12 @@ const IMG = {
         <button type="button" data-pin="7">7</button><button type="button" data-pin="8">8</button><button type="button" data-pin="9">9</button>
         <button type="button" data-pin="clear" aria-label="Clear">⌫</button><button type="button" data-pin="0">0</button><button type="button" data-pin="skip" aria-label="Skip">→</button>
       </div>
-      <button class="pr-skip" id="gate-skip" type="button">Use the demo login instead</button>
       <p class="pr-gate-note">Fictional demo. Any 4 digits work.</p>
     </div>
   </div>
 
   <!-- THE APP -->
-  <div class="pr-app" id="app" aria-hidden="true">
+  <div class="pr-app" id="app" inert aria-hidden="true">
     <aside class="pr-side" aria-label="App navigation">
       <p class="pr-wordmark pr-wordmark-side">Prism</p>
       <nav class="pr-nav">
@@ -180,7 +180,7 @@ const IMG = {
   <EscapeHatch locale="en" />
 
   <style>
-    .pr { --ink: #16161f; --mut: #6b6b7d; --vio: #7c5cff; --teal: #2dd4bf; --glass: rgba(255,255,255,.62); --line: rgba(22,22,31,.09); font-family: "Plus Jakarta Sans", system-ui, sans-serif; color: var(--ink); margin: 0; min-height: 100vh; }
+    .pr { --ink: #16161f; --mut: #49495c; --vio: #5334bb; --teal: #2dd4bf; --glass: rgba(255,255,255,.62); --line: rgba(22,22,31,.09); font-family: "Plus Jakarta Sans", system-ui, sans-serif; color: var(--ink); margin: 0; min-height: 100vh; }
     .pr * { box-sizing: border-box; }
     .pr img { display: block; max-width: 100%; }
     .pr .glass { background: var(--glass); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); border: 1px solid rgba(255,255,255,.7); box-shadow: 0 12px 40px rgba(90,80,180,.12); border-radius: 20px; }
@@ -196,9 +196,9 @@ const IMG = {
     .pr-blob-c { width: 340px; height: 340px; background: #ffd6e8; top: 38%; left: 44%; }
 
     /* gate */
-    .pr-gate { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(238,240,251,.6); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); transition: opacity .5s ease, visibility .5s; }
+    .pr-gate { overflow-y: auto; position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px 20px calc(20px + var(--demo-exit-space, 0px)); background: rgba(238,240,251,.6); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); transition: opacity .5s ease, visibility .5s; }
     .pr-gate.is-open { opacity: 0; visibility: hidden; pointer-events: none; }
-    .pr-gate-card { text-align: center; background: rgba(255,255,255,.75); border: 1px solid rgba(255,255,255,.9); border-radius: 28px; padding: 40px 44px; box-shadow: 0 30px 80px rgba(90,80,180,.22); max-width: 360px; width: 100%; }
+    .pr-gate-card { margin-block: auto; text-align: center; background: rgba(255,255,255,.75); border: 1px solid rgba(255,255,255,.9); border-radius: 28px; padding: 40px 44px; box-shadow: 0 30px 80px rgba(90,80,180,.22); max-width: 360px; width: 100%; }
     .pr-gate-title { font-size: 24px; letter-spacing: -0.02em; margin: 14px 0 4px; }
     .pr-gate-sub { color: var(--mut); font-size: 14px; margin: 0 0 20px; }
     .pr-dots { display: flex; gap: 12px; justify-content: center; margin-bottom: 22px; }
@@ -208,7 +208,7 @@ const IMG = {
     .pr-pad button { font-family: inherit; font-size: 20px; font-weight: 700; padding: 14px 0; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.7); cursor: pointer; color: var(--ink); }
     .pr-pad button:hover { background: #fff; }
     .pr-pad button:active { transform: scale(.96); }
-    .pr-skip { background: none; border: 0; color: var(--vio); font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; }
+    .pr-skip { padding: 12px; margin-bottom: 10px; background: none; border: 0; color: var(--vio); font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; }
     .pr-gate-note { font-size: 12px; color: var(--mut); margin: 14px 0 0; }
 
     /* app shell */
@@ -230,7 +230,7 @@ const IMG = {
     .pr-view { display: grid; gap: 18px; }
     .pr-view[hidden] { display: none; }
     .pr-balance { padding: 30px 32px; display: flex; justify-content: space-between; align-items: center; gap: 20px; overflow: hidden; }
-    .pr-delta { color: #0d9b6c; font-weight: 700; font-size: 14px; margin: 8px 0 0; }
+    .pr-delta { color: #076243; font-weight: 700; font-size: 14px; margin: 8px 0 0; }
     .pr-spark { width: 220px; height: 70px; flex-shrink: 0; }
     .pr-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
     .pr-action { border: 1px solid rgba(255,255,255,.7); padding: 16px; font-family: inherit; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -248,10 +248,10 @@ const IMG = {
     .pr-ava-fallback { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #e3dcff, #c9f2ea); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
     .pr-txns p { margin: 0; font-weight: 600; font-size: 14px; }
     .pr-amt { margin-left: auto; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 14px; }
-    .pr-amt.in { color: #0d9b6c; } .pr-amt.out { color: var(--ink); }
+    .pr-amt.in { color: #076243; } .pr-amt.out { color: var(--ink); }
     .pr-shot img { width: 100%; border-radius: 14px; margin-bottom: 12px; }
     .pr-payimg { height: 190px; object-fit: cover; }
-    .pr-pill { background: rgba(13,155,108,.14); color: #0d9b6c; font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 999px; }
+    .pr-pill { background: rgba(13,155,108,.14); color: #076243; font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 999px; }
     .pr-pill.is-frozen { background: rgba(217,72,59,.14); color: #d9483b; }
 
     .pr-cardart { border-radius: 20px; padding: 26px; color: #fff; background: linear-gradient(120deg, #3b2f7a, #7c5cff 55%, #2dd4bf); min-height: 190px; display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 16px; transition: filter .3s, opacity .3s; }
@@ -282,8 +282,9 @@ const IMG = {
     .pr-cta { display: inline-block; margin-top: 12px; color: var(--vio); font-weight: 700; font-size: 14px; text-decoration: none; }
 
     @media (max-width: 900px) {
-      .pr-app { grid-template-columns: 1fr; padding-bottom: 120px; }
-      .pr-side { position: fixed; z-index: 60; left: 12px; right: 12px; bottom: 12px; top: auto; height: auto; flex-direction: row; align-items: center; padding: 10px 12px; gap: 6px; border-radius: 22px; }
+      :global(html) { --demo-nav-space: 90px; }
+      .pr-app { grid-template-columns: 1fr; padding-bottom: calc(110px + var(--demo-exit-space, 0px)); }
+      .pr-side { background: #292b40; position: fixed; z-index: 60; left: 12px; right: 12px; bottom: calc(8px + var(--demo-exit-space, 0px)); top: auto; height: auto; flex-direction: row; align-items: center; padding: 10px 12px; gap: 6px; border-radius: 22px; }
       .pr-wordmark-side, .pr-user { display: none; }
       .pr-nav { flex-direction: row; width: 100%; justify-content: space-around; }
       .pr-navbtn { flex-direction: column; gap: 4px; font-size: 11px; padding: 8px 6px; align-items: center; }
@@ -302,20 +303,22 @@ const IMG = {
       var gate = document.getElementById('gate') as HTMLElement | null;
       var app = document.getElementById('app') as HTMLElement | null;
       var dots = Array.prototype.slice.call(document.querySelectorAll('.pr-dots span'));
-      var pin = '';
-      function paintDots() { dots.forEach(function (d, i) { d.classList.toggle('on', i < pin.length); }); }
+      var pinLength = 0;
+      function paintDots() { dots.forEach(function (d, i) { d.classList.toggle('on', i < pinLength); }); }
       function openApp() {
         gate?.classList.add('is-open');
+        app?.removeAttribute('inert');
         app?.setAttribute('aria-hidden', 'false');
+        app?.querySelector<HTMLButtonElement>('.pr-navbtn')?.focus();
         setTimeout(function () { if (gate) gate.style.display = 'none'; }, 600);
       }
       document.querySelectorAll('.pr-pad button').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var v = btn.getAttribute('data-pin');
           if (v === 'skip') { openApp(); return; }
-          if (v === 'clear') { pin = pin.slice(0, -1); paintDots(); return; }
-          if (pin.length < 4) { pin += v; paintDots(); }
-          if (pin.length === 4) { setTimeout(openApp, 250); }
+          if (v === 'clear') { pinLength = Math.max(0, pinLength - 1); paintDots(); return; }
+          if (pinLength < 4) { pinLength++; paintDots(); }
+          if (pinLength === 4) { setTimeout(openApp, 250); }
         });
       });
       document.getElementById('gate-skip')?.addEventListener('click', openApp);

@@ -133,7 +133,7 @@ const IMG = {
             <label>Email<input type="email" name="email" required autocomplete="email" /></label>
             <label>A note for the atelier<textarea name="message" rows="3" placeholder="Which chapter are you most curious about?"></textarea></label>
             <button class="brm-btn brm-btn-full" type="submit">Order the discovery set</button>
-            <p class="brm-form-done" id="brm-done" hidden>Thank you. The atelier will write to you within two days.</p>
+            <p class="brm-form-done" id="brm-done" role="status" hidden>Simulation complete. No request was sent.</p>
           </form>
         </div>
       </div>
@@ -166,8 +166,8 @@ const IMG = {
 
     /* chapter rail */
     .brm-rail { position: fixed; z-index: 60; left: 30px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; mix-blend-mode: difference; }
-    .brm-rail a { display: flex; align-items: baseline; gap: 12px; text-decoration: none; color: #fff; opacity: .35; padding: 8px 0; transition: opacity .3s; }
-    .brm-rail a.is-active { opacity: 1; }
+    .brm-rail a { display: flex; align-items: baseline; gap: 12px; text-decoration: none; color: #fff; opacity: .8; padding: 8px 0; transition: opacity .3s; }
+    .brm-rail a.is-active { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
     .brm-rail-time { font-size: 12px; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
     .brm-rail-name { font-family: var(--serif); font-style: italic; font-size: 17px; }
 
@@ -215,8 +215,10 @@ const IMG = {
 
     @media (max-width: 900px) {
       .brm-links { display: none; }
-      .brm-rail { left: 0; right: 0; top: auto; bottom: 0; transform: none; flex-direction: row; justify-content: center; background: rgba(10,12,16,.72); backdrop-filter: blur(10px); mix-blend-mode: normal; padding: 6px 4px; gap: 2px; }
-      .brm-rail a { flex-direction: column; align-items: center; gap: 2px; padding: 8px 10px; }
+      .brm-rail { left: 0; right: 0; top: auto; bottom: var(--demo-exit-space, 0px); transform: none; flex-direction: row; justify-content: center; background: rgba(10,12,16,.94); backdrop-filter: blur(10px); mix-blend-mode: normal; padding: 6px 4px; gap: 2px; }
+      :global(html) { --demo-nav-space: 72px; }
+      .brm { padding-bottom: calc(72px + var(--demo-exit-space, 0px)); }
+      .brm-rail a { flex-direction: column; align-items: center; gap: 2px; padding: 8px 5px; }
       .brm-rail-time { font-size: 10px; }
       .brm-rail-name { font-size: 13px; }
       .brm-chapter-in { padding: 30px 22px 110px; }

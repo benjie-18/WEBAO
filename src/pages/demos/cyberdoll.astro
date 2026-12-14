@@ -348,6 +348,14 @@ const IMG = {
       .cd-spark { animation: none; }
       .cd-btn { transition: none; }
     }
+
+    @media (max-width: 600px) {
+      .cd-footer-giant { font-size: 11vw; }
+      .cd-issue { gap: 6px; letter-spacing: .1em; font-size: 11px; }
+      .cd-look-grid, .cd-tear-fields { grid-template-columns: minmax(0, 1fr); }
+      .cd-tear-items { min-width: 0; padding: 12px; }
+      .cd-tear-items label { gap: 8px; flex-wrap: wrap; }
+    }
   </style>
 </body>
 </html>

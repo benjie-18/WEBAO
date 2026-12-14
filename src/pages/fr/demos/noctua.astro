@@ -125,7 +125,7 @@ import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
     /* Orrery + orbit-ring navigation ---------------------------------------- */
     .nt-instrument {
       position: relative;
-      width: min(78vmin, 640px); aspect-ratio: 1;
+      width: min(78vmin, 640px, 100%); min-width: 0; aspect-ratio: 1;
       margin: 0 auto;
     }
     .nt-ring-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -465,6 +465,12 @@ import EscapeHatch from "../../../components/demos/EscapeHatch.astro";
       }
       .nt-js .nt-reveal { opacity: 1; transform: none; }
       .nt-js .nt-c-line.is-armed { stroke-dasharray: none; stroke-dashoffset: 0; }
+    }
+
+    @media (max-width: 420px) {
+      .nt-planner { grid-template-columns: minmax(0, 1fr); }
+      .nt-planner > * { max-width: 100%; }
+      .nt-obs td, .nt-obs th { padding-inline: 4px; overflow-wrap: anywhere; }
     }
   </style>
 </head>

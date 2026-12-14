@@ -186,7 +186,17 @@ import DemoSeo from "../../components/demos/DemoSeo.astro";
     @media (max-width: 960px) {.dor-links { display: none; }.dor-grid, .dor-about-grid, .dor-contact-grid { grid-template-columns: 1fr; }.dor-craft-grid, .dor-steps { grid-template-columns: repeat(2, 1fr); }.dor-craft-item:nth-child(2) { border-right: none; }.dor-craft-item { border-bottom: 1px solid rgba(201,162,39,0.4); }.dor-hero-frame { padding: 44px 26px; }.dor-section { padding: 80px 0; }
     }
     @media (max-width: 600px) {.dor-craft-grid, .dor-steps { grid-template-columns: 1fr; }.dor-craft-item { border-right: none; }.dor-phone { display: none; }.dor-form { padding: 30px 22px; }.dor-card img { height: 260px; }.dor-about-img img { height: 340px; }
-    }</style>
+    }
+    @media (max-width: 960px) {
+      .dor-hero { flex-direction: column; padding: 108px 24px 64px; }
+      .dor-hero-frame { max-width: 100%; padding: 32px 18px; }
+      .dor-h1 { font-size: clamp(1.65rem, 7vw, 2.8rem); overflow-wrap: anywhere; }
+      .dor-eyebrow { letter-spacing: .22em; }
+      .dor-lede { font-size: 18px; }
+      .dor-btn { padding: 16px; letter-spacing: .15em; }
+      .dor-hero-stats { gap: 28px; }
+    }
+  </style>
 </head>
 <body class="dor-body">
   <nav class="dor-nav" aria-label="Primary navigation">
