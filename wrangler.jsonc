@@ -36,12 +36,6 @@
       "triggers": {
         "crons": []
       },
-      "routes": [
-        {
-          "pattern": "test.webao.ca/*",
-          "zone_name": "webao.ca"
-        }
-      ],
       "vars": {
         "TEST_MODE": "1"
       },
