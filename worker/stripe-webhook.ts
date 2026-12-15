@@ -165,6 +165,12 @@ async function onCheckoutCompleted(
   const subscriptionId = str(s.subscription);
   const metadata = (s.metadata || {}) as Record<string, unknown>;
   if(env.PORTAL_DB && await first(env,"SELECT 1 FROM orders WHERE id=?",str(s.id)))return
+  const verification=!!metadata.verification;
+  if(verification){
+    if (!env.PORTAL_DB||s.amount_total!==0||subscriptionId)throw Error("Invalid verification order")
+    const valid=await first(env,"SELECT 1 FROM checkout_checks WHERE ticket=? AND session=? AND email=?",str(metadata.verification),str(s.id),email)
+    if(!valid)throw Error("Unmatched verification order")
+  }
   const lines=env.PORTAL_DB?await checkoutLines(env,s):[]
   const items:string[] = lines.length?lines.map(l=>l.key):str(metadata.items)
     .split(",")
@@ -195,6 +201,7 @@ async function onCheckoutCompleted(
       if(owner.client!==id)throw Error("Stripe customer conflict")
     }
   }
+  if(verification && existing && existing.source!=="verification")throw Error("Verification inbox in use")
   if (!existing) {
     if (!EMAIL_RE.test(email)) {
       console.error("stripe webhook: checkout session with unusable email", event.id);
@@ -207,6 +214,7 @@ async function onCheckoutCompleted(
     const lang = str(metadata.lang) === "fr" ? "fr" : "en";
     const client = await createClient(kv, {
       id,
+      ...(verification?{source:"verification",test:true,business:"WEBAO checkout verification"}:{}),
       email,
       name,
       items,
@@ -219,7 +227,7 @@ async function onCheckoutCompleted(
     ensureAdsState(client);
     await saveClient(kv, client);
     if(env.PORTAL_DB&&!await recordOrder(env,client,s,lines,at))return
-    await notifyNewClient(env, client);
+    if(!verification)await notifyNewClient(env, client);
     if(!env.PORTAL_DB)await sendWelcomeEmail(env, client);
     if (isStandaloneTouchup(items, subscriptionId)) {
       await issueTouchupCode(env, client, customerId);
@@ -227,6 +235,10 @@ async function onCheckoutCompleted(
     return;
   }
 
+  if(verification){
+    await recordOrder(env,existing,s,lines,at)
+    return
+  }
   // Repeat purchase: enrich the same record, never duplicate the client.
   if (customerId && !existing.stripeCustomerId) existing.stripeCustomerId = customerId;
   if (subscriptionId) existing.stripeSubscriptionId = subscriptionId;
@@ -325,6 +337,7 @@ async function onSubscription(
 }
 
 async function onCheckoutExpired(kv: KVNamespace, event: StripeEvent): Promise<void> {
+  if((event.data.object.metadata as {verification?:string})?.verification)return;
   const s = event.data.object;
   const details = (s.customer_details || {}) as Record<string, unknown>;
   let email = (str(details.email) || str(s.customer_email)).trim().toLowerCase();

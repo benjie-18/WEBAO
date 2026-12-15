@@ -1,3 +1,9 @@
+import { checkoutCheck } from "./checkout-check";
+// Retain the registered class and its original namespace without exposing
+// its data. The portal now uses the independent PORTAL_DB D1 binding.
+export class PortalLedger {
+  async fetch() { return new Response(null,{status:410}); }
+}
 import {checkWebhook} from "./provider-status";
 import {offerAction} from "./offers";
 import {maintenance,dashboard,product} from "./commerce";
@@ -49,6 +55,7 @@ async function routeApi(req: Request, env: Env): Promise<Response> {
   if (p === "/api/audit/report" && req.method === "POST") return handleAuditReport(req, env);
   if (p.startsWith("/api/audit/") && p.endsWith("/full") && req.method === "POST") return handleAuditFull(req, env, p);
   if (p.startsWith("/api/audit/") && req.method === "GET") return handleAuditGet(req, env, p);
+  if (p === "/api/checkout/check" && req.method === "POST") return checkoutCheck(req,env);
   if (p === "/api/checkout/session" && req.method === "POST"){
     if(await sessionViaAdmin(req,env))return json({ok:false,error:"Exit client view before checkout"},403)
     const client=env.PORTAL_DB?await clientForSession(req,env):null
@@ -161,7 +168,7 @@ async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): P
     if (url.pathname.startsWith("/api/")) {
       try {
         const response = await routeApi(request, env);
-        if (response.ok && url.pathname === "/api/checkout/session" && ctx?.waitUntil)
+        if (response.ok && url.pathname.startsWith("/api/checkout/") && ctx?.waitUntil)
           ctx.waitUntil(checkWebhook(env));
         return response;
       } catch (e) {

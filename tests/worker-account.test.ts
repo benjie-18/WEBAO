@@ -17,6 +17,7 @@ const email = "buyer@example.ca",
 function fixture(t: any) {
   const db = new DatabaseSync(":memory:");
   db.exec(readFileSync(new URL("../migrations/0001_portal.sql", import.meta.url), "utf8"));
+  db.exec(readFileSync(new URL("../migrations/0002_checkout_checks.sql", import.meta.url), "utf8"));
   const { kv } = memoryKV();
   const env = envOf(kv, {
     PORTAL_DB: {
@@ -261,4 +262,32 @@ test("existing Grow subscription prevents a duplicate purchase in signed-in chec
   const view = await dashboard(env, c);
   assert.deepEqual(view.services[0].includes, ["Quote Photo Upload"]);
   assert.ok(!view.offers.some((o) => o.product === "quotephoto"));
+});
+
+test("checkout verification requires a fresh operator ticket and only creates the fixed zero-price item", async (t) => {
+  const { env, call, requests } = fixture(t);
+  const { sha256Hex } = await import("../worker/util");
+  const path = "/api/checkout/check",
+    ticket = "1".repeat(64);
+  assert.equal((await call(path, { ticket })).status, 404);
+  await rows(
+    env,
+    "INSERT INTO checkout_checks(ticket,email,expires) VALUES(?,?,?)",
+    await sha256Hex(ticket),
+    email,
+    Date.now() + 60000,
+  );
+  const stub = global.fetch;
+  global.fetch = async (url, init) => {
+    await stub(url, init);
+    return Response.json({ id: "cs_zero", amount_total: 0, url: "https://checkout.stripe.com/fixture" });
+  };
+  const r = await call(path, { ticket, email: "other@example.ca", items: [{ key: "grow-month" }] });
+  assert.equal(r.status, 200);
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].get("customer_email"), email);
+  assert.equal(requests[0].get("line_items[0][price_data][unit_amount]"), "0");
+  assert.equal(requests[0].get("metadata[items]"), "verification-onetime");
+  await rows(env, "UPDATE checkout_checks SET completed=? WHERE session='cs_zero'", Date.now());
+  assert.equal((await call(path, { ticket })).status, 404);
 });

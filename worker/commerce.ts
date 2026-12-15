@@ -123,6 +123,7 @@ export async function recordOrder(
     ],
     ["UPDATE entries SET state='purchased',session=?,hold=0 WHERE id=? AND client=?", s.id, offer, c.id],
     ["INSERT OR IGNORE INTO identities VALUES(?,?)", c.email, c.id],
+    ["UPDATE checkout_checks SET completed=? WHERE session=?", at, s.id],
   );
   if (created.length && !historical) await deliver(env, c, s.id);
   return !!created.length;
@@ -380,6 +381,7 @@ export async function dashboard(env: Env, c: Client, admin = false) {
         term: "month",
       });
   const blocked =
+    c.source === "verification" ||
     c.disputeFlag ||
     c.paymentActionRequired ||
     services.some((s) => s.status === "past_due") ||

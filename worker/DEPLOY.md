@@ -29,7 +29,7 @@ Replace the placeholder in the `kv_namespaces` block:
 ]
 ```
 
-Read the [portal rollout checklist](../docs/client-portal-release.md) before deploying. Provision a unique admin credential in each environment. Apply migrations/0001_portal.sql to each D1 database before first use.
+Read the [portal rollout checklist](../docs/client-portal-release.md) before deploying. Provision a unique admin credential in each environment. Apply the SQL files in migrations/ in sequence to each D1 database before first use.
 
 ## 3. Build the site and deploy
 

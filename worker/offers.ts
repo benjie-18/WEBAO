@@ -39,11 +39,11 @@ export async function manage(req: Request, env: Env, url: URL) {
     const [stats, latest] = await transact(
       env,
       [
-        `SELECT count(*) AS orders,coalesce(sum(total),0) AS gross,sum(mail='failed') AS failed,sum(offer!='') AS converted,(SELECT count(*) FROM entries WHERE kind='offer' AND state='active' AND ${active}) AS live FROM orders WHERE currency='cad'`,
+        `SELECT count(*) AS orders,coalesce(sum(total),0) AS gross,sum(mail='failed') AS failed,sum(offer!='') AS converted,(SELECT count(*) FROM entries WHERE kind='offer' AND state='active' AND ${active}) AS live FROM orders WHERE currency='cad' AND NOT EXISTS(SELECT 1 FROM checkout_checks WHERE session=orders.id)`,
         Date.now(),
       ],
       [
-        `SELECT i.email,o.total,o.created,o.mail,o.offer FROM orders o JOIN identities i ON o.client=i.client WHERE currency='cad' ORDER BY created DESC LIMIT 15`,
+        `SELECT i.email,o.total,o.created,o.mail,o.offer FROM orders o JOIN identities i ON o.client=i.client WHERE currency='cad' AND NOT EXISTS(SELECT 1 FROM checkout_checks WHERE session=o.id) ORDER BY created DESC LIMIT 15`,
       ],
     );
     const webhook = await first(env,"SELECT status,checked FROM provider_status WHERE provider='stripe'");

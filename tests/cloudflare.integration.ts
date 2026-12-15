@@ -13,7 +13,7 @@ import { unstable_dev } from 'wrangler';
 const image = Buffer.from(readFileSync(new URL('./fixtures/image.jpg.b64', import.meta.url), 'utf8'), 'base64');
 const paths = ['/demos/tactile/01.jpg', '/carousel/tactile.jpg'];
 
-test('built site serves static pages and KV-only images through the custom Worker', { timeout: 60000 }, async () => {
+test('built site serves static pages and KV-only images through the custom Worker', { timeout: 120000 }, async () => {
   const dir = mkdtempSync(join(tmpdir(), 'webao-images-'));
   const persistTo = join(dir, 'state');
   const fixture = join(dir, 'image.jpg');
@@ -39,6 +39,10 @@ test('built site serves static pages and KV-only images through the custom Worke
     execFileSync(process.execPath, [
       'node_modules/wrangler/bin/wrangler.js', 'd1', 'execute', 'PORTAL_DB',
       '--file', 'migrations/0001_portal.sql', '--local', '--config', 'wrangler.jsonc', '--persist-to', persistTo,
+    ], { stdio: 'pipe', timeout: 20000 });
+    execFileSync(process.execPath, [
+      'node_modules/wrangler/bin/wrangler.js', 'd1', 'execute', 'PORTAL_DB',
+      '--file', 'migrations/0002_checkout_checks.sql', '--local', '--config', 'wrangler.jsonc', '--persist-to', persistTo,
     ], { stdio: 'pipe', timeout: 20000 });
     server = await unstable_dev('worker/index.ts', {
       config: 'wrangler.jsonc', local: true, ip: '127.0.0.1', port: 0,
