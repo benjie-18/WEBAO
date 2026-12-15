@@ -1,3 +1,4 @@
+import {accounts} from "./accounts";
 // WEBAO admin panel client app.
 // Login gate + tabs (Stats / Visitors / Forms / Outreach / Audits / Coupons /
 // Clients / Config) talking to the Worker API described in worker/API.md.
@@ -1296,6 +1297,7 @@ function initAdmin(): void {
         : "") +
       `<button type="button" class="admin-ghost-btn" data-client-expand>${esc(C.details)}</button>` +
       `</div>` +
+      `<div class="ac-manager"><button type="button" class="admin-ghost-btn" data-ac-open aria-expanded="false">${LOCALE==="fr"?"Services, commandes et offres":"Manage services, orders & offers"} ↓</button> <span data-account-msg role="status"></span><div data-account-panel hidden></div></div>` +
       adsControls +
       `<dl class="form-fields" data-client-fields hidden>` +
       (rows.length > 0 ? rows.join("") : `<p class="admin-muted" style="font-size:13px;">${esc(C.onboardingPending)}</p>`) +
@@ -1304,7 +1306,25 @@ function initAdmin(): void {
     );
   }
 
-  async function loadClients(reset: boolean): Promise<void> {
+  const accountTools=accounts(rootEl,api,esc,LOCALE==="fr");
+  const findClient=qq<HTMLInputElement>("[data-account-search]")!
+  const newForm=qq<HTMLFormElement>("[data-new-form]")!
+  qq("[data-new-client]")!.onclick=()=>{newForm.hidden=!newForm.hidden}
+  qq("[data-refresh-clients]")!.onclick=()=>{findClient.value="";void loadClients(true)}
+  qq("[data-lookup]")!.onclick=()=>void loadClients(true,findClient.value.trim())
+  findClient.onkeydown=event=>{if(event.key==="Enter")void loadClients(true,findClient.value.trim())}
+  newForm.onsubmit=async event=>{
+    event.preventDefault()
+    const body=Object.fromEntries(new FormData(newForm))
+    newForm.inert=true
+    try{
+      const created=await api("/api/admin/account",{method:"POST",body:{action:"create",...body}})
+      newForm.reset();newForm.hidden=true;findClient.value=""
+      await loadClients(true)
+      qq<HTMLButtonElement>('[data-client-id="'+created.id+'"] [data-ac-open]')?.click()
+    }catch(e){toast(e instanceof Error?e.message:"Error","err")}finally{newForm.inert=false}
+  }
+  async function loadClients(reset: boolean,lookup=""): Promise<void> {
     const list = qq("[data-clients-list]");
     const more = qq<HTMLButtonElement>("[data-clients-more]");
     if (!list || !more) return;
@@ -1315,13 +1335,16 @@ function initAdmin(): void {
     more.hidden = true;
     try {
       const data = (await api(
-        `/api/admin/clients?limit=50${clientsCursor ? `&cursor=${encodeURIComponent(clientsCursor)}` : ""}`
+        `/api/admin/clients?limit=50${lookup?"&email="+encodeURIComponent(lookup):""}${clientsCursor ? `&cursor=${encodeURIComponent(clientsCursor)}` : ""}`
       )) as unknown as ClientsResponse;
+      if(reset)void accountTools.overview();
       if (reset && data.items.length === 0 && !(data.abandoned && data.abandoned.length > 0)) {
         list.innerHTML = `<div class="admin-empty">${esc(I18N.clients.empty)}</div>`;
         return;
       }
       for (const item of data.items) list.insertAdjacentHTML("beforeend", clientCard(item));
+      accountTools.filter();
+
       if (reset && data.abandoned && data.abandoned.length > 0) {
         const rows = data.abandoned
           .map((a) => {

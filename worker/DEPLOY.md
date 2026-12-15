@@ -29,10 +29,7 @@ Replace the placeholder in the `kv_namespaces` block:
 ]
 ```
 
-> The admin password hash (`config:auth`) is seeded automatically on first login —
-> no manual step needed. Use the default password from your deploy notes (never
-> commit it to the repo); change it immediately in the admin panel (Config tab)
-> after the first login. If the default was ever exposed, rotate it now.
+Read the [portal rollout checklist](../docs/client-portal-release.md) before deploying. Provision a unique admin credential in each environment. The SQLite migration is included in wrangler.jsonc.
 
 ## 3. Build the site and deploy
 
@@ -56,7 +53,7 @@ curl -s -X POST https://webao.ca/api/track/pageview \
 # login (expect {"ok":true,"token":"..."}) — then CHANGE the password
 curl -s -X POST https://webao.ca/api/admin/login \
   -H 'Content-Type: application/json' -H 'Origin: https://webao.ca' \
-  -d '{"password":"<default-from-deploy-log>"}'
+  -d '{"password":"<configured-admin-password>"}'
 
 # stats (expect 200 with labels/views/visitors arrays)
 curl -s 'https://webao.ca/api/admin/stats?range=week' \

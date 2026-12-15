@@ -63,6 +63,7 @@ declare module "cloudflare:email" {
 
 /** Worker bindings (see wrangler.jsonc). */
 interface Env {
+  PORTAL_DB?: { idFromName(name:string):unknown; get(id:unknown):Fetcher };
   WEBAO_KV: KVNamespace;
   ASSETS: Fetcher;
   EMAIL?: SendEmailBinding;

@@ -19,7 +19,7 @@
  * bundles and add-ons.
  */
 
-import { cartKey, type CartInterval } from "./cart";
+import { cartKey, type CartInterval } from "./cart-key";
 
 /** Billing term for recurring products. One-time products ignore it. */
 export type Billing = "month" | "year";

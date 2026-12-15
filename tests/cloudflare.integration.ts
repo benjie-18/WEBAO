@@ -7,6 +7,7 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { randomBytes, createHash, randomUUID } from 'node:crypto';
 import { unstable_dev } from 'wrangler';
 
 const image = Buffer.from(readFileSync(new URL('./fixtures/image.jpg.b64', import.meta.url), 'utf8'), 'base64');
@@ -29,6 +30,12 @@ test('built site serves static pages and KV-only images through the custom Worke
         '--config', 'wrangler.jsonc', '--persist-to', persistTo,
       ], { stdio: 'pipe', timeout: 20000 });
     }
+    const localPassword = randomBytes(24).toString('hex');
+    const auth = JSON.stringify({ passwordHash: createHash('sha256').update(localPassword).digest('hex') });
+    execFileSync(process.execPath, [
+      'node_modules/wrangler/bin/wrangler.js', 'kv', 'key', 'put', 'config:auth', auth,
+      '--binding', 'WEBAO_KV', '--local', '--config', 'wrangler.jsonc', '--persist-to', persistTo,
+    ], { stdio: 'pipe', timeout: 20000 });
     server = await unstable_dev('worker/index.ts', {
       config: 'wrangler.jsonc', local: true, ip: '127.0.0.1', port: 0,
       persistTo, logLevel: 'error',
@@ -126,6 +133,31 @@ test('built site serves static pages and KV-only images through the custom Worke
 
     // The tracking gate reaches the KV binding it was handed (regression: the
     // shared gate once referenced an undefined `env` and crashed every call).
+    const login = await beacon('/api/portal/login', {email:'missing@example.ca',password:'sample passphrase'})
+    assert.equal(login.status,401,'Workerd can use the SQLite binding and derive a password hash')
+    assert.equal((await beacon('/api/portal/password/request',{email:'missing@example.ca'})).status,200)
+    const localLogin = await beacon('/api/admin/login', {password: localPassword});
+    assert.equal(localLogin.status, 200);
+    const {token} = await localLogin.json() as {token:string};
+    const admin = (path: string, body: unknown) => request('/api/admin/'+path, {
+      method:'POST', body:JSON.stringify(body),
+      headers:{'content-type':'application/json',origin:'http://127.0.0.1',authorization:'Bearer '+token}
+    });
+    const created = await admin('account',{action:'create',email:'local-client@example.ca',business:'Sample shop'});
+    assert.equal(created.status,200);
+    const {id} = await created.json() as {id:string};
+    const endpoint = 'account?client='+id;
+    const added = await admin(endpoint,{action:'grant',title:'Photography',item:randomUUID()});
+    assert.equal(added.status,200);
+    const viewAs = await admin('clients/view-as',{id});
+    assert.equal(viewAs.status,200);
+    const viewHeaders = {cookie:viewAs.headers.get('set-cookie')!.split(';')[0]};
+    const me = await (await request('/api/portal/me',{headers:viewHeaders})).json() as any;
+    assert.equal(me.client.viaAdmin,true);
+    assert.equal(me.client.services[0].title,'Photography');
+    assert.equal(me.client.hasWebsite,false);
+    assert.equal((await admin(endpoint,{action:'signout'})).status,200);
+    assert.equal((await request('/api/portal/me',{headers:viewHeaders})).status,401);
     const sid = 'integration-01';
     const pageview = await beacon('/api/track/pageview', { sid, path: '/pricing', locale: 'en' });
     assert.equal(pageview.status, 200);
@@ -486,18 +518,8 @@ test('built pages carry the full SEO head', () => {
   assert.match(robots, /Disallow: \/admin/);
 });
 
-/**
- * The success page confirms what was actually purchased: it reads the cart
- * while the document parses (before the layout's cart module empties it via
- * data-cart-clear) and renders the selection + total. The legacy /start flow
- * has no cart and keeps the fixed $149 message.
- */
-test('built success page shows the purchased selection', async () => {
-  const cart = [
-    { key: 'launch-year', product: 'launch', name: 'Launch', priceCents: 89990, interval: 'year', type: 'plan' },
-    { key: 'review-month', product: 'review', name: 'Review Generation Engine', priceCents: 34999, interval: 'month', type: 'addon' },
-    { key: 'extrapage-one-time', product: 'extrapage', name: 'Extra Page', priceCents: 1499, interval: 'one-time', type: 'addon' },
-  ];
+test('built success page shows only verified order data, independent of local storage', async () => {
+  const cart = [{name:'Unrelated item',priceCents:1}]
   const render = async (path: string, items: unknown[]) => {
     const html = readFileSync(`dist/client/${path}`, 'utf8');
     const virtualConsole = new VirtualConsole();
@@ -509,6 +531,7 @@ test('built success page shows the purchased selection', async () => {
       runScripts: 'dangerously',
       virtualConsole,
       beforeParse(window) {
+        window.fetch = async () => Response.json({ok:true,ready:true,total:126488,currency:'cad',lines:['Launch','Review Generation Engine','Extra Page']})
         window.localStorage.setItem('webao_cart_v1', JSON.stringify(items));
         window.matchMedia = ((query: string) => ({
           matches: false,
@@ -536,10 +559,8 @@ test('built success page shows the purchased selection', async () => {
     assert.match(text, /Launch/);
     assert.match(text, /Review Generation Engine/);
     assert.match(text, /Extra Page/);
-    assert.match(text, /C\$899\.90\/yr/);
-    assert.match(text, /C\$349.99\/mo/);
-    assert.match(text, /C\$14\.99 one-time/);
-    assert.match(text, /C\$1,264.88/, 'total = sum of the purchased items');
+    assert.doesNotMatch(text,/Unrelated item/)
+    assert.match(text,/1,264.88/)
     const copy = doc.getElementById('success-copy')?.textContent ?? '';
     assert.match(copy, /payment is confirmed/);
     assert.ok(!copy.includes('$149'), 'no hardcoded $149 for cart checkouts');
@@ -552,8 +573,6 @@ test('built success page shows the purchased selection', async () => {
   try {
     const doc = dom.window.document;
     const text = doc.getElementById('order-summary')?.textContent ?? '';
-    assert.match(text, /899,90\u00a0\$/, 'French money format (no-break space)');
-    assert.match(text, /\/an/, 'French yearly suffix');
     assert.match(text, /264,88/, 'French thousands separator');
     const copy = doc.getElementById('success-copy')?.textContent ?? '';
     assert.match(copy, /paiement est confirmé/);
@@ -562,14 +581,14 @@ test('built success page shows the purchased selection', async () => {
     dom?.window.close();
   }
 
-  // No cart (direct visit, storage unavailable): generic copy, no summary and
+  // No cart (direct visit, storage unavailable): verified summary and
   // no made-up amount — every flow goes through the cart now.
   dom = await render('checkout/success/index.html', []);
   try {
     const doc = dom.window.document;
-    assert.equal(doc.getElementById('order-summary')?.hidden, true, 'no summary without a cart');
+    assert.match(doc.getElementById('order-summary')?.textContent||'',/Launch/);
     const copy = doc.getElementById('success-copy')?.textContent ?? '';
-    assert.match(copy, /Your subscription is active/);
+    assert.match(copy, /payment is confirmed/);
     assert.ok(!copy.includes('$149'), 'no hardcoded $149 without a cart');
   } finally {
     dom?.window.close();

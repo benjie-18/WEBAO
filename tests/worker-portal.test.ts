@@ -240,7 +240,7 @@ test('ads-onboarding: an untouched trade select saves no trade (empty placeholde
   assert.equal(stored!.ads?.onboarding?.trade, undefined);
 });
 
-test('claim: a paid Stripe session signs in, an unpaid one does not', async () => {
+test('claim: paid status never authenticates a guest', async () => {
   const memory = memoryKV();
   await seedClient(memory);
   const stub = stubFetch((url) => {
@@ -253,7 +253,7 @@ test('claim: a paid Stripe session signs in, an unpaid one does not', async () =
     const env = envOf(memory.kv, { STRIPE_SECRET_KEY: 'sk_test' });
     const paid = await handlePortalClaim(apiRequest('/api/portal/claim', { sessionId: 'cs_paid_123' }), env);
     assert.equal(paid.status, 200);
-    cookieOf(paid);
+    assert.equal(paid.headers.get('set-cookie'), null);
 
     const open = await handlePortalClaim(apiRequest('/api/portal/claim', { sessionId: 'cs_open_123' }), env);
     assert.equal(open.status, 403);

@@ -158,7 +158,7 @@ export function hasAdsPack(client: Client): boolean {
       k.startsWith("ads-meta") ||
       k.startsWith("ads-google") ||
       k.startsWith("ads-both") ||
-      k.startsWith("ads-starter"),
+      (k.startsWith("ads-starter") || k.startsWith("growth-engine")),
   );
 }
 
@@ -167,7 +167,7 @@ export function adsPlatformFromItems(items: string[] | undefined): "meta" | "goo
   if (!items) return undefined;
   if (items.some((k) => k.startsWith("ads-both"))) return "both";
   if (items.some((k) => k.startsWith("ads-google"))) return "google";
-  if (items.some((k) => k.startsWith("ads-pack") || k.startsWith("ads-meta") || k.startsWith("ads-starter")))
+  if (items.some((k) => k.startsWith("ads-pack") || k.startsWith("ads-meta") || (k.startsWith("ads-starter") || k.startsWith("growth-engine"))))
     return "meta";
   return undefined;
 }
@@ -181,7 +181,7 @@ export const ADS_MIN_MONTHLY_BUDGET_STARTER = 750;
 /** Minimum client ad spend for this client's pack: C$750 for the Starter
  *  test, C$2,500 for both channels, else C$1,500. */
 export function adsMinMonthlyBudget(client: Client): number {
-  if ((client.items || []).some((k) => k.startsWith("ads-starter"))) return ADS_MIN_MONTHLY_BUDGET_STARTER;
+  if ((client.items || []).some((k) => (k.startsWith("ads-starter") || k.startsWith("growth-engine")))) return ADS_MIN_MONTHLY_BUDGET_STARTER;
   return client.ads?.platform === "both" || adsPlatformFromItems(client.items) === "both"
     ? ADS_MIN_MONTHLY_BUDGET_BOTH
     : ADS_MIN_MONTHLY_BUDGET;
@@ -321,6 +321,7 @@ export async function saveClient(kv: KVNamespace, client: Client): Promise<void>
 export async function createClient(
   kv: KVNamespace,
   init: {
+    id?: string;
     email: string;
     name?: string;
     business?: string;
@@ -335,7 +336,7 @@ export async function createClient(
 ): Promise<Client> {
   const now = Date.now();
   const client: Client = {
-    id: "cl_" + randomHex(12),
+    id: init.id || "cl_" + randomHex(12),
     createdAt: now,
     updatedAt: now,
     email: init.email.trim().toLowerCase(),

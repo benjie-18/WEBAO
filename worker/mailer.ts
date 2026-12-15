@@ -13,6 +13,7 @@ export interface ClientEmail {
   to: string;
   subject: string;
   text: string;
+  html?: string;
 }
 
 export const INBOX_ADDRESS = "webao.ca@gmail.com";
@@ -61,6 +62,8 @@ export function buildInboxEmail(mail: InboxEmail): string {
     `To: ${INBOX_ADDRESS}`,
     ...(mail.replyTo ? [`Reply-To: ${headerSafe(mail.replyTo)}`] : []),
     `Subject: ${encodeHeader(mail.subject)}`,
+    `Message-ID: <${crypto.randomUUID()}@webao.ca>`,
+    `Date: ${new Date().toUTCString()}`,
     "MIME-Version: 1.0",
     "Content-Type: text/plain; charset=UTF-8",
     "Content-Transfer-Encoding: base64",
@@ -115,6 +118,7 @@ export async function sendClientEmail(
         sender: "Webao <start@webao.ca>",
         subject: mail.subject,
         text_body: mail.text,
+        ...(mail.html ? {html_body:mail.html} : {}),
       }),
     });
     if (!res.ok) {

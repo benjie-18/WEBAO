@@ -16,6 +16,7 @@ test('buildInboxEmail: plain-ASCII headers pass through untouched', () => {
   assert.match(raw, /^From: "WEBAO" <start@webao\.ca>\r\n/);
   assert.ok(raw.includes(`To: ${INBOX_ADDRESS}`));
   assert.ok(raw.includes('Subject: Build ready for review: Pat Plumbing'));
+  assert.match(raw, /^Message-ID: <[a-f0-9-]{36}@webao[.]ca>$/m);
   assert.ok(raw.includes('MIME-Version: 1.0'));
   assert.ok(raw.includes('Content-Type: text/plain; charset=UTF-8'));
   assert.ok(!raw.includes('Reply-To:'));

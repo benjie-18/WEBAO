@@ -29,7 +29,8 @@ export interface CartItem {
   type: "plan" | "bundle" | "addon";
 }
 
-export type CartInterval = "month" | "year" | "one-time";
+import {type CartInterval} from "./cart-key";
+export type {CartInterval} from "./cart-key";
 
 /** Interval, in the order shown in the guide's cart keys. */
 export const CART_INTERVALS: CartInterval[] = ["month", "year", "one-time"];
@@ -47,9 +48,7 @@ export interface CartStorage {
 }
 
 /** Cart key for a product on an interval: `${product}-${interval}`. */
-export function cartKey(product: string, interval: CartInterval): string {
-  return `${product}-${interval}`;
-}
+export {cartKey} from "./cart-key";
 
 /** True when the interval is billed repeatedly (monthly or yearly). */
 export function isRecurring(interval: CartInterval): boolean {

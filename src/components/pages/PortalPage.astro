@@ -16,15 +16,15 @@ const copy = fr
   ? {
       eyebrow: "Portail client",
       title: "Votre portail client",
-      intro: "C'est ici que vous donnez le coup d'envoi à votre site, puis que vous suivez sa conception.",
+      intro: "Vos services, vos achats et vos projets au même endroit.",
       loading: "Chargement…",
       signinTitle: "Accédez à votre portail",
-      signinBody: "Entrez l'adresse courriel de votre commande. Nous vous enverrons un lien d'accès valide 30 minutes, sans mot de passe.",
+      signinBody: "Utilisez le courriel de votre commande.",
       emailLabel: "Courriel de la commande",
       emailButton: "Recevoir mon lien d'accès",
       sending: "Envoi…",
       sent: "C'est envoyé. Vérifiez votre boîte courriel et cliquez le lien pour ouvrir votre portail.",
-      signinHelp: "Vous venez de payer ? Le bouton sur la page de confirmation de paiement vous connecte directement.",
+      signinHelp: "Première commande? Votre courriel de confirmation contient un lien et un code unique.",
       signOut: "Se déconnecter",
       adminBanner: "Vous voyez ce portail en tant qu'administrateur (vue client).",
       adminExit: "Quitter la vue client",
@@ -124,15 +124,15 @@ const copy = fr
   : {
       eyebrow: "Client portal",
       title: "Your client portal",
-      intro: "This is where you kick off your website, then follow its build.",
+      intro: "Your services, purchases and project updates in one place.",
       loading: "Loading…",
       signinTitle: "Open your portal",
-      signinBody: "Enter the email address from your order. We will send you a sign-in link, valid for 30 minutes, no password needed.",
+      signinBody: "Use the email from checkout.",
       emailLabel: "Order email",
       emailButton: "Email me a sign-in link",
       sending: "Sending…",
       sent: "Sent. Check your inbox and click the link to open your portal.",
-      signinHelp: "Just paid? The button on your payment confirmation page signs you in directly.",
+      signinHelp: "First order? Check your confirmation email for your setup link or one-time code.",
       signOut: "Sign out",
       adminBanner: "You are viewing this portal as an admin (client view).",
       adminExit: "Exit client view",
@@ -247,13 +247,17 @@ const supportHref = fr ? "/fr/soutien" : "/support";
       <div data-portal-signin hidden style="border:1px solid var(--line); border-radius:16px; padding:24px; background: var(--card-bg); max-width: 560px;">
         <h2 style="font-size:17px; letter-spacing:-0.01em; margin:0 0 8px;">{copy.signinTitle}</h2>
         <p class="prose" style="font-size:14px; margin:0 0 16px;">{copy.signinBody}</p>
-        <form data-portal-signin-form style="display:grid; gap:12px;">
-          <label style="display:grid; gap:6px; font-size:14px; font-weight:600;">
-            {copy.emailLabel}
-            <input type="email" required data-portal-email autocomplete="email" style="padding:11px 12px; border-radius:10px; border:1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size:15px;" />
-          </label>
-          <button type="submit" class="btn btn--primary" data-portal-signin-btn>{copy.emailButton}</button>
-          <p class="prose" data-portal-signin-status style="font-size:14px; margin:0;" role="status"></p>
+        <form class="account-form" data-portal-signin-form method="post">
+          <label data-email-row>{copy.emailLabel}<input type="email" required data-portal-email autocomplete="username" /></label>
+          <label data-code-row hidden>{fr?"Code unique à 8 chiffres":"8-digit code"}<input inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" data-code /></label>
+          <label><span data-pass-label>{fr?"Mot de passe":"Password"}</span><input type="password" required maxlength="256" data-password autocomplete="current-password" /></label>
+          <label data-repeat-row hidden>{fr?"Confirmer le mot de passe":"Confirm new password"}<input type="password" autocomplete="new-password" data-repeat /></label>
+          <label class="show-password"><input type="checkbox" data-show-password />{fr?"Afficher le mot de passe":"Show password"}</label>
+          <button type="submit" class="btn btn--primary" data-portal-signin-btn>{fr?"Connexion":"Sign in"}</button>
+          <p class="prose" data-portal-signin-status role="status"></p>
+          <button type="button" class="ac-link" data-reset>{fr?"Créer ou réinitialiser mon mot de passe":"Set up or reset my password"}</button>
+          <button type="button" class="ac-link" data-use-code>{fr?"J’ai un code":"I have a one-time code"}</button>
+          <button type="button" class="ac-link" data-magic>{copy.emailButton}</button>
         </form>
         <p class="prose" style="font-size:13px; margin:16px 0 0; color: var(--muted);">{copy.signinHelp}</p>
         <div style="margin-top:16px;">
@@ -280,6 +284,8 @@ const supportHref = fr ? "/fr/soutien" : "/support";
         </div>
         <p class="prose" data-portal-notice hidden style="font-size:14px; margin:14px 0 0; font-weight:600;" role="status"></p>
 
+        <div data-account></div>
+        <div data-site-project>
         <ol data-portal-stages aria-label={copy.progressLabel} style="list-style:none; display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; padding:0; margin:20px 0 0;">
           {["onboarding", "build", "review", "live"].map((stage) => (
             <li data-portal-stage={stage} style="border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:13px; font-weight:600; background: var(--card-bg); opacity:.55;">
@@ -385,6 +391,7 @@ const supportHref = fr ? "/fr/soutien" : "/support";
           </p>
         </div>
 
+        </div>
         <div data-portal-ads hidden style="margin-top:20px; border:1px solid var(--line); border-radius:16px; padding:24px; background: var(--card-bg);">
           <h2 style="font-size:17px; letter-spacing:-0.01em; margin:0 0 8px;">{copy.adsTitle}</h2>
           <p class="prose" data-portal-ads-statusline style="font-size:14px; font-weight:650; margin:0 0 6px;"></p>
@@ -433,7 +440,8 @@ const supportHref = fr ? "/fr/soutien" : "/support";
           <div data-portal-ads-leads style="display:grid; gap:10px;"></div>
         </div>
 
-                <div data-portal-help style="margin-top:20px; border:1px solid var(--line); border-radius:16px; padding:24px; background: var(--card-bg);">
+                <div data-recommendations></div>
+        <div data-portal-help style="margin-top:20px; border:1px solid var(--line); border-radius:16px; padding:24px; background: var(--card-bg);">
           <h2 style="font-size:17px; letter-spacing:-0.01em; margin:0 0 8px;">{copy.helpTitle}</h2>
           <p class="prose" style="font-size:14px; margin:0 0 16px;">{copy.helpBody}</p>
           <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
@@ -599,6 +607,8 @@ const supportHref = fr ? "/fr/soutien" : "/support";
 
     function render(client) {
       current = client;
+      q("[data-site-project]").hidden=client.hasWebsite===false;
+      if(client.services)commerce(client);
       var identity = root.querySelector("[data-portal-identity]");
       // No business name yet (before the form is filled in) means the
       // email would print twice: "a@b.ca · a@b.ca".
@@ -716,39 +726,143 @@ const supportHref = fr ? "/fr/soutien" : "/support";
       });
     }
 
-    // Entry paths: #t=<token> from the email link, ?claim=<cs_id> from checkout.
-    var hashMatch = /#t=([a-f0-9]+)/.exec(location.hash || "");
-    var claim = new URLSearchParams(location.search).get("claim");
-    if (hashMatch) {
-      history.replaceState(null, "", location.pathname);
-      api("/api/portal/exchange", { method: "POST", body: JSON.stringify({ token: hashMatch[1] }) }).then(function (r) {
-        if (r.data.ok) loadMe();
-        else show("signin");
-      });
-    } else if (claim) {
-      history.replaceState(null, "", location.pathname);
-      api("/api/portal/claim", { method: "POST", body: JSON.stringify({ sessionId: claim }) }).then(function (r) {
-        if (r.data.ok) loadMe();
-        else show("signin");
-      });
-    } else {
-      loadMe();
+    var current=null, fr=document.documentElement.lang.startsWith("fr");
+    function tr(en,frText){return fr?frText:en}
+    function q(sel){return root.querySelector(sel)}
+    function post(path,body){return api("/api/portal/"+path,{method:"POST",body:JSON.stringify(body)})}
+    var signinForm=q("[data-portal-signin-form]"),email=q("[data-portal-email]"),pass=q("[data-password]"),repeat=q("[data-repeat]"),code=q("[data-code]"),statusText=q("[data-portal-signin-status]"),submit=q("[data-portal-signin-btn]");
+    var setup=new URLSearchParams(location.hash.slice(1)).get("setup"),setting=false;
+    function mode(on){
+      setting=on;
+      if(!on)setup=null;
+      q("[data-email-row]").hidden=email.disabled=!!setup;
+      q("[data-code-row]").hidden=code.disabled=!on||!!setup;
+      code.required=on&&!setup;
+      q("[data-repeat-row]").hidden=repeat.disabled=!on;
+      repeat.required=on;
+      pass.minLength=on?12:1;
+      pass.autocomplete=on?"new-password":"current-password";
+      pass.value=repeat.value=code.value=statusText.textContent="";
+      pass.type=repeat.type="password";q("[data-show-password]").checked=false;
+      q("[data-pass-label]").textContent=on?tr("New password · 12 characters minimum","Nouveau mot de passe · 12 caractères minimum"):tr("Password","Mot de passe");
+      q("[data-use-code]").textContent=on?tr("Back to sign in","Retour à la connexion"):tr("I have a one-time code","J’ai un code");
+      q("[data-reset]").hidden=!!setup;
+      q("[data-magic]").hidden=on;
+      submit.textContent=on?tr("Save & open my portal","Enregistrer et ouvrir le portail"):tr("Sign in","Connexion");
     }
-
-    var signinForm = root.querySelector("[data-portal-signin-form]");
-    signinForm.addEventListener("submit", function (e) {
+    q("[data-show-password]").onchange=function(){pass.type=repeat.type=this.checked?"text":"password"};
+    q("[data-use-code]").onclick=function(){mode(!setting);(email.value&&setting?code:email).focus()};
+    async function sendAccess(magic){
+      if(!email.reportValidity())return;
+      statusText.textContent=msg("[data-portal-msg-sending]");
+      var r=await post(magic?"request-link":"password/request",{email:email.value});
+      if(!magic&&r.data.ok){mode(true);code.focus()}
+      statusText.textContent=r.data.ok?tr("If you have an account, check your inbox and spam folder.","Si vous avez un compte, vérifiez vos courriels et vos indésirables."):tr("Please try again later.","Réessayez plus tard.");
+    }
+    q("[data-reset]").onclick=function(){sendAccess(false)};
+    q("[data-magic]").onclick=function(){sendAccess(true)};
+    signinForm.onsubmit=async function(e){
       e.preventDefault();
-      var status = root.querySelector("[data-portal-signin-status]");
-      var btn = root.querySelector("[data-portal-signin-btn]");
-      var email = root.querySelector("[data-portal-email]").value;
-      btn.disabled = true;
-      status.textContent = msg("[data-portal-msg-sending]");
-      api("/api/portal/request-link", { method: "POST", body: JSON.stringify({ email: email }) }).then(function (r) {
-        btn.disabled = false;
-        status.textContent = r.data.ok ? msg("[data-portal-msg-sent]") : (r.data.error || msg("[data-portal-msg-generic]"));
-      });
-    });
+      if(setting&&pass.value!==repeat.value){statusText.textContent=tr("Passwords must match.","Les mots de passe doivent correspondre.");return}
+      submit.disabled=true;
+      var r=await post(setting?"password/complete":"login",{email:email.value,password:pass.value,code:code.value,token:setup});
+      submit.disabled=false;
+      if(r.data.ok){mode(false);await loadMe()}
+      else statusText.textContent=r.status===429?tr("Too many attempts. Try later.","Trop de tentatives. Réessayez plus tard."):setting?tr("Invalid or expired code. Request a new one.","Code expiré ou invalide. Demandez un autre code."):tr("Check your email and password or reset your password.","Vérifiez vos identifiants ou réinitialisez votre mot de passe.");
+    };
+    mode(!!setup);
+    var hashMatch=/#t=([a-f0-9]+)/.exec(location.hash||"");
+    if(setup||hashMatch||location.search.includes("claim="))history.replaceState(null,"",location.pathname);
+    if(setup){show("signin");pass.focus()}
+    else if(hashMatch)post("exchange",{token:hashMatch[1]}).then(function(r){if(r.data.ok)loadMe();else{show("signin");statusText.textContent=tr("Request a fresh link.","Demandez un nouveau lien.")}});
+    else loadMe();
 
+    var account=q("[data-account]"),snapshot="";
+    function date(t){return new Date(t).toLocaleDateString(fr?"fr-CA":"en-CA",{dateStyle:"medium"})}
+    function money(n,c){return new Intl.NumberFormat(fr?"fr-CA":"en-CA",{style:"currency",currency:c||"CAD"}).format(n/100)}
+    function term(t){return t==="month"?tr("/mo","/mois"):t==="year"?tr("/yr","/an"):tr(" one-time"," une fois")}
+    function add(parent,tag,text,cls){
+      var el=document.createElement(tag);el.textContent=text||"";if(cls)el.className=cls;parent.appendChild(el);return el
+    }
+    function commerce(c){
+      var key=JSON.stringify([c.services,c.offers,c.history,c.viaAdmin,c.hasPassword]);
+      q("[data-site-project]").hidden=c.hasWebsite===false;
+      if(snapshot===key)return;
+      snapshot=key;
+      var expanded=account.querySelector("details[open]");
+      account.replaceChildren();
+      var head=add(account,"div","","ac-row");
+      add(head,"h2",tr("My services","Mes services"));
+      if(!c.viaAdmin){
+        var change=add(head,"button",c.hasPassword?tr("Reset password","Réinitialiser le mot de passe"):tr("Set a password","Créer un mot de passe"),"ac-link");
+        change.onclick=async function(){change.disabled=true;var r=await post("password/request",{email:c.email});change.textContent=r.data.ok?tr("Check your inbox","Vérifiez vos courriels"):tr("Try again later","Réessayez plus tard");change.disabled=false};
+      }
+      var grid=add(account,"div","","ac-grid");
+      (c.services||[]).forEach(function(s){
+        var box=add(grid,"div","","ac-card");
+        add(box,"small",s.legacy?tr("Previously recorded","Déjà enregistré"):s.manual?tr("Added by WEBAO","Ajouté par WEBAO"):s.term==="onetime"?tr("One-time purchase","Achat unique"):s.status==="past_due"?tr("Payment due","Paiement dû"):s.term==="month"?tr("Monthly","Mensuel"):tr("Annual","Annuel"));
+        add(box,"h3",s.title);
+        if(typeof s.amount==="number")add(box,"strong",money(s.amount,s.currency)+(s.term==="onetime"?"":term(s.term)));
+        if(s.detail)add(box,"p",s.detail);
+        if(s.includes.length)add(box,"p",tr("Includes ","Comprend ")+s.includes.join(" · "));
+        if(s.until||s.expires)add(box,"p",(s.ending||s.expires?tr("Ends ","Fin le "):tr("Next renewal ","Renouvellement le "))+date(s.until||s.expires));
+        else if(s.created)add(box,"p",date(s.created));
+      });
+      if(!grid.children.length)add(grid,"p",tr("No services to show yet. Need help with an order? Contact support below.","Aucun service à afficher. Une question? Contactez le soutien ci-dessous."));
+      var historyBox=add(account,"details","","ac-history");
+      historyBox.open=!!expanded;
+      add(historyBox,"summary",tr("Orders & billing","Commandes et facturation")+" ("+(c.history||[]).length+")");
+      if(!c.history.length)add(historyBox,"p",tr("Older invoices are available through support.","Pour vos anciennes factures, contactez le soutien."));
+      c.history.forEach(function(o){
+        var row=add(historyBox,"div","","ac-order");
+        add(row,"small",date(o.created));add(row,"strong",money(o.total,o.currency));
+        add(row,"p",o.lines.map(function(l){return l.title+(l.quantity>1?" × "+l.quantity:"")}).join(" · "));
+        if(o.lines.some(function(l){return l.discount||l.tax}))add(row,"p",o.lines.map(function(l){return [(l.discount?tr("Discount ","Rabais ")+money(l.discount,o.currency):""),(l.tax?tr("Tax ","Taxes ")+money(l.tax,o.currency):"")].filter(Boolean).join(" · ")}).filter(Boolean).join(" · "));
+        if(o.refunded)add(row,"p",tr("Refunded ","Remboursé ")+money(o.refunded,o.currency));
+        if(o.status==="canceled")add(row,"p",tr("Subscription ended","Abonnement résilié"));
+        if(/^https:\/\/([a-z]+\.)?stripe\.com\//.test(o.receipt)){var a=add(row,"a",tr("Payment details ↗","Détails du paiement ↗"),"ac-link");a.href=o.receipt;a.target="_blank";a.rel="noopener"}
+      });
+      var target=q("[data-recommendations]");target.replaceChildren();
+      if(!c.offers.length)return;
+      add(target,"h2",tr("Recommended for you","Nos suggestions pour vous"));
+      var picks=add(target,"div","","ac-grid");
+      c.offers.forEach(function(o){
+        var box=add(picks,"div","","ac-card ac-pick");
+        if(o.id.startsWith("of_"))add(box,"small",tr("Private offer","Offre privée"));
+        add(box,"h3",o.title);add(box,"p",o.detail);
+        if(o.expires)add(box,"small",tr("Until ","Jusqu’au ")+date(o.expires));
+        add(box,"strong",money(o.cents)+term(o.term));
+        if(c.viaAdmin)return;
+        var buy=add(box,"button",tr("Review & pay →","Vérifier et payer →"),"btn btn--primary");
+        var dismiss=add(box,"button",tr("Not now","Pas maintenant"),"ac-link");
+        var feedback=add(box,"p");feedback.setAttribute("role","status");
+        async function act(action){
+          buy.disabled=dismiss.disabled=true;
+          var r=await post("offer",{action:action,id:o.id});
+          if(r.data.url){location.assign(r.data.url);return}
+          if(r.data.ok){refresh();return}
+          buy.disabled=dismiss.disabled=false;
+          feedback.textContent=tr("Unavailable right now. Please contact support.","Indisponible pour le moment. Contactez le soutien.");
+        }
+        buy.onclick=function(){act("buy")};dismiss.onclick=function(){act("dismiss")};
+      });
+    }
+    async function refresh(){
+      if(!current||document.hidden||!root.isConnected)return;
+      var previous=current,r=await api("/api/portal/me");
+      if(current!==previous||!root.isConnected)return;
+      if(r.status===401){current=null;show("signin")}
+      else if(r.data.client){
+        if(previous.email!==r.data.client.email||previous.viaAdmin!==r.data.client.viaAdmin){location.reload();return}
+        if(!!previous.ads!==!!r.data.client.ads||previous.stage!==r.data.client.stage||previous.billingStatus!==r.data.client.billingStatus){
+          if(!root.querySelector("form[data-edited]")){render(r.data.client);return}
+        }
+        commerce(r.data.client);
+      }
+    }
+    app.addEventListener("input",function(event){if(event.target.form)event.target.form.dataset.edited="1"});
+    var timer=setInterval(function(){if(!root.isConnected){clearInterval(timer);window.removeEventListener("focus",refresh)}else refresh()},25000);
+    window.addEventListener("focus",refresh);
     function renderAdsLeads(leads) {
       var wrap = root.querySelector("[data-portal-ads-leads]");
       wrap.textContent = "";
@@ -927,6 +1041,7 @@ const supportHref = fr ? "/fr/soutien" : "/support";
       api("/api/portal/logout", { method: "POST", body: "{}" }).then(function (r) {
         if (!r.data.ok) return;
         current = null;
+        mode(false);email.value="";snapshot="";account.replaceChildren();q("[data-recommendations]").replaceChildren();
         show("signin");
       });
     });
@@ -1035,3 +1150,28 @@ const supportHref = fr ? "/fr/soutien" : "/support";
     document.addEventListener("astro:page-load", initPortal);
   }
 </script>
+<style is:global>
+[data-portal-root] [hidden]{display:none!important}
+.account-form{display:grid;gap:15px}
+.account-form label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.account-form input:not([type=checkbox]){width:100%;padding:13px;border:1px solid var(--line-strong);border-radius:10px;background:var(--paper);color:var(--ink);font-size:16px}
+.account-form .show-password,.ac-row{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.ac-link{color:var(--ink);border:0;background:none;cursor:pointer;text-decoration:underline;text-underline-offset:4px;font:inherit;font-size:14px;padding:5px}
+.ac-row{justify-content:space-between}
+[data-account],[data-recommendations]{margin:28px 0}
+[data-account] h2,[data-recommendations] h2{font-size:1.38rem;letter-spacing:-.03em;margin:0}
+.ac-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px;margin:14px 0}
+.ac-card,.ac-history{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--card-bg);overflow-wrap:anywhere}
+.ac-card{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.ac-card h3,.ac-card p,.ac-order p{margin:0}
+.ac-card small,.ac-order small{letter-spacing:.06em;font-size:11px;font-weight:650;text-transform:uppercase}
+.ac-card p,.ac-history p{font-size:14px;color:var(--muted);line-height:1.5}
+.ac-history summary{cursor:pointer;font-weight:650}
+.ac-order{padding-top:14px;border-top:1px solid var(--line);margin-top:14px}
+.ac-order strong{float:right}
+.ac-pick{background:linear-gradient(150deg,color-mix(in srgb,var(--ink) 5%,transparent),transparent),var(--card-bg)}
+.ac-pick strong{margin-top:auto}
+.ac-pick button{width:100%}
+.ac-card p:empty{display:none}
+[data-portal-identity]{overflow-wrap:anywhere}
+</style>

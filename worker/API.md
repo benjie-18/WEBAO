@@ -186,7 +186,7 @@ completed marker (TTL 30 days) after successful handling, which answers
 retries still work.
 
 Handled events: `checkout.session.completed` (create or enrich the client
-record at stage `onboarding`, items from the session's `metadata[items]`, plus
+record at stage `onboarding`, items from Stripe line items with metadata for variants, plus
 a best-effort inbox notification from start@webao.ca), `invoice.paid`,
 `invoice.payment_failed`, `customer.subscription.updated` and
 `customer.subscription.deleted` (mirror billing status onto the client),
@@ -201,16 +201,18 @@ unknown customers and unknown event types are acknowledged as no-ops.
 
 ## Client portal (cookie session)
 
-Sign-in is passwordless. `POST /api/portal/request-link` `{ email }` mails a
+The [operator guide](../docs/client-portal-release.md) covers setup, migration and staff controls.
+`POST /api/portal/login` takes email and password. `POST /api/portal/password/request` takes email and returns a generic response. `POST /api/portal/password/complete` takes a password of 12–256 characters with either a setup token or email and eight-digit code. The two proofs expire together after 15 minutes or five attempts. Completion invalidates other sessions.
+`POST /api/portal/offer` takes an assigned or recommended id and action buy or dismiss. The server selects the product, amount and client.
+`GET /api/admin/account` provides sales metrics. Add ?client=cl_… for a single account. Authenticated POST actions include create (without client), offer, grant, publish, pause, revoke, hide-auto, restore, invite, signout, sync, import and retry.
+
+An email link remains available. `POST /api/portal/request-link` `{ email }` mails a
 one-time link (30 min, single use) through SMTP2GO and always answers
 `{ ok: true }` for unknown emails (no enumeration); the link lands on
 `/portal#t=<token>` and the page trades it at `POST /api/portal/exchange` for
-a session cookie (`webao_portal`, HttpOnly, 30 days, `portal-session:<tok>`).
-`POST /api/portal/claim` `{ sessionId }` is the post-checkout bootstrap: the
-Stripe session is verified server-side and a paid session whose customer or
-email resolves to a client signs the browser in, no email needed.
-`GET /api/portal/me` returns the client's own view (stage, billing, items,
-onboarding). `POST /api/portal/onboarding` saves onboarding answers; the
+a secure HttpOnly session cookie for 30 days. The Worker stores its digest in PORTAL_DB.
+`POST /api/portal/claim` takes a sessionId and verifies payment with Stripe. The response provides an order summary once available. It never starts a session.
+`GET /api/portal/me` includes services, history, offers, password setup status and the existing project data. `POST /api/portal/onboarding` saves onboarding answers; the
 first save that completes the required fields (business, contact, phone,
 services, service area, domain choice + value) stamps `onboardingCompletedAt`,
 advances stage `onboarding` → `build` and notifies the inbox. When the
@@ -219,7 +221,7 @@ client, the save still succeeds but the response carries
 `domainConflict: true` and the client's domain is unchanged.
 `POST /api/portal/logout` drops the session. Client-facing mail needs the
 `SMTP2GO_API_KEY` secret (the `send_email` binding can only reach the WEBAO
-inbox); a new-client welcome email is sent from the Stripe webhook on the
+inbox); an order confirmation with setup or portal access is sent from the Stripe webhook on the
 same channel.
 
 `POST /api/portal/review` `{ decision: "approved" | "changes", note? }` is
@@ -524,7 +526,7 @@ and revokes all other admin tokens (the caller stays logged in).
 | `abandoned:<sessionId>` | abandoned checkout record (status pending/emailed/converted/stale) |
 | `abandoned:index` | JSON array of abandoned keys, newest-first, cap 500 (follow-up sweep reads `abandoned:` keys directly, not the index) |
 | `dispute:<dispute_id>` | dispute record (amount, reason, evidence due date) |
-| `portal-session:<tok>` | portal session (TTL 30 days) |
+| `portal-session:<tok>` | legacy portal session without PORTAL_DB |
 | `portal-login:<tok>` | portal login token (TTL 30 min) |
 | `domain:<host>` | client key for a mapped hostname |
 | `build:<clientId>:<buildId>` | build record (files, QA results, published flag); `build:<clientId>:latest` points at the newest |

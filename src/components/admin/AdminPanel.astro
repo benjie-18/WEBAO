@@ -246,8 +246,19 @@ const a = t.admin;
       data-panel="clients" class="admin-panel" hidden
     >
       <div class="admin-controls">
+        <button type="button" class="admin-ghost-btn" data-new-client>{locale==="fr"?"＋ Ajouter un client":"＋ Add client"}</button>
+        <button type="button" class="admin-ghost-btn" data-refresh-clients>{locale==="fr"?"Actualiser":"Refresh"}</button>
         <button type="button" class="admin-ghost-btn" data-clients-create-test>{a.clients.createTest}</button>
       </div>
+      <form class="ac-edit" data-new-form hidden>
+        <label>{locale==="fr"?"Entreprise":"Business"}<input name="business" maxlength="120" required /></label>
+        <label>{locale==="fr"?"Courriel du client":"Client email"}<input name="email" type="email" maxlength="200" required /></label>
+        <label>{locale==="fr"?"Langue":"Language"}<select name="lang"><option value="en" selected={locale==="en"}>English</option><option value="fr" selected={locale==="fr"}>Français</option></select></label>
+        <button type="submit" class="admin-ghost-btn">{locale==="fr"?"Créer sans envoyer de courriel":"Create without emailing"}</button>
+      </form>
+      <div data-account-stats></div>
+      <input type="search" data-account-search placeholder={locale==="fr"?"Filtrer les clients affichés":"Filter loaded clients by name or email"} aria-label={locale==="fr"?"Rechercher":"Search clients"}/>
+      <button type="button" class="admin-ghost-btn" data-lookup>{locale==="fr"?"Rechercher par courriel exact":"Look up exact email across all clients"}</button>
       <div class="admin-forms-list" data-clients-list></div>
       <div class="admin-center">
         <button type="button" class="admin-ghost-btn" data-clients-more hidden>{a.clients.loadMore}</button>
@@ -614,4 +625,20 @@ const a = t.admin;
   @media (min-width: 721px) {
     .admin-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
   }
+</style>
+<style is:global>
+.ac-manager,.ac-metrics>div{background:var(--paper);padding:16px;border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}
+.ac-manager [hidden],[data-new-form][hidden],#admin-root [data-client-id][hidden]{display:none!important}
+.ac-line,.ac-metrics{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.ac-metrics>div{flex:1 1 130px}
+.ac-metrics strong{display:block;font-size:22px}
+.ac-manager summary,[data-account-stats] summary{cursor:pointer;font-weight:600;margin:15px 0}
+.ac-edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;padding:18px;border:1px solid var(--line-strong);border-radius:12px}
+.ac-edit label{display:grid;gap:6px;font-size:14px}
+.ac-edit :is(input,select,textarea),[data-account-search]{min-width:0;width:100%;padding:11px;color:var(--ink);background:var(--card-bg);border:1px solid var(--line-strong);border-radius:10px;font-size:16px}
+[data-account-search]{margin:10px 0 20px}
+.ac-edit h4,.ac-wide{grid-column:1/-1}
+.ac-record{padding:10px 0;border-top:1px solid var(--line)}
+.ac-manager h4{margin:16px 0 6px}
+.ac-manager p{font-size:14px;margin:5px 0 12px}
 </style>

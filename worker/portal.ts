@@ -1,20 +1,6 @@
-// Client portal API: passwordless sign-in, onboarding form, nudges.
-//
-// Sign-in has two bootstrap paths:
-//  1. Magic link: the client enters their email, we mail a one-time link
-//     (POST /api/portal/request-link -> /portal#t=<token> ->
-//     POST /api/portal/exchange). Mail goes through SMTP2GO (see mailer.ts);
-//     the send_email binding cannot address clients.
-//  2. Checkout claim: right after paying, the success page hands us the
-//     Stripe checkout session id (POST /api/portal/claim); we verify it
-//     against Stripe and sign the browser in. No email dependency, so the
-//     portal works before SMTP2GO_API_KEY is configured.
-//
-// A session is a random token in KV (portal-session:<tok>, 30 days) carried
-// by an HttpOnly cookie. The onboarding POST saves the client's answers;
-// the first time the form is complete the client advances from stage
-// "onboarding" to "build" and the inbox is notified.
-//
+import {dashboard,website} from "./commerce";
+import {first,rows} from "./ledger";
+import {sha256Hex} from "./util";
 // Nudges (POST /api/internal/onboarding-nudges, shared-secret Bearer auth).
 // Clients who have not finished onboarding get a reminder on day 2 and
 // day 5; on day 7 the inbox is notified (escalation) instead of a third
@@ -24,10 +10,11 @@ import { getJson, putJson, deleteKey } from "./kv";
 import { throttle } from "./auth";
 import {
   CLIENTS_INDEX,
+  adsPlatformFromItems,
   adsMinMonthlyBudget,
   adsOnboardingComplete,
   findClientByEmail,
-  findClientByCustomer,
+
   getClient,
   hasAdsPack,
   normalizeDomain,
@@ -72,22 +59,29 @@ function readSessionToken(req: Request): string | null {
   return null;
 }
 
-async function clientForSession(req: Request, env: Env): Promise<Client | null> {
+export async function clientForSession(req: Request, env: Env): Promise<Client | null> {
   const token = readSessionToken(req);
   if (!token) return null;
+  if(env.PORTAL_DB){
+    const session=await first(env,"SELECT client FROM sessions WHERE token=? AND expires>?",await sha256Hex(token),Date.now())
+    return session?getClient(env.WEBAO_KV,session.client):null
+  }
   const session = await getJson<{ clientId: string }>(env.WEBAO_KV, "portal-session:" + token);
   if (!session?.clientId) return null;
   return getClient(env.WEBAO_KV, session.clientId);
 }
 
-async function startSession(
+export async function startSession(
   env: Env,
   client: Client,
-  opts?: { viaAdmin?: boolean; ttlSeconds?: number },
+  opts?: { credential?:string; viaAdmin?: boolean; ttlSeconds?: number },
 ): Promise<Response> {
   const token = randomHex(32);
   const ttl = opts?.ttlSeconds ?? SESSION_TTL;
-  await putJson(
+  if(env.PORTAL_DB){
+    const result=await first(env,"INSERT INTO sessions SELECT ?,?,?,? WHERE ? IS NULL OR EXISTS(SELECT 1 FROM credentials WHERE client=? AND digest=?) RETURNING client",await sha256Hex(token),client.id,opts?.viaAdmin?1:0,Date.now()+ttl*1000,opts?.credential??null,client.id,opts?.credential??null)
+    if(!result)return err("Please sign in again",401)
+  }else await putJson(
     env.WEBAO_KV,
     "portal-session:" + token,
     { clientId: client.id, createdAt: Date.now(), ...(opts?.viaAdmin ? { viaAdmin: true } : {}) },
@@ -112,6 +106,7 @@ export async function startAdminViewSession(env: Env, client: Client): Promise<R
 export async function sessionViaAdmin(req: Request, env: Env): Promise<boolean> {
   const token = readSessionToken(req);
   if (!token) return false;
+  if(env.PORTAL_DB)return !!await first(env,"SELECT 1 FROM sessions WHERE token=? AND admin=1 AND expires>?",await sha256Hex(token),Date.now())
   const session = await getJson<{ viaAdmin?: boolean }>(env.WEBAO_KV, "portal-session:" + token);
   return session?.viaAdmin === true;
 }
@@ -166,14 +161,15 @@ export async function handlePortalRequestLink(req: Request, env: Env): Promise<R
   // the mail simply never goes out. That promise holds even when the mailer
   // is unconfigured or a send fails: those paths used to answer 503/502 for
   // known emails only, leaking exactly which addresses are clients.
-  if (!client) return json({ ok: true });
+  if (!client||client.email!==email) return json({ ok: true });
   if (!env.SMTP2GO_API_KEY) {
     console.error("portal: sign-in link requested but mail is not configured");
     return json({ ok: true });
   }
 
   const token = randomHex(24);
-  await putJson(env.WEBAO_KV, "portal-login:" + token, { clientId: client.id }, LOGIN_TTL);
+  if(env.PORTAL_DB)await rows(env,"INSERT INTO sessions VALUES(?,?,-1,?)","link:"+await sha256Hex(token),client.id,Date.now()+LOGIN_TTL*1000)
+  else await putJson(env.WEBAO_KV, "portal-login:" + token, { clientId: client.id }, LOGIN_TTL);
   const fr = client.lang === "fr";
   const link = `https://webao.ca${fr ? "/fr/portail" : "/portal"}#t=${token}`;
   const sent = await sendClientEmail(env, {
@@ -204,7 +200,8 @@ export async function handlePortalRequestLink(req: Request, env: Env): Promise<R
         ].join("\n"),
   });
   if (!sent) {
-    await deleteKey(env.WEBAO_KV, "portal-login:" + token);
+    if(env.PORTAL_DB)await rows(env,"DELETE FROM sessions WHERE token=?","link:"+await sha256Hex(token))
+    else await deleteKey(env.WEBAO_KV, "portal-login:" + token);
     // Same ok:true as the unknown-email path: a send failure must not
     // reveal that this address is a client. The failure is logged above.
     return json({ ok: true });
@@ -224,19 +221,15 @@ export async function handlePortalExchange(req: Request, env: Env): Promise<Resp
   }
   const token = clampStr(body.token, 100).trim();
   if (!/^[a-f0-9]{32,}$/.test(token)) return err("Invalid or expired link", 401);
-  const record = await getJson<{ clientId: string }>(env.WEBAO_KV, "portal-login:" + token);
+  const record = env.PORTAL_DB?await first(env,"DELETE FROM sessions WHERE token=? AND expires>? RETURNING client AS clientId","link:"+await sha256Hex(token),Date.now()):await getJson<{ clientId: string }>(env.WEBAO_KV, "portal-login:" + token);
   if (!record?.clientId) return err("Invalid or expired link", 401);
-  await deleteKey(env.WEBAO_KV, "portal-login:" + token);
+  if(!env.PORTAL_DB)await deleteKey(env.WEBAO_KV, "portal-login:" + token);
   const client = await getClient(env.WEBAO_KV, record.clientId);
   if (!client) return err("Invalid or expired link", 401);
   return startSession(env, client);
 }
 
-/**
- * POST /api/portal/claim { sessionId } — sign in from the checkout success
- * page. The Stripe session is verified server-side; only a paid session
- * whose customer resolves to a client record signs anyone in.
- */
+// Payment status only. A checkout does not prove inbox ownership.
 export async function handlePortalClaim(req: Request, env: PortalEnv): Promise<Response> {
   const denied = await gate(req, env, "portal-claim", 10);
   if (denied) return denied;
@@ -270,22 +263,19 @@ export async function handlePortalClaim(req: Request, env: PortalEnv): Promise<R
   // accepted a merely "complete" session with payment unpaid, which would
   // sign a browser into the portal before any money moved (reachable today
   // only if an async payment method is ever enabled in Stripe).
-  if (session.payment_status !== "paid") {
+  if (session.payment_status !== "paid" && session.payment_status!=="no_payment_required") {
     return err("That checkout is not complete", 403);
   }
-  let client: Client | null = null;
-  if (session.customer) client = await findClientByCustomer(env.WEBAO_KV, session.customer);
-  const email = (session.customer_details?.email || session.customer_email || "").toLowerCase();
-  if (!client && email) client = await findClientByEmail(env.WEBAO_KV, email);
-  if (!client) return err("No client account matches that checkout", 404);
-  return startSession(env, client);
+  const order=env.PORTAL_DB?await first(env,"SELECT total,currency,lines FROM orders WHERE id=?",sessionId):null
+  return json({ok:true,ready:!!order,lines:order?JSON.parse(order.lines).map((l:{title:string})=>l.title):[],total:order?.total,currency:order?.currency})
 }
 
 /** POST /api/portal/logout — drop the session. */
 export async function handlePortalLogout(req: Request, env: Env): Promise<Response> {
   if (!originAllowed(req, true, env)) return err("Forbidden origin", 403);
   const token = readSessionToken(req);
-  if (token) await deleteKey(env.WEBAO_KV, "portal-session:" + token);
+  if(token&&env.PORTAL_DB)await rows(env,"DELETE FROM sessions WHERE token=?",await sha256Hex(token))
+  else if (token) await deleteKey(env.WEBAO_KV, "portal-session:" + token);
   return json({ ok: true }, 200, { "Set-Cookie": sessionCookie("", 0) });
 }
 
@@ -302,6 +292,15 @@ export async function handlePortalMe(req: Request, env: Env): Promise<Response> 
   if (client.stage === "live") {
     const stats = await tenantViews(env.WEBAO_KV, client.id, monthKey(Date.now()));
     view.siteViewsThisMonth = stats.views;
+  }
+  if(env.PORTAL_DB){
+    const account=await dashboard(env,client)
+    Object.assign(view,account)
+    if(account.history.length){
+      const plans=account.services.filter(s=>s.term==="month"||s.term==="year")
+      view.billingStatus=plans.some(s=>s.status==="past_due")?"past_due":plans.length?"active":account.services.some(s=>s.term==="onetime")?"one-time":client.billingStatus
+    }
+    client.items=account.services.map(s=>s.key)
   }
   if (hasAdsPack(client)) {
     view.ads = {
@@ -325,6 +324,7 @@ export async function handlePortalReview(req: Request, env: Env): Promise<Respon
   if (!originAllowed(req, true, env)) return err("Forbidden origin", 403);
   const client = await clientForSession(req, env);
   if (!client) return err("Not signed in", 401);
+  if(env.PORTAL_DB&&!(await dashboard(env,client)).hasWebsite)return err("Website service required",409)
   if (client.stage !== "review") return err("Nothing is in review right now", 409);
   let body: { decision?: unknown; note?: unknown };
   try {
@@ -402,6 +402,7 @@ export async function handlePortalOnboarding(req: Request, env: Env): Promise<Re
   if (!originAllowed(req, true, env)) return err("Forbidden origin", 403);
   const client = await clientForSession(req, env);
   if (!client) return err("Not signed in", 401);
+  if(env.PORTAL_DB&&!(await dashboard(env,client)).hasWebsite)return err("Website service required",409)
   let body: Record<string, unknown>;
   try {
     body = (await readJson(req)) as Record<string, unknown>;
@@ -503,7 +504,8 @@ export async function handlePortalAdsOnboarding(req: Request, env: Env): Promise
   if (!originAllowed(req, true, env)) return err("Forbidden origin", 403);
   const client = await clientForSession(req, env);
   if (!client) return err("Not signed in", 401);
-  if (!hasAdsPack(client)) return err("No Ads Pack on this account", 409);
+  const entitled=env.PORTAL_DB?{...client,items:(await dashboard(env,client)).services.map(s=>s.key)}:client
+  if (!hasAdsPack(entitled)) return err("No Ads Pack on this account", 409);
   let body: Record<string, unknown>;
   try {
     body = (await readJson(req)) as Record<string, unknown>;
@@ -511,7 +513,7 @@ export async function handlePortalAdsOnboarding(req: Request, env: Env): Promise
     return err((e as Error).message);
   }
   if (!client.ads) {
-    client.ads = { status: "onboarding", platform: "meta", updatedAt: Date.now() };
+    client.ads = { status: "onboarding", platform: adsPlatformFromItems(entitled.items)||"meta", updatedAt: Date.now() };
   }
   const data: AdsOnboarding = { ...(client.ads.onboarding || {}) };
   for (const [field, limit] of Object.entries(ADS_TEXT_LIMITS)) {
@@ -542,7 +544,7 @@ export async function handlePortalAdsOnboarding(req: Request, env: Env): Promise
   }
   client.ads.onboarding = data;
   client.ads.updatedAt = Date.now();
-  const firstComplete = adsOnboardingComplete(client) && !client.ads.onboardingCompletedAt;
+  const firstComplete = adsOnboardingComplete({...client,items:entitled.items}) && !client.ads.onboardingCompletedAt;
   if (firstComplete) {
     client.ads.onboardingCompletedAt = Date.now();
     if (client.ads.status === "onboarding") client.ads.status = "setup";
@@ -561,8 +563,8 @@ export async function handlePortalAdsOnboarding(req: Request, env: Env): Promise
     ads: {
       status: client.ads.status,
       onboarding: client.ads.onboarding,
-      complete: adsOnboardingComplete(client),
-      minBudget: adsMinMonthlyBudget(client),
+      complete: adsOnboardingComplete({...client,items:entitled.items}),
+      minBudget: adsMinMonthlyBudget({...client,items:entitled.items}),
     },
   });
 }
@@ -578,6 +580,7 @@ export async function handlePortalAdsLeadOutcome(req: Request, env: Env): Promis
   } catch (e) {
     return err((e as Error).message);
   }
+  if(env.PORTAL_DB&&!hasAdsPack({...client,items:(await dashboard(env,client)).services.map(s=>s.key)}))return err("Ads service required",409)
   const leadId = typeof body.leadId === "string" ? body.leadId : "";
   // Only the two real outcomes plus "" (the portal's explicit "clear"
   // button) are accepted. A malformed or missing outcome used to
@@ -622,6 +625,7 @@ export async function handleOnboardingNudges(req: Request, env: Env): Promise<Re
     // is not in anymore. (past_due clients still get nudged: their order
     // stands while payment is retried.)
     if (!client || client.test || client.stage !== "onboarding" || client.onboardingCompletedAt || client.billingStatus === "canceled") continue;
+    if(client.source==="manual"||client.items.length&&!website(client.items))continue;
     const ageDays = Math.floor((now - client.createdAt) / DAY_MS);
     if (ageDays >= 7 && !client.nudgesEscalatedAt) {
       client.nudgesEscalatedAt = now;

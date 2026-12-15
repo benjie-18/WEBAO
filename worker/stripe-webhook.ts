@@ -1,3 +1,6 @@
+import {billingEvent,checkoutLines,recordOrder} from "./commerce";
+import {first} from "./ledger";
+import {getClient} from "./clients";
 // Stripe webhook: payment events become client records.
 //
 // POST /api/stripe/webhook — registered in the Stripe dashboard, signed with
@@ -157,11 +160,13 @@ async function onCheckoutCompleted(
 ): Promise<void> {
   const s = event.data.object;
   const details = (s.customer_details || {}) as Record<string, unknown>;
-  const email = (str(details.email) || str(s.customer_email)).trim().toLowerCase();
+  let email = (str(details.email) || str(s.customer_email)).trim().toLowerCase();
   const customerId = str(s.customer);
   const subscriptionId = str(s.subscription);
   const metadata = (s.metadata || {}) as Record<string, unknown>;
-  const items = str(metadata.items)
+  if(env.PORTAL_DB && await first(env,"SELECT 1 FROM orders WHERE id=?",str(s.id)))return
+  const lines=env.PORTAL_DB?await checkoutLines(env,s):[]
+  const items:string[] = lines.length?lines.map(l=>l.key):str(metadata.items)
     .split(",")
     .map((k) => k.trim())
     .filter(Boolean);
@@ -173,7 +178,23 @@ async function onCheckoutCompleted(
     return;
   }
 
-  const existing = await resolveClient(kv, customerId, email);
+  let existing = await resolveClient(kv, customerId, email);
+  let id:string|undefined
+  if(env.PORTAL_DB){
+    if(!email&&existing)email=existing.email
+    if(!EMAIL_RE.test(email))throw Error("Missing purchase email")
+    if(existing && email && existing.email!==email)throw Error("Customer email needs review")
+    if(metadata.client && metadata.client!==existing?.id)throw Error("Offer account mismatch")
+    const identity=await first(env,"INSERT INTO identities VALUES(?,?) ON CONFLICT(email) DO UPDATE SET email=excluded.email RETURNING client",email,existing?.id||"cl_"+randomHex(12))
+    id=identity.client as string
+    if(existing&&existing.id!==id)throw Error("Identity needs review")
+    if(!existing)existing=await getClient(kv,id)
+    if(existing&&existing.email!==email)throw Error("Identity email mismatch")
+    if(customerId){
+      const owner=await first(env,"INSERT INTO customers VALUES(?,?) ON CONFLICT(customer) DO UPDATE SET customer=excluded.customer RETURNING client",customerId,id)
+      if(owner.client!==id)throw Error("Stripe customer conflict")
+    }
+  }
   if (!existing) {
     if (!EMAIL_RE.test(email)) {
       console.error("stripe webhook: checkout session with unusable email", event.id);
@@ -185,6 +206,7 @@ async function onCheckoutCompleted(
     // got an English site and English mail regardless of checkout locale.
     const lang = str(metadata.lang) === "fr" ? "fr" : "en";
     const client = await createClient(kv, {
+      id,
       email,
       name,
       items,
@@ -196,8 +218,9 @@ async function onCheckoutCompleted(
     client.lastCheckoutAt = at;
     ensureAdsState(client);
     await saveClient(kv, client);
+    if(env.PORTAL_DB&&!await recordOrder(env,client,s,lines,at))return
     await notifyNewClient(env, client);
-    await sendWelcomeEmail(env, client);
+    if(!env.PORTAL_DB)await sendWelcomeEmail(env, client);
     if (isStandaloneTouchup(items, subscriptionId)) {
       await issueTouchupCode(env, client, customerId);
     }
@@ -213,6 +236,7 @@ async function onCheckoutCompleted(
   // the language of this purchase; an existing language is never flipped
   // by a later checkout in another locale.
   if (!existing.lang) existing.lang = str(metadata.lang) === "fr" ? "fr" : "en";
+  if(existing.test){existing.items=[];existing.ads=undefined}
   mergeItems(existing, items);
   if (existing.test) existing.test = undefined; // a real purchase graduates a test record
   ensureAdsState(existing);
@@ -221,6 +245,7 @@ async function onCheckoutCompleted(
     existing.billingStatus = "active";
   }
   await saveClient(kv, existing);
+  if(env.PORTAL_DB&&!await recordOrder(env,existing,s,lines,at))return
   if (isStandaloneTouchup(items, subscriptionId)) {
     await issueTouchupCode(env, existing, customerId);
   }
@@ -302,7 +327,7 @@ async function onSubscription(
 async function onCheckoutExpired(kv: KVNamespace, event: StripeEvent): Promise<void> {
   const s = event.data.object;
   const details = (s.customer_details || {}) as Record<string, unknown>;
-  const email = (str(details.email) || str(s.customer_email)).trim().toLowerCase();
+  let email = (str(details.email) || str(s.customer_email)).trim().toLowerCase();
   if (!EMAIL_RE.test(email)) return; // nobody to follow up with
   const metadata = (s.metadata || {}) as Record<string, unknown>;
   const items = str(metadata.items)
@@ -661,8 +686,24 @@ export async function handleStripeWebhook(req: Request, env: Env): Promise<Respo
   }
   await putJson(kv, dedupeKey, { type: event.type, at: Date.now(), processing: true }, CLAIM_TTL_SEC);
 
+  if(env.PORTAL_DB){
+    await billingEvent(env,event.type,event.data.object,event.created*1000)
+    const customer=str(event.data.object.customer)
+    if(customer&&event.type.startsWith("customer.subscription.")){
+      const owner=await first(env,"SELECT client FROM customers WHERE customer=?",customer)
+      if(owner){
+        const profile=await getClient(kv,owner.client)
+        if(profile?.stripeCustomerId!==customer){
+          await putJson(kv,dedupeKey,{type:event.type,at:Date.now()},EVENT_TTL_SEC)
+          return json({ok:true,received:true})
+        }
+      }
+    }
+  }
   switch (event.type) {
+    case "checkout.session.async_payment_succeeded":
     case "checkout.session.completed":
+      if((env.PORTAL_DB||event.data.object.payment_status)&&event.data.object.payment_status!=="paid"&&event.data.object.payment_status!=="no_payment_required")break;
       await onCheckoutCompleted(kv, env, event);
       break;
     case "invoice.paid":

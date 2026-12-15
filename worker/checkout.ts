@@ -32,8 +32,9 @@ const PLAN_PRODUCTS = new Set(["launch", "grow", "scale"]);
 const TOUCHUP_COUPON_ID = "WEBAOFIXIT15";
 
 /** Display names for the products the cart rules can mention. */
-const PRODUCT_NAMES: Record<string, string> = {
+export const PRODUCT_NAMES: Record<string, string> = {
   launch: "Launch",
+  "gbp-revamp":"Google Business Profile", "website-touchup":"Website touchup", ecommerce:"Online store", blog:"Blog",email:"Business email",extrapage:"Extra page",priority:"Priority support",
   grow: "Grow",
   scale: "Scale",
   quotephoto: "Quote Photo Upload",
@@ -98,7 +99,7 @@ function conflictError(conflict: CartConflict): string {
   }
 }
 
-type Env = {
+type CheckoutEnv = {
   STRIPE_SECRET_KEY?: string;
   /** "1" on the test worker: checkout is disabled. */
   TEST_MODE?: string;
@@ -206,7 +207,7 @@ export function intervalOf(key: string): LineInterval {
 }
 
 
-export async function handleCheckoutSession(req: Request, env: Env): Promise<Response> {
+export async function handleCheckoutSession(req: Request, env: CheckoutEnv, account?: {id:string;email:string;customer?:string;owned:string[]}): Promise<Response> {
   if (!originAllowed(req, true, env)) return err("Forbidden origin", 403);
   if (isTestMode(env)) return err("Checkout is disabled on the test site", 503);
 
@@ -282,6 +283,15 @@ export async function handleCheckoutSession(req: Request, env: Env): Promise<Res
     return err(conflictError(conflicts[0]), 400);
   }
 
+  const linked=account&&account.email===body.email?.trim().toLowerCase()?account:null
+  if(linked){
+    const current=linked.owned.map(product=>({product,type:PLAN_PRODUCTS.has(product)?"plan" as const:"addon" as const,interval:"month" as const}))
+    const adding=toRuleItems(lineItems).filter(i=>i.interval!=="one-time").map(i=>({...i,interval:"month" as const}))
+    if(adding.some(i=>linked.owned.includes(i.product))||findConflicts([...current,...adding]).some(rule=>rule.products.some(p=>adding.some(i=>i.product===p)))){
+      return err(body.locale==="fr"?"Un de ces services est déjà inclus ou incompatible. Consultez votre portail.":"A service is already included or conflicts with your plan. Check My services in the portal.",409)
+    }
+  }
+
   const recurring = lineItems.filter((item) => item.interval !== "one-time");
 
   if (
@@ -346,7 +356,9 @@ export async function handleCheckoutSession(req: Request, env: Env): Promise<Res
   params.append("expand[]", "line_items");
 
   params.set("return_url", `${origin}${returnPath}?session_id={CHECKOUT_SESSION_ID}`);
-  if (body.email) params.set("customer_email", body.email);
+  if(linked)params.set("metadata[client]",linked.id)
+  if(linked?.customer)params.set("customer",linked.customer)
+  else if (body.email) params.set("customer_email", body.email);
   const reference = body.business || body.name;
   if (reference) {
     // Store for reference in the Stripe dashboard (subscription_data only

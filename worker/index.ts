@@ -1,3 +1,7 @@
+import {offerAction} from "./offers";
+import {maintenance,dashboard,product} from "./commerce";
+import {password} from "./password";
+export {PortalLedger} from "./ledger";
 // WEBAO worker entry: JSON API under /api/*, static-asset fallthrough otherwise.
 // The site itself is a static Astro build (dist/client); this handler preserves
 // its behavior exactly and only intercepts /api/* requests.
@@ -10,6 +14,7 @@ import { handleAdmin } from "./admin";
 import { handleCheckoutSession } from "./checkout";
 import { handleStripeWebhook } from "./stripe-webhook";
 import {
+  clientForSession,sessionViaAdmin,
   handleOnboardingNudges,
   handlePortalClaim,
   handlePortalExchange,
@@ -44,11 +49,19 @@ async function routeApi(req: Request, env: Env): Promise<Response> {
   if (p === "/api/audit/report" && req.method === "POST") return handleAuditReport(req, env);
   if (p.startsWith("/api/audit/") && p.endsWith("/full") && req.method === "POST") return handleAuditFull(req, env, p);
   if (p.startsWith("/api/audit/") && req.method === "GET") return handleAuditGet(req, env, p);
-  if (p === "/api/checkout/session" && req.method === "POST") return handleCheckoutSession(req, env);
+  if (p === "/api/checkout/session" && req.method === "POST"){
+    if(await sessionViaAdmin(req,env))return json({ok:false,error:"Exit client view before checkout"},403)
+    const client=env.PORTAL_DB?await clientForSession(req,env):null
+    if(!client)return handleCheckoutSession(req,env)
+    const owned=(await dashboard(env,client)).services.map(s=>product(s.key))
+    return handleCheckoutSession(req,env,{id:client.id,email:client.email,customer:client.stripeCustomerId,owned:[...new Set(owned)]})
+  }
   if (p === "/api/stripe/webhook" && req.method === "POST") return handleStripeWebhook(req, env);
+  if(req.method==="POST" && /^\/api\/portal\/(login|password\/(request|complete))$/.test(p))return password(req,env,p.slice(12))
   if (p === "/api/portal/request-link" && req.method === "POST") return handlePortalRequestLink(req, env);
   if (p === "/api/portal/exchange" && req.method === "POST") return handlePortalExchange(req, env);
   if (p === "/api/portal/claim" && req.method === "POST") return handlePortalClaim(req, env);
+  if (p==="/api/portal/offer" && req.method==="POST")return offerAction(req,env)
   if (p === "/api/portal/me" && req.method === "GET") return handlePortalMe(req, env);
   if (p === "/api/portal/onboarding" && req.method === "POST") return handlePortalOnboarding(req, env);
   if (p === "/api/portal/review" && req.method === "POST") return handlePortalReview(req, env);
@@ -201,6 +214,7 @@ async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): P
 }
 
 export default {
+  async scheduled(_event:unknown,env:Env){await maintenance(env)},
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const res = await handleFetch(request, env, ctx);
     if (!isTestMode(env)) return res;

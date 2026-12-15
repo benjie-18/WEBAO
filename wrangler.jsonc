@@ -20,6 +20,9 @@
       "destination_address": "webao.ca@gmail.com"
     }
   ],
+  "durable_objects": { "bindings": [{ "name": "PORTAL_DB", "class_name": "PortalLedger" }] },
+  "migrations": [{ "tag": "portal-v1", "new_sqlite_classes": ["PortalLedger"] }],
+  "triggers": {"crons":["*/10 * * * *"]},
   "main": "worker/index.ts",
   "name": "webao",
   "observability": {
@@ -28,6 +31,8 @@
   "env": {
     "test": {
       "name": "webao-test",
+      "durable_objects": { "bindings": [{ "name": "PORTAL_DB", "class_name": "PortalLedger" }] },
+      "triggers": {"crons":[]},
       "routes": [{ "pattern": "test.webao.ca/*", "zone_name": "webao.ca" }],
       "vars": { "TEST_MODE": "1" },
       "kv_namespaces": [

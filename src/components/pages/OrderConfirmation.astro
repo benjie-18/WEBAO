@@ -1,0 +1,47 @@
+---
+const {fr}=Astro.props
+---
+<section class="section" data-confirmation>
+  <div class="shell" style="max-width:620px">
+    <div class="eyebrow">WEBAO · {fr?'Commande':'Order'}</div>
+    <h1 class="display" style="font-size:clamp(2rem,5vw,3.2rem);margin:16px 0">{fr?'Merci !':'Thank you!'}</h1>
+    <p class="prose" role="status" id="success-copy">{fr?'Consultez votre portail pour vérifier votre commande.':'Check your portal for order details.'}</p>
+    <div id="order-summary" hidden></div>
+    <h2>{fr?'Votre portail client':'Your client portal'}</h2>
+    <p class="prose">{fr?'Première commande? Votre courriel de confirmation contient un lien et un code unique pour créer votre mot de passe. Vous avez déjà un compte? Connectez-vous avec le même courriel.':'First order? Use the link or one-time code in your confirmation email to set your password. Already a client? Sign in with your checkout email.'}</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px">
+      <a class="btn btn--primary" href={fr?'/fr/portail':'/portal'}>{fr?'Ouvrir mon portail':'Open my portal'} →</a>
+      <a class="btn btn--ghost" href={fr?'/fr/soutien':'/support'}>{fr?'Soutien':'Get help'}</a>
+    </div>
+  </div>
+</section>
+<style>
+ #order-summary{padding:20px;margin:22px 0;border-radius:16px;background:var(--card-bg);border:1px solid var(--line);line-height:1.9;white-space:pre-line;overflow-wrap:anywhere}
+ h2{margin:24px 0 8px;font-size:1.35rem}
+</style>
+<script is:inline data-astro-rerun>
+(async function(){
+ const params=new URLSearchParams(location.search),sid=params.get("session_id");
+ if(!/^cs_[A-Za-z0-9_]+$/.test(sid||""))return;
+ history.replaceState(null,"",location.pathname);
+ const fr=document.documentElement.lang.startsWith("fr"),copy=document.getElementById("success-copy"),summary=document.getElementById("order-summary");
+ copy.textContent=fr?"Vérification du paiement…":"Confirming your payment…";
+ for(let i=0;i<7&&copy.isConnected;i++){
+   try{
+    const r=await fetch("/api/portal/claim",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sessionId:sid})});
+    const data=await r.json();
+    if(data.ok&&data.ready){
+      copy.textContent=fr?"Votre paiement est confirmé.":"Your payment is confirmed.";
+      summary.textContent=data.lines.join("\n")+"\n"+(fr?"Total payé":"Total paid")+" · "+new Intl.NumberFormat(fr?"fr-CA":"en-CA",{style:"currency",currency:data.currency}).format(data.total/100);
+      summary.hidden=false;
+      if(!params.has("portal")){
+        try{localStorage.removeItem("webao_cart_v1");window.dispatchEvent(new Event("storage"))}catch{}
+      }
+      return;
+    }
+   }catch{}
+   await new Promise(resolve=>setTimeout(resolve,4000));
+ }
+ copy.textContent=fr?"Confirmation en attente. Ne payez pas à nouveau. Vérifiez vos courriels ou contactez le soutien.":"Still processing. Please don’t pay again. Check your email or contact support.";
+})();
+</script>

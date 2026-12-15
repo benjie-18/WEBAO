@@ -1,8 +1,10 @@
+import {manage} from "./offers";
 // Admin API: login, stats, form submissions, config, password change.
 // Every route below (except /api/admin/login) requires a valid Bearer token.
 
 import { getJson, putJson, deleteKey, listAllKeys } from "./kv";
 import {
+  AUTH_KEY,DEFAULT_PASSWORD_HASH,
   getSettings,
   setPasswordHash,
   verifyPassword,
@@ -66,6 +68,12 @@ export async function handleAdmin(req: Request, env: Env, url: URL): Promise<Res
   const kv = env.WEBAO_KV;
   const path = url.pathname;
 
+  // A production portal must never accept the documented bootstrap credential,
+  // including during transient KV failures. Apply the same policy to alternate Worker hostnames.
+  if(env.PORTAL_DB&&(path==="/api/admin/login"||req.headers.has("authorization"))){
+    const auth=await getJson<{passwordHash:string}>(kv,AUTH_KEY)
+    if(!auth?.passwordHash||auth.passwordHash===DEFAULT_PASSWORD_HASH)return err("Configure a unique admin password before using the portal",503)
+  }
   // --- Public: login (heavily throttled) ---
   if (path === "/api/admin/login" && req.method === "POST") {
     if (!originAllowed(req, true, env)) return err("Forbidden origin", 403);
@@ -90,6 +98,7 @@ export async function handleAdmin(req: Request, env: Env, url: URL): Promise<Res
   // GETs: Bearer is the auth; only enforce origin when headers are present.
   if (req.method === "GET" && !originAllowed(req, false, env)) return err("Forbidden origin", 403);
 
+  if(path==="/api/admin/account" && ["GET","POST"].includes(req.method))return manage(req,env,url)
   if (path === "/api/admin/stats" && req.method === "GET") return handleStats(kv, url);
   if (path === "/api/admin/visitors" && req.method === "GET") return handleVisitorsList(kv, url);
   if (path === "/api/admin/forms" && req.method === "GET") return handleFormsList(kv, url);
@@ -662,6 +671,12 @@ function clientSummary(client: Client, build?: BuildState) {
 
 /** GET /api/admin/clients?limit=50&cursor=0 — newest first. */
 async function handleClientsList(kv: KVNamespace, url: URL): Promise<Response> {
+  const email=url.searchParams.get("email")?.trim().toLowerCase()
+  if(email){
+    const c=await findClientByEmail(kv,email)
+    const items=c?.email===email?[clientSummary(c,await getBuildState(kv,c.id))]:[]
+    return json({ok:true,items,abandoned:[],nextCursor:null})
+  }
   const rawLimit = parseInt(url.searchParams.get("limit") || "50", 10);
   const limit = Math.min(Math.max(isNaN(rawLimit) ? 50 : rawLimit, 1), 100);
   const rawCursor = parseInt(url.searchParams.get("cursor") || "0", 10);

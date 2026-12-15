@@ -173,6 +173,10 @@ then closes the last gap with its own eased approach.
 - Inspect/tune live: `__wiDebug.state()`, `__wiDebug.config`,
   `__wiDebug.forceTimeScale(0.4)` (slow motion), `__wiDebug.skipToInvite()`.
 
+## Client portal
+
+See the [release and operator guide](docs/client-portal-release.md) before deployment. It covers the required admin credential, Worker migration, Stripe event subscriptions, email configuration, history import and staff workflows. The earlier [inventory](docs/client-portal-plan.md) records the design proposal at commit 458eb66. The implementation uses a SQLite Durable Object for transactional storage.
+
 ## Cart and checkout
 
 The pricing page feeds a client-side cart; the purchase is a two-step funnel:
@@ -185,8 +189,8 @@ The pricing page feeds a client-side cart; the purchase is a two-step funnel:
    WEBAO site). Valid details are stored in `sessionStorage` (`webao-checkout`),
    the owner is notified through `/api/forms/submit` (`form: "pricing"`), and
    the visitor moves on.
-2. `/checkout` (`/fr/checkout`) — **payment.** The only page that creates a
-   Stripe session. It requires both a cart and stored details: an empty cart
+2. `/checkout` (`/fr/checkout`) — **payment.** Creates the public cart’s embedded Stripe session. Signed-in
+   private offers open their own hosted Stripe session. It requires both a cart and stored details: an empty cart
    shows a link to pricing, missing details send the visitor back to `/start`.
    Stripe.js is loaded on demand, the embedded checkout is unmounted on
    `astro:before-swap`, and a cart change while the page is open rebuilds the
