@@ -36,6 +36,10 @@ test('built site serves static pages and KV-only images through the custom Worke
       'node_modules/wrangler/bin/wrangler.js', 'kv', 'key', 'put', 'config:auth', auth,
       '--binding', 'WEBAO_KV', '--local', '--config', 'wrangler.jsonc', '--persist-to', persistTo,
     ], { stdio: 'pipe', timeout: 20000 });
+    execFileSync(process.execPath, [
+      'node_modules/wrangler/bin/wrangler.js', 'd1', 'execute', 'PORTAL_DB',
+      '--file', 'migrations/0001_portal.sql', '--local', '--config', 'wrangler.jsonc', '--persist-to', persistTo,
+    ], { stdio: 'pipe', timeout: 20000 });
     server = await unstable_dev('worker/index.ts', {
       config: 'wrangler.jsonc', local: true, ip: '127.0.0.1', port: 0,
       persistTo, logLevel: 'error',

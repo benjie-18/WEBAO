@@ -34,6 +34,7 @@ export function accounts(root: HTMLElement, api: Call, esc: (v: unknown) => stri
         '<div class="ac-metrics">' +
         metrics.map(([k, v]) => `<div><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`).join("") +
         "</div>" +
+        (d.webhook ? "<p>Stripe webhook · " + esc(d.webhook.status) + " · " + date(d.webhook.checked) + "</p>" : "") +
         `<details><summary>${tr("Recent payments", "Paiements récents")}</summary>${d.latest.map((r: Row) => `<p>${date(r.created)} · <button class="admin-ghost-btn" data-find="${esc(r.email)}">${esc(r.email)}</button> · ${money(r.total)} · ${esc(r.mail)}</p>`).join("")}</details>`;
     } catch {
       totals.textContent = tr("Sales temporarily unavailable", "Ventes indisponibles");

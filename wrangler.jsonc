@@ -20,9 +20,11 @@
       "destination_address": "webao.ca@gmail.com"
     }
   ],
-  "durable_objects": { "bindings": [{ "name": "PORTAL_DB", "class_name": "PortalLedger" }] },
-  "migrations": [{ "tag": "portal-v1", "new_sqlite_classes": ["PortalLedger"] }],
-  "triggers": {"crons":["*/10 * * * *"]},
+  "triggers": {
+    "crons": [
+      "*/10 * * * *"
+    ]
+  },
   "main": "worker/index.ts",
   "name": "webao",
   "observability": {
@@ -31,16 +33,38 @@
   "env": {
     "test": {
       "name": "webao-test",
-      "durable_objects": { "bindings": [{ "name": "PORTAL_DB", "class_name": "PortalLedger" }] },
-      "triggers": {"crons":[]},
-      "routes": [{ "pattern": "test.webao.ca/*", "zone_name": "webao.ca" }],
-      "vars": { "TEST_MODE": "1" },
+      "triggers": {
+        "crons": []
+      },
+      "routes": [
+        {
+          "pattern": "test.webao.ca/*",
+          "zone_name": "webao.ca"
+        }
+      ],
+      "vars": {
+        "TEST_MODE": "1"
+      },
       "kv_namespaces": [
         {
           "binding": "WEBAO_KV",
           "id": "c5c9c6b80997418ab21e92f6d69dab5d"
         }
+      ],
+      "d1_databases": [
+        {
+          "binding": "PORTAL_DB",
+          "database_name": "webao-portal-test",
+          "database_id": "66e489f0-39aa-4dab-b83b-646674a17b78"
+        }
       ]
     }
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "PORTAL_DB",
+      "database_name": "webao-portal",
+      "database_id": "dc052138-6f9e-423a-b239-67df91b9f51b"
+    }
+  ]
 }

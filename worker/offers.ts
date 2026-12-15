@@ -46,7 +46,8 @@ export async function manage(req: Request, env: Env, url: URL) {
         `SELECT i.email,o.total,o.created,o.mail,o.offer FROM orders o JOIN identities i ON o.client=i.client WHERE currency='cad' ORDER BY created DESC LIMIT 15`,
       ],
     );
-    return json({ ok: true, ...stats[0], latest });
+    const webhook = await first(env,"SELECT status,checked FROM provider_status WHERE provider='stripe'");
+    return json({ ok: true, ...stats[0], latest, webhook });
   }
   const c = await getClient(env.WEBAO_KV, id);
   if (!c) return err("Client missing", 404);

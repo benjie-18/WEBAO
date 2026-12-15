@@ -63,7 +63,10 @@ declare module "cloudflare:email" {
 
 /** Worker bindings (see wrangler.jsonc). */
 interface Env {
-  PORTAL_DB?: { idFromName(name:string):unknown; get(id:unknown):Fetcher };
+  PORTAL_DB?: {
+    prepare(sql: string): PortalStatement;
+    batch(statements: PortalStatement[]): Promise<{results: Record<string, any>[]}[]>;
+  };
   WEBAO_KV: KVNamespace;
   ASSETS: Fetcher;
   EMAIL?: SendEmailBinding;
@@ -91,3 +94,5 @@ interface Env {
    */
   TEST_MODE?: string;
 }
+
+interface PortalStatement { bind(...values: (string | number | null)[]): PortalStatement }

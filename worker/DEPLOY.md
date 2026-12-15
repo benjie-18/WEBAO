@@ -29,7 +29,7 @@ Replace the placeholder in the `kv_namespaces` block:
 ]
 ```
 
-Read the [portal rollout checklist](../docs/client-portal-release.md) before deploying. Provision a unique admin credential in each environment. The SQLite migration is included in wrangler.jsonc.
+Read the [portal rollout checklist](../docs/client-portal-release.md) before deploying. Provision a unique admin credential in each environment. Apply migrations/0001_portal.sql to each D1 database before first use.
 
 ## 3. Build the site and deploy
 

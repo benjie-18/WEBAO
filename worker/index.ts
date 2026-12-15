@@ -1,7 +1,7 @@
+import {checkWebhook} from "./provider-status";
 import {offerAction} from "./offers";
 import {maintenance,dashboard,product} from "./commerce";
 import {password} from "./password";
-export {PortalLedger} from "./ledger";
 // WEBAO worker entry: JSON API under /api/*, static-asset fallthrough otherwise.
 // The site itself is a static Astro build (dist/client); this handler preserves
 // its behavior exactly and only intercepts /api/* requests.
@@ -160,7 +160,10 @@ async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): P
 
     if (url.pathname.startsWith("/api/")) {
       try {
-        return await routeApi(request, env);
+        const response = await routeApi(request, env);
+        if (response.ok && url.pathname === "/api/checkout/session" && ctx?.waitUntil)
+          ctx.waitUntil(checkWebhook(env));
+        return response;
       } catch (e) {
         if (e instanceof KvWriteError) {
           // Storage writes are unavailable (e.g. the daily KV write quota is
@@ -214,7 +217,7 @@ async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): P
 }
 
 export default {
-  async scheduled(_event:unknown,env:Env){await maintenance(env)},
+  async scheduled(_event:unknown,env:Env){await Promise.all([maintenance(env),checkWebhook(env)])},
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const res = await handleFetch(request, env, ctx);
     if (!isTestMode(env)) return res;

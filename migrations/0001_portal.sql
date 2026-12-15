@@ -1,0 +1,18 @@
+CREATE TABLE IF NOT EXISTS credentials(client TEXT PRIMARY KEY, salt TEXT, digest TEXT, changed INTEGER);
+CREATE TABLE IF NOT EXISTS challenges(client TEXT PRIMARY KEY, token TEXT UNIQUE, code TEXT, expires INTEGER, attempts INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, client TEXT, admin INTEGER, expires INTEGER);
+CREATE TABLE IF NOT EXISTS limits(bucket TEXT PRIMARY KEY, count INTEGER, expires INTEGER);
+CREATE TABLE IF NOT EXISTS customers(customer TEXT PRIMARY KEY,client TEXT);
+CREATE TABLE IF NOT EXISTS identities(email TEXT PRIMARY KEY,client TEXT UNIQUE);
+CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,client TEXT,created INTEGER,total INTEGER,currency TEXT,lines TEXT,subscription TEXT,payment TEXT,invoice TEXT,receipt TEXT,offer TEXT,mail TEXT,attempt INTEGER DEFAULT 0, retry INTEGER DEFAULT 0);
+CREATE INDEX IF NOT EXISTS by_client ON orders(client,created);
+CREATE TABLE IF NOT EXISTS subscriptions(id TEXT PRIMARY KEY,status TEXT,updated INTEGER,until INTEGER,ending INTEGER,products TEXT);
+CREATE TABLE IF NOT EXISTS invoices(id TEXT PRIMARY KEY,subscription TEXT,created INTEGER,total INTEGER,currency TEXT,receipt TEXT,payment TEXT);
+CREATE TABLE IF NOT EXISTS receipts(payment TEXT PRIMARY KEY,link TEXT);
+CREATE TABLE IF NOT EXISTS refunds(payment TEXT PRIMARY KEY,amount INTEGER);
+CREATE TABLE IF NOT EXISTS entries(id TEXT PRIMARY KEY,client TEXT,kind TEXT,title TEXT,detail TEXT,product TEXT,cents INTEGER,term TEXT,expires INTEGER,state TEXT,created INTEGER,session TEXT,hold INTEGER DEFAULT 0);
+CREATE INDEX IF NOT EXISTS entries_client ON entries(client);
+CREATE TABLE IF NOT EXISTS activity(id INTEGER PRIMARY KEY,client TEXT,at INTEGER,action TEXT,item TEXT);
+CREATE TABLE IF NOT EXISTS dismissed(client TEXT,offer TEXT,PRIMARY KEY(client,offer));
+CREATE TABLE IF NOT EXISTS locks(id TEXT PRIMARY KEY,until INTEGER);
+CREATE TABLE IF NOT EXISTS provider_status(provider TEXT PRIMARY KEY, checked INTEGER, status TEXT);

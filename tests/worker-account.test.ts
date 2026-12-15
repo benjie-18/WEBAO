@@ -3,7 +3,8 @@ import { createHmac, randomUUID } from "node:crypto";
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../worker/index";
-import { PortalLedger, first, rows } from "../worker/ledger";
+import { readFileSync } from "node:fs";
+import { first, rows } from "../worker/ledger";
 import { createClient, findClientByEmail } from "../worker/clients";
 import { dashboard, recordOrder, billingEvent, maintenance } from "../worker/commerce";
 import { startAdminViewSession, startSession } from "../worker/portal";
@@ -15,32 +16,28 @@ const email = "buyer@example.ca",
   password = "a long test passphrase";
 function fixture(t: any) {
   const db = new DatabaseSync(":memory:");
-  const ledger = new PortalLedger({
-    storage: {
-      sql: {
-        exec(sql, ...args) {
-          const result = db.prepare(sql).all(...args);
-          return { toArray: () => result };
-        },
+  db.exec(readFileSync(new URL("../migrations/0001_portal.sql", import.meta.url), "utf8"));
+  const { kv } = memoryKV();
+  const env = envOf(kv, {
+    PORTAL_DB: {
+      prepare(sql: string) {
+        const statement = db.prepare(sql);
+        const bind =
+          (...args: any[]) =>
+          () => ({ results: statement.all(...args) });
+        return Object.assign(bind(), { bind });
       },
-      transactionSync(fn) {
+      batch(queries: Array<() => unknown>) {
         db.exec("BEGIN");
         try {
-          const data = fn();
+          const results = queries.map((query) => query());
           db.exec("COMMIT");
-          return data;
+          return results;
         } catch (e) {
           db.exec("ROLLBACK");
           throw e;
         }
       },
-    },
-  });
-  const { kv } = memoryKV();
-  const env = envOf(kv, {
-    PORTAL_DB: {
-      idFromName: () => 1,
-      get: () => ({ fetch: (url: string, opts: RequestInit) => ledger.fetch(new Request(url, opts)) }),
     },
     SMTP2GO_API_KEY: "testing",
     STRIPE_SECRET_KEY: "testing",

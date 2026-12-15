@@ -175,7 +175,7 @@ then closes the last gap with its own eased approach.
 
 ## Client portal
 
-See the [release and operator guide](docs/client-portal-release.md) before deployment. It covers the required admin credential, Worker migration, Stripe event subscriptions, email configuration, history import and staff workflows. The earlier [inventory](docs/client-portal-plan.md) records the design proposal at commit 458eb66. The implementation uses a SQLite Durable Object for transactional storage.
+See the [release and operator guide](docs/client-portal-release.md) before deployment. It covers the required admin credential, Worker migration, Stripe event subscriptions, email configuration, history import and staff workflows. The earlier [inventory](docs/client-portal-plan.md) records the design proposal at commit 458eb66. The implementation uses Cloudflare D1 for transactional storage.
 
 ## Cart and checkout
 
