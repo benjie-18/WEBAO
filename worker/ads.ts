@@ -253,6 +253,7 @@ export async function handleAdsLeadIntake(req: Request, env: AdsEnv): Promise<Re
   const to = client.ads?.onboarding?.leadEmail || client.email;
   const fr = client.lang === "fr";
   const emailed = await sendClientEmail(env, {
+    purpose: "support",
     to,
     subject: fr ? `Nouveau prospect : ${lead.name}` : `New lead: ${lead.name}`,
     text: [
@@ -271,7 +272,7 @@ export async function handleAdsLeadIntake(req: Request, env: AdsEnv): Promise<Re
       .filter(Boolean)
       .join("\n"),
   });
-  await notifyInbox(env, `New ads lead: ${lead.name} (${client.business || client.email})`, [
+  await notifyInbox(env, "support", `New ads lead: ${lead.name} (${client.business || client.email})`, [
     `Client: ${client.business || ""} <${client.email}>`,
     `Lead: ${lead.name} ${lead.phone || ""} ${lead.email || ""}`,
     lead.service ? `Service: ${lead.service}` : "",
@@ -282,7 +283,7 @@ export async function handleAdsLeadIntake(req: Request, env: AdsEnv): Promise<Re
   // (the lead itself is already recorded and copied above, so nothing is
   // lost — but the owner should know the instant path failed).
   if (!emailed) {
-    await notifyInbox(env, `Ads lead email failed: ${lead.name} (${client.business || client.email})`, [
+    await notifyInbox(env, "support", `Ads lead email failed: ${lead.name} (${client.business || client.email})`, [
       `The instant lead email to ${to} did not go out. The lead is recorded`,
       `in the portal and copied above; check the mailer configuration.`,
     ]);

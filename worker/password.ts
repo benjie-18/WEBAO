@@ -1,6 +1,6 @@
 import { first, limit, rows, transact } from "./ledger";
 import { findClientByEmail, getClient, type Client } from "./clients";
-import { sendClientEmail } from "./mailer";
+import { sendClientEmail, senders } from "./mailer";
 import {
   clientIp,
   EMAIL_RE,
@@ -53,7 +53,10 @@ async function proof(env: Env, id: string, code: string) {
     ),
   );
 }
-export async function invite(env: Env, c: Client, summary = "") {
+export async function invite(env: Env, c: Client, order?: { summary: string; purpose: "start" | "billing" }) {
+  const summary = order?.summary ?? "";
+  const purpose = order?.purpose ?? "account";
+  const address = senders[purpose];
   if (!env.SMTP2GO_API_KEY || env.TEST_MODE === "1") return false;
   const fr = c.lang === "fr",
     url = "https://webao.ca" + (fr ? "/fr/portail/" : "/portal/");
@@ -93,7 +96,7 @@ export async function invite(env: Env, c: Client, summary = "") {
   }
   const escape = (input: string) =>
     input.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\n", "<br>");
-  const text = [summary, caption + " → " + href, instructions, "start@webao.ca"]
+  const text = [summary, caption + " → " + href, instructions, address]
     .filter(Boolean)
     .join("\n\n");
   const html =
@@ -107,8 +110,8 @@ export async function invite(env: Env, c: Client, summary = "") {
     caption +
     " →</a></p>" +
     escape(instructions) +
-    '<p><a href="mailto:start@webao.ca">start@webao.ca</a></p></div>';
-  return sendClientEmail(env, { to: c.email, subject: "WEBAO · " + subject, text, html });
+    `<p><a href="mailto:${address}">${address}</a></p></div>`;
+  return sendClientEmail(env, { purpose, to: c.email, subject: "WEBAO · " + subject, text, html });
 }
 export async function password(req: Request, env: Env, path: string) {
   if (!env.PORTAL_DB) return err("Account service unavailable", 503);
@@ -180,12 +183,13 @@ export async function password(req: Request, env: Env, path: string) {
   );
   if (!saved.length) return err("Expired code", 401);
   await sendClientEmail(env, {
+    purpose: "account",
     to: c.email,
     subject: "WEBAO · " + (c.lang === "fr" ? "Mot de passe modifié" : "Password changed"),
     text:
       c.lang === "fr"
-        ? "Votre mot de passe a été modifié. Besoin d’aide? start@webao.ca"
-        : "Your password was changed. Need help? start@webao.ca",
+        ? "Votre mot de passe a été modifié. Besoin d’aide? account@webao.ca"
+        : "Your password was changed. Need help? account@webao.ca",
   });
   return startSession(env, c, { credential: digest });
 }

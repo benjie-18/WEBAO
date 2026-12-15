@@ -304,7 +304,7 @@ test('round2 QA: sendClientEmail treats a 200 with succeeded: 0 as failure', asy
   );
   try {
     assert.equal(
-      await sendClientEmail({ SMTP2GO_API_KEY: 'test-key' }, { to: 'a@b.ca', subject: 'Hi', text: 'Hello' }),
+      await sendClientEmail({ SMTP2GO_API_KEY: 'test-key' }, { purpose: 'contact', to: 'a@b.ca', subject: 'Hi', text: 'Hello' }),
       false,
     );
   } finally {

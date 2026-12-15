@@ -46,9 +46,9 @@ test('buildInboxEmail: Reply-To is present only when given, and CRLF is stripped
     fromName: 'WEBAO',
     subject: 'Hi',
     body: 'x',
-    replyTo: 'start+ld_abc@webao.ca',
+    replyTo: 'contact+ld_abc@webao.ca',
   });
-  assert.ok(withReply.includes('Reply-To: start+ld_abc@webao.ca'));
+  assert.ok(withReply.includes('Reply-To: contact+ld_abc@webao.ca'));
 
   const injected = buildInboxEmail({
     from: 'start@webao.ca',
@@ -82,7 +82,7 @@ test('sendClientEmail sends from "Webao <start@webao.ca>"', async () => {
   try {
     const sent = await sendClientEmail(
       { SMTP2GO_API_KEY: 'test-key' },
-      { to: 'owner@example.com', subject: 'Hi', text: 'Hello' },
+      { purpose: 'start', to: 'owner@example.com', subject: 'Hi', text: 'Hello' },
     );
     assert.equal(sent, true);
     assert.equal(bodies.length, 1);
@@ -95,6 +95,6 @@ test('sendClientEmail sends from "Webao <start@webao.ca>"', async () => {
 });
 
 test('sendClientEmail is a no-op without the API key', async () => {
-  const sent = await sendClientEmail({}, { to: 'owner@example.com', subject: 'Hi', text: 'Hello' });
+  const sent = await sendClientEmail({}, { purpose: 'start', to: 'owner@example.com', subject: 'Hi', text: 'Hello' });
   assert.equal(sent, false);
 });

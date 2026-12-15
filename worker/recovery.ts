@@ -163,6 +163,7 @@ export async function handleAbandonedFollowups(req: Request, env: Env): Promise<
     }
     const mail = followupEmail(rec);
     const sent = await sendClientEmail(env, {
+      purpose: "start",
       to: rec.email,
       subject: mail.subject,
       text: mail.text,

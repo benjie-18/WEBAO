@@ -148,7 +148,12 @@ export async function deliver(env: Env, c: Client, id: string) {
       o.total / 100,
     ),
   ].join("\n");
-  const sent = await invite(env, c, summary);
+  // A delayed retry must keep the first checkout's welcome identity.
+  const initial = await first(env, "SELECT id FROM orders WHERE client=? ORDER BY rowid LIMIT 1", c.id);
+  const sent = await invite(env, c, {
+    summary,
+    purpose: !o.offer && initial?.id === id ? "start" : "billing",
+  });
   await rows(
     env,
     "UPDATE orders SET mail=? WHERE id=?",

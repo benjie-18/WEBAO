@@ -885,7 +885,7 @@ const FINDING_HINTS_FR: Record<string, string> = {
  * finding: not the partial note, not a blank filler, not the "no
  * major problems" line), then every other finding by code, with
  * the note that the rest are just as real and we know what each
- * code describes. The sender is start@webao.ca (see
+ * code describes. The sender is contact@webao.ca (see
  * worker/mailer.ts); replies to it reach the WEBAO inbox through
  * the @webao.ca forwarding. Signed "Webao".
  */
@@ -959,6 +959,7 @@ export function buildAuditReportEmail(record: AuditRecord): ClientEmail {
     lines.push("https://webao.ca");
     lines.push('Pour ne plus recevoir nos messages, répondez "désinscrire".');
     return {
+      purpose: "contact",
       to: record.email ?? "",
       subject: `Votre audit de site web - ${record.score}/100`,
       text: lines.join("\n"),
@@ -1004,6 +1005,7 @@ export function buildAuditReportEmail(record: AuditRecord): ClientEmail {
   lines.push("https://webao.ca");
   lines.push('To stop receiving our messages, reply "unsubscribe".');
   return {
+    purpose: "contact",
     to: record.email ?? "",
     subject: `Your website audit - ${record.score}/100`,
     text: lines.join("\n"),

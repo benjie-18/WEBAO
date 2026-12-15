@@ -20,7 +20,7 @@ const paths = localizedPaths[locale];
         </p>
 
         <div class="contact-cards">
-          <a href="mailto:start@webao.ca" class="c-card">
+          <a href="mailto:contact@webao.ca" class="c-card">
             <span class="c-icon" aria-hidden="true">✉</span>
             <span>
               <strong>{t.contact.hero.email}</strong>
@@ -130,7 +130,7 @@ const paths = localizedPaths[locale];
           <div class="mono" style="display:grid; gap:6px; font-size:12.5px;">
             {t.contact.info.plain.lines.map(l => <span>{l}</span>)}
           </div>
-          <a href="mailto:start@webao.ca" class="btn btn--dark btn--sm" style="margin-top:14px;">{t.contact.info.plain.cta}</a>
+          <a href="mailto:contact@webao.ca" class="btn btn--dark btn--sm" style="margin-top:14px;">{t.contact.info.plain.cta}</a>
         </div>
       </details>
     </div>
@@ -254,8 +254,8 @@ const paths = localizedPaths[locale];
             if (submitBtn) submitBtn.disabled = false;
             status.hidden = false;
             status.textContent = locale === 'fr'
-              ? "Envoi impossible pour le moment. Écrivez-nous directement à start@webao.ca."
-              : "Could not send right now. Email us directly at start@webao.ca.";
+              ? "Envoi impossible pour le moment. Écrivez-nous directement à contact@webao.ca."
+              : "Could not send right now. Email us directly at contact@webao.ca.";
             status.classList.remove('form-status--success');
             status.classList.add('form-status--error');
           });

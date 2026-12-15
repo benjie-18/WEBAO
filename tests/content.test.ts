@@ -699,7 +699,7 @@ test('the services home states the Online Receptionist at its catalog price', ()
 
 test('the service pages link the paths and email named in their copy', () => {
   // Service copy names the next step as plain text ("Start on /start/
-  // today, or email start@webao.ca.") on most of the 170 service
+  // today, or email contact@webao.ca.") on most of the 170 service
   // pages, live-verified on /services/ads-starter/: neither mention was
   // a link. ServicePage now linkifies the locale's start/pricing/demos
   // paths and the contact email in intro, answer line, section bodies,
@@ -709,7 +709,7 @@ test('the service pages link the paths and email named in their copy', () => {
   assert.ok(component.includes('`${paths.start}/`'), 'ServicePage linkifies the locale start path');
   assert.ok(component.includes('`${paths.pricing}/`'), 'ServicePage linkifies the locale pricing path');
   assert.ok(component.includes('`${paths.demos}/`'), 'ServicePage linkifies the locale demos path');
-  assert.ok(component.includes('"start@webao.ca"'), 'ServicePage linkifies the contact email');
+  assert.ok(component.includes('"contact@webao.ca"'), 'ServicePage linkifies the contact email');
   for (const expr of ['linkify(intro)', 'linkify(answerLine)', 'linkify(section.body)', 'linkify(item)', 'linkify(item.a)', 'linkify(sibling.note)']) {
     assert.ok(component.includes(expr), `ServicePage linkifies ${expr}`);
   }

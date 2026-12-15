@@ -9,14 +9,22 @@
 
 import { isTestMode } from "./util";
 
+export const senders = {
+  start: "start@webao.ca",
+  account: "account@webao.ca",
+  billing: "billing@webao.ca",
+  contact: "contact@webao.ca",
+  support: "support@webao.ca",
+} as const;
+
 export interface ClientEmail {
+  purpose: keyof typeof senders;
   to: string;
   subject: string;
   text: string;
   html?: string;
 }
 
-export const SENDER_ADDRESS = "start@webao.ca";
 export const INBOX_ADDRESS = "webao.ca@gmail.com";
 
 /** Strip CR/LF so a value can never inject extra MIME headers. */
@@ -80,19 +88,20 @@ export function buildInboxEmail(mail: InboxEmail): string {
  */
 export async function notifyInbox(
   env: { EMAIL?: SendEmailBinding; TEST_MODE?: string },
+  purpose: keyof typeof senders,
   subject: string,
   lines: string[],
 ): Promise<void> {
   if (!env.EMAIL || isTestMode(env)) return;
   try {
     const raw = buildInboxEmail({
-      from: SENDER_ADDRESS,
+      from: senders[purpose],
       fromName: "WEBAO",
       subject,
       body: lines.join("\n"),
     });
     const { EmailMessage } = await import("cloudflare:email");
-    await env.EMAIL.send(new EmailMessage(SENDER_ADDRESS, INBOX_ADDRESS, raw));
+    await env.EMAIL.send(new EmailMessage(senders[purpose], INBOX_ADDRESS, raw));
   } catch (e) {
     console.error("mailer: inbox notification failed", e);
   }
@@ -112,11 +121,7 @@ export async function sendClientEmail(
       body: JSON.stringify({
         api_key: apiKey,
         to: [mail.to],
-        // Display name included: SMTP2GO accepts "Name <email>"
-        // for the sender, so clients see "Webao" instead of the
-        // bare start@webao.ca address. The address itself is
-        // unchanged, so DKIM/SPF alignment is unaffected.
-        sender: `Webao <${SENDER_ADDRESS}>`,
+        sender: `Webao <${senders[mail.purpose]}>`,
         subject: mail.subject,
         text_body: mail.text,
         ...(mail.html ? {html_body:mail.html} : {}),

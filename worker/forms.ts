@@ -5,7 +5,7 @@
 // WEBAO inbox via the send_email binding; the KV record stays the source of truth.
 
 import { putJson } from "./kv";
-import { buildInboxEmail, SENDER_ADDRESS, INBOX_ADDRESS } from "./mailer";
+import { buildInboxEmail, INBOX_ADDRESS } from "./mailer";
 import { EMAIL_RE, clientIp, clientCountry, isTestMode, readJson, json, err, originAllowed, uuid } from "./util";
 
 export interface FormSubmission {
@@ -36,7 +36,7 @@ export function notifySpec(submission: FormSubmission): { from: string; fromName
   if (submission.form === "support") {
     const category = SUPPORT_CATEGORIES[(f.category || "").trim()] || "Other";
     return {
-      from: SENDER_ADDRESS,
+      from: "support@webao.ca",
       fromName: "WEBAO Support",
       subject: `[Support · ${category}] ${(f.subject || "").trim()}`,
       body: [
@@ -52,7 +52,7 @@ export function notifySpec(submission: FormSubmission): { from: string; fromName
   }
   if (submission.form === "contact") {
     return {
-      from: SENDER_ADDRESS,
+      from: "contact@webao.ca",
       fromName: "WEBAO Contact",
       subject: `[Contact] Message from ${name}`,
       body: [

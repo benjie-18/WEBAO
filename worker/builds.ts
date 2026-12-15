@@ -185,6 +185,7 @@ export async function runBuild(
       client.previewUrl = `https://webao.ca/preview/${client.id}/`;
       await saveClient(kv, client);
       await sendClientEmail(env, {
+        purpose: "support",
         to: client.email,
         subject:
           client.lang === "fr"
@@ -192,10 +193,10 @@ export async function runBuild(
             : "Your website is ready for review",
         text:
           client.lang === "fr"
-            ? `Bonjour,\n\nVotre site web est prêt. Vous pouvez le voir ici :\n${client.previewUrl}\n\nDites-nous ce que vous en pensez en écrivant à start@webao.ca.\n\nWebao`
-            : `Hello,\n\nYour website is ready for a first look:\n${client.previewUrl}\n\nTell us what you think at start@webao.ca.\n\nWebao`,
+            ? `Bonjour,\n\nVotre site web est prêt. Vous pouvez le voir ici :\n${client.previewUrl}\n\nDites-nous ce que vous en pensez en écrivant à support@webao.ca.\n\nWebao`
+            : `Hello,\n\nYour website is ready for a first look:\n${client.previewUrl}\n\nTell us what you think at support@webao.ca.\n\nWebao`,
       });
-      await notifyInbox(env, `Build ready for review: ${name}`, [
+      await notifyInbox(env, "support", `Build ready for review: ${name}`, [
         `QA passed ${passedCount}/${qa.checks.length}.`,
         `Client: ${name} <${client.email}>`,
         `Stage: ${client.stage}. Preview: ${client.previewUrl}`,
@@ -205,7 +206,7 @@ export async function runBuild(
       // QA passed but the stage did not advance (e.g. an admin rebuild of
       // a live or paused client): the inbox still hears about it, but not
       // as "ready for review" with an unset preview.
-      await notifyInbox(env, `Build passed QA: ${name}`, [
+      await notifyInbox(env, "support", `Build passed QA: ${name}`, [
         `QA passed ${passedCount}/${qa.checks.length}.`,
         `Client: ${name} <${client.email}>`,
         `Stage: ${client.stage} (unchanged). Build: ${buildId}`,
@@ -213,7 +214,7 @@ export async function runBuild(
     }
   } else {
     const failed = qa.checks.filter((c) => !c.ok);
-    await notifyInbox(env, `Build QA failed: ${name}`, [
+    await notifyInbox(env, "support", `Build QA failed: ${name}`, [
       `QA passed ${passedCount}/${qa.checks.length}. The build sits in the exception queue.`,
       `Client: ${name} <${client.email}>`,
       `Build: ${buildId}`,
@@ -249,6 +250,7 @@ export async function publishBuild(
   await saveClient(kv, client);
   if (client.domain) {
     await sendClientEmail(env, {
+      purpose: "support",
       to: client.email,
       subject: client.lang === "fr" ? "Votre site web est en ligne" : "Your website is live",
       text:
@@ -257,7 +259,7 @@ export async function publishBuild(
           : `Good news, your website is live:\nhttps://${client.domain}/\n\nWebao`,
     });
   }
-  await notifyInbox(env, `Site published: ${client.business || client.email}`, [
+  await notifyInbox(env, "support", `Site published: ${client.business || client.email}`, [
     `Build ${draft} is live${client.domain ? ` on ${client.domain}` : ""}.`,
     `Client: ${client.business || client.email} <${client.email}>`,
   ]);

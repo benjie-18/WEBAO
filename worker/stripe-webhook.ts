@@ -31,7 +31,7 @@ import {getClient} from "./clients";
 
 import { putJson } from "./kv";
 import { EMAIL_RE, isTestMode, json, err, timingSafeEqual, clampStr, randomHex } from "./util";
-import { SENDER_ADDRESS, buildInboxEmail, notifyInbox, sendClientEmail, INBOX_ADDRESS } from "./mailer";
+import { buildInboxEmail, notifyInbox, sendClientEmail, INBOX_ADDRESS } from "./mailer";
 import { storeAbandonedCheckout } from "./recovery";
 import {
   createClient,
@@ -408,7 +408,7 @@ async function onDisputeCreated(
     email: client?.email,
     at,
   });
-  await notifyInbox(env, `Stripe dispute opened: ${money}`, [
+  await notifyInbox(env, "billing", `Stripe dispute opened: ${money}`, [
     "A charge dispute (chargeback) was opened in Stripe.",
     "",
     `Dispute: ${disputeId}`,
@@ -449,6 +449,7 @@ async function onPaymentActionRequired(
   await saveClient(kv, client);
   const fr = client.lang === "fr";
   await sendClientEmail(env, {
+    purpose: "billing",
     to: client.email,
     subject: fr
       ? "Action requise : confirmez votre carte pour garder votre service actif"
@@ -463,7 +464,7 @@ async function onPaymentActionRequired(
           "",
           "Tant que ce n'est pas confirmé, votre abonnement ne peut pas se renouveler. Merci de le faire dès que possible pour éviter une interruption de service.",
           "",
-          "Des questions ? Répondez à ce courriel ou écrivez à start@webao.ca.",
+          "Des questions ? Répondez à ce courriel ou écrivez à billing@webao.ca.",
           "",
           "L'équipe Webao",
         ].join("\n")
@@ -476,7 +477,7 @@ async function onPaymentActionRequired(
           "",
           "Until it is confirmed, your subscription cannot renew. Please do it as soon as you can so your service continues without interruption.",
           "",
-          "Questions? Reply to this email or write to start@webao.ca.",
+          "Questions? Reply to this email or write to billing@webao.ca.",
           "",
           "The Webao team",
         ].join("\n"),
@@ -533,7 +534,7 @@ async function issueTouchupCode(env: Env, client: Client, customerId: string): P
     const detail = await res.text().catch(() => "");
     console.error("stripe webhook: promotion code create failed", res.status, detail);
   }
-  await notifyInbox(env, "Touchup discount code NOT issued", [
+  await notifyInbox(env, "billing", "Touchup discount code NOT issued", [
     `The Website touchup buyer ${client.email} did not get a discount code: Stripe refused the promotion code three times.`,
     `Issue one by hand: promotion code for coupon ${TOUCHUP_COUPON_ID}, customer ${customerId || "(unknown)"}, max redemptions 1, and email it to the buyer.`,
     `Record: client:${client.id}.`,
@@ -548,6 +549,7 @@ async function issueTouchupCode(env: Env, client: Client, customerId: string): P
 async function sendTouchupCodeEmail(env: Env, client: Client, code: string): Promise<void> {
   const fr = client.lang === "fr";
   await sendClientEmail(env, {
+    purpose: "billing",
     to: client.email,
     subject: fr ? "Votre code de rabais WEBAO : 15 % pendant 3 mois" : "Your WEBAO discount code: 15% off for 3 months",
     text: fr
@@ -560,7 +562,7 @@ async function sendTouchupCodeEmail(env: Env, client: Client, code: string): Pro
           "",
           "Entrez-le au paiement quand vous choisirez votre abonnement. Le code fonctionne une seule fois, et seulement pour vous, alors gardez-le pour vous.",
           "",
-          "Des questions ? Répondez à ce courriel ou écrivez à start@webao.ca.",
+          "Des questions ? Répondez à ce courriel ou écrivez à billing@webao.ca.",
           "",
           "L'équipe Webao",
         ].join("\n")
@@ -573,7 +575,7 @@ async function sendTouchupCodeEmail(env: Env, client: Client, code: string): Pro
           "",
           "Enter it at checkout when you choose your subscription. The code works once, and only for you, so keep it to yourself.",
           "",
-          "Questions? Reply to this email or write to start@webao.ca.",
+          "Questions? Reply to this email or write to billing@webao.ca.",
           "",
           "The Webao team",
         ].join("\n"),
@@ -589,6 +591,7 @@ async function sendWelcomeEmail(env: Env, client: Client): Promise<void> {
   const fr = client.lang === "fr";
   const link = `https://webao.ca${fr ? "/fr/portail" : "/portal"}`;
   await sendClientEmail(env, {
+    purpose: "start",
     to: client.email,
     subject: fr ? "Bienvenue chez WEBAO, voici la suite" : "Welcome to WEBAO, here is what happens next",
     text: fr
@@ -639,13 +642,13 @@ async function notifyNewClient(env: Env, client: Client): Promise<void> {
       `Record: client:${client.id}, stage: onboarding.`,
     ].filter((l): l is string => l !== null);
     const raw = buildInboxEmail({
-      from: SENDER_ADDRESS,
+      from: "start@webao.ca",
       fromName: "WEBAO",
       subject: `New client: ${client.email}`,
       body: lines.join("\n"),
     });
     const { EmailMessage } = await import("cloudflare:email");
-    await env.EMAIL.send(new EmailMessage(SENDER_ADDRESS, INBOX_ADDRESS, raw));
+    await env.EMAIL.send(new EmailMessage("start@webao.ca", INBOX_ADDRESS, raw));
   } catch (e) {
     console.error("stripe webhook: new-client notification failed", e);
   }

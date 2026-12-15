@@ -36,7 +36,7 @@ test('register stores the lead and returns tracked links (plus one index write)'
   assert.match(body.id, /^ld_[a-f0-9]{24}$/);
   assert.equal(body.links.demos, `https://webao.ca/go/${body.id}?d=demos`);
   assert.equal(body.links.home, `https://webao.ca/go/${body.id}?d=home`);
-  assert.equal(body.replyTo, `start+${body.id}@webao.ca`);
+  assert.equal(body.replyTo, `contact+${body.id}@webao.ca`);
 
   const stored = JSON.parse(memory.store.get(`lead:${body.id}`) ?? 'null');
   assert.equal(stored.business, leadBody.business);

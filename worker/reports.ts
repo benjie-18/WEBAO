@@ -176,13 +176,14 @@ export async function handleMonthlyReports(req: Request, env: ReportEnv): Promis
 
     lines.push(
       fr
-        ? `Une question ou un changement à demander ? Écrivez à start@webao.ca.`
-        : `Questions, or a change to request? Write to start@webao.ca.`,
+        ? `Une question ou un changement à demander ? Écrivez à support@webao.ca.`
+        : `Questions, or a change to request? Write to support@webao.ca.`,
       ``,
       `Webao`,
     );
 
     const ok = await sendClientEmail(env, {
+      purpose: "support",
       to: client.email,
       subject: fr ? `Votre rapport Webao pour ${label}` : `Your Webao report for ${label}`,
       text: lines.filter((l) => l !== undefined).join("\n"),
@@ -199,7 +200,7 @@ export async function handleMonthlyReports(req: Request, env: ReportEnv): Promis
   }
 
   if (sent > 0 || failed > 0) {
-    await notifyInbox(env, `Monthly client reports: ${month}`, [
+    await notifyInbox(env, "support", `Monthly client reports: ${month}`, [
       `Sent: ${sent}. Already sent earlier: ${skipped}. Failed (will retry): ${failed}.`,
     ]);
   }

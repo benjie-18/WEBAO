@@ -45,11 +45,15 @@ function fixture(t: any) {
     STRIPE_WEBHOOK_SECRET: "testing",
   });
   const requests: any[] = [],
-    mail: string[] = [];
+    mail: string[] = [],
+    senders: string[] = [];
   const real = global.fetch;
   global.fetch = async (url, init) => {
     if (String(url).includes("smtp2go")) {
-      mail.push(JSON.parse(String(init?.body)).text_body);
+      const message = JSON.parse(String(init?.body));
+      senders.push(message.sender);
+      mail.push(message.text_body);
+      if (message.html_body) assert.ok(message.html_body.includes("mailto:" + message.sender.slice(7, -1)));
       return Response.json({ data: { succeeded: 1 } });
     }
     if (String(url).includes("/line_items"))
@@ -78,19 +82,20 @@ function fixture(t: any) {
       env,
       {} as any,
     );
-  return { env, kv, call, mail, requests };
+  return { env, kv, call, mail, senders, requests };
 }
 function cookie(r: Response) {
   return r.headers.get("set-cookie")!.split(";")[0];
 }
 test("password invitation, simultaneous redemption, login, reset and session revocation", async (t) => {
-  const { env, call, kv, mail } = fixture(t);
+  const { env, call, kv, mail, senders } = fixture(t);
   await createClient(kv, { email });
   const request = "/api/portal/password/request",
     complete = "/api/portal/password/complete";
   await call(request, { email: "unknown@example.ca" });
   assert.equal(mail.length, 0);
   await call(request, { email });
+  assert.equal(senders[0], "Webao <account@webao.ca>");
   const token = mail[0].split("#setup=")[1].slice(0, 64),
     code = mail[0].match(/\b\d{8}\b/)![0];
   const pair = await Promise.all([
@@ -160,7 +165,7 @@ test("manual grants, private offers, eligibility, Stripe price, session isolatio
   assert.equal((await bodyOf(await call("/api/admin/account", undefined, admin))).converted, 1);
 });
 test("signed delayed checkout, duplicate events, receipts, independent subscriptions and mail retry", async (t) => {
-  const { env, kv, call, mail } = fixture(t);
+  const { env, kv, call, mail, senders } = fixture(t);
   const send = async (type: string, id: string, status: string, session = "cs_1", sub = "sub_1") => {
     const created = Math.floor(Date.now() / 1000);
     const event = {
@@ -194,6 +199,7 @@ test("signed delayed checkout, duplicate events, receipts, independent subscript
   await send("checkout.session.completed", "evt3", "paid");
   assert.equal(mail.length, 1);
   assert.match(mail[0], /#setup=/);
+  assert.equal(senders[0], "Webao <start@webao.ca>");
   env.SMTP2GO_API_KEY = "";
   await send("checkout.session.completed", "evt4", "paid", "cs_2", "sub_2");
   const c = (await findClientByEmail(kv, email))!;
@@ -218,6 +224,7 @@ test("signed delayed checkout, duplicate events, receipts, independent subscript
   env.SMTP2GO_API_KEY = "testing";
   await rows(env, "UPDATE orders SET retry=0");
   await maintenance(env);
+  assert.equal(senders[1], "Webao <billing@webao.ca>");
   assert.equal((await first(env, "SELECT mail FROM orders WHERE id='cs_2'")).mail, "sent");
 });
 

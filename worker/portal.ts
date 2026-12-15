@@ -173,6 +173,7 @@ export async function handlePortalRequestLink(req: Request, env: Env): Promise<R
   const fr = client.lang === "fr";
   const link = `https://webao.ca${fr ? "/fr/portail" : "/portal"}#t=${token}`;
   const sent = await sendClientEmail(env, {
+    purpose: "account",
     to: client.email,
     subject: fr ? "Votre lien d'accès au portail WEBAO" : "Your WEBAO portal sign-in link",
     text: fr
@@ -361,7 +362,7 @@ export async function handlePortalReview(req: Request, env: Env): Promise<Respon
     client.revisionCount = (client.revisionCount || 0) + 1;
     client.stage = "build";
     await saveClient(env.WEBAO_KV, client);
-    await notifyInboxShared(env, `Changes requested: ${name}`, [
+    await notifyInboxShared(env, "support", `Changes requested: ${name}`, [
       `${name} <${client.email}> asked for changes on build ${state.draftBuildId} (revision ${client.revisionCount}).`,
       ``,
       note,
@@ -369,6 +370,7 @@ export async function handlePortalReview(req: Request, env: Env): Promise<Respon
       `Rebuild from the admin Clients tab when ready; a clean QA sends it back to review.`,
     ]);
     await sendClientEmail(env, {
+      purpose: "support",
       to: client.email,
       subject:
         client.lang === "fr" ? "Nous avons bien reçu vos changements" : "We received your changes",
@@ -447,7 +449,7 @@ export async function handlePortalOnboarding(req: Request, env: Env): Promise<Re
       }
     }
     await saveClient(env.WEBAO_KV, client);
-    await notifyInboxShared(env, `Onboarding complete: ${data.businessName || client.email}`, [
+    await notifyInboxShared(env, "start", `Onboarding complete: ${data.businessName || client.email}`, [
       `A client finished the onboarding form; the build can start.`,
       ``,
       `Business: ${data.businessName || ""}`,
@@ -551,7 +553,7 @@ export async function handlePortalAdsOnboarding(req: Request, env: Env): Promise
   }
   await saveClient(env.WEBAO_KV, client);
   if (firstComplete) {
-    await notifyInboxShared(env, `Ads onboarding complete: ${client.business || client.email}`, [
+    await notifyInboxShared(env, "start", `Ads onboarding complete: ${client.business || client.email}`, [
       `Trade: ${data.trade || ""}. Area: ${data.serviceArea || ""} (${data.radiusKm || "?"} km).`,
       `Monthly ad budget: $${data.monthlyBudget || 0}. Landing: ${data.websiteUrl || client.domain || ""}.`,
       `Leads to: ${data.leadEmail || ""} ${data.leadPhone || ""}.`,
@@ -631,7 +633,7 @@ export async function handleOnboardingNudges(req: Request, env: Env): Promise<Re
       client.nudgesEscalatedAt = now;
       await saveClient(kv, client);
       escalated++;
-      await notifyInboxShared(env, `Onboarding stalled (7 days): ${client.business || client.email}`, [
+      await notifyInboxShared(env, "start", `Onboarding stalled (7 days): ${client.business || client.email}`, [
         `This client paid ${Math.floor((now - client.createdAt) / DAY_MS)} days ago and has not finished the onboarding form.`,
         ``,
         `Email: ${client.email}`,
@@ -652,6 +654,7 @@ export async function handleOnboardingNudges(req: Request, env: Env): Promise<Re
     const fr = client.lang === "fr";
     const link = `https://webao.ca${fr ? "/fr/portail" : "/portal"}`;
     const sent = await sendClientEmail(env, {
+      purpose: "start",
       to: client.email,
       subject: fr
         ? "Il ne manque que quelques détails pour démarrer votre site"
