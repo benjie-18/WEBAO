@@ -7,7 +7,7 @@ import test from 'node:test';
 import { handleSessionBundlesRebuild } from '../worker/sessions';
 import { handleAdmin } from '../worker/admin';
 import { issueToken } from '../worker/auth';
-import { mergeChartsAggregates } from '../worker/aggregates';
+import { AGG_RANGES, CHARTS_AGG_STAGING_KEY, mergeChartsAggregates } from '../worker/aggregates';
 import { addDays, dayKey } from '../worker/util';
 import { apiGet, apiRequest, bodyOf, envOf, memoryKV } from './helpers';
 
@@ -423,4 +423,220 @@ test('replaying the full rebuild swap call is refused, live bundles intact', asy
     assert.equal(bundleOf(memory.store, day).sessions.length, 30, `bundle ${day} intact`);
     assert.equal(memory.store.get(`sessions:day:${day}`), '"1"', `registry ${day} intact`);
   }
+});
+
+// Fault injection: deliberately make a quiet day small enough that losing
+// its staging entry still satisfies the legacy 90% coverage guard.
+function recoverySessionFixture() {
+  const memory = memoryKV();
+  const busy = dayKey();
+  const quiet = addDays(busy, -1);
+  for (const [day, count] of [[quiet, 5], [busy, 95]] as const) {
+    const ts = Date.parse(day + 'T12:00:00Z');
+    for (let i = 0; i < count; i++) {
+      memory.store.set(`session:${day}-${i}`, JSON.stringify(mkSession(ts, ts)));
+    }
+  }
+  const call = (offset: number) =>
+    handleSessionBundlesRebuild(rebuild({ mode: 'full', offset }), env(memory));
+  const assertPublished = () => {
+    for (const [day, count] of [[quiet, 5], [busy, 95]] as const) {
+      const bundle = bundleOf(memory.store, day);
+      assert.equal(bundle?.sessions.length, count, `live bundle ${day} intact`);
+      assert.equal(new Set(bundle.sessions.map((s: { sid: string }) => s.sid)).size, count);
+      assert.equal(memory.store.get(`sessions:day:${day}`), '"1"', `registry ${day} intact`);
+    }
+  };
+  return { memory, quiet, busy, call, assertPublished };
+}
+
+test('full swap retry preserves a published day when 95% of staging remains', async () => {
+  const { memory, quiet, busy, call, assertPublished } = recoverySessionFixture();
+  assert.equal((await bodyOf(await call(0))).nextOffset, 100);
+  const originalPut = memory.kv.put.bind(memory.kv);
+  let fail = true;
+  let quietPublished!: () => void;
+  const quietDone = new Promise<void>((resolve) => { quietPublished = resolve; });
+  memory.kv.put = async (key: string, value: string, options?: unknown) => {
+    // Ensure the quiet day's live bundle AND registry are already written.
+    // On the old code its staging entry has also been deleted by then.
+    if (fail && key === `session-bundle:${busy}`) {
+      await quietDone;
+      throw new Error('injected busy-day publication failure');
+    }
+    await originalPut(key, value, options);
+    if (key === `sessions:day:${quiet}`) quietPublished();
+  };
+  await assert.rejects(() => call(100), /KV write failed/);
+  assert.equal(bundleOf(memory.store, quiet).sessions.length, 5);
+  fail = false;
+  const retried = await bodyOf(await call(100));
+  assert.equal(retried.done, true);
+  assert.deepEqual(retried.days, [quiet, busy]);
+  assertPublished();
+});
+
+test('partial staging cleanup cannot authorize another destructive full swap', async () => {
+  const { memory, quiet, busy, call, assertPublished } = recoverySessionFixture();
+  await call(0);
+  const originalDelete = memory.kv.delete.bind(memory.kv);
+  let fail = true;
+  let quietDeleted!: () => void;
+  const quietDone = new Promise<void>((resolve) => { quietDeleted = resolve; });
+  memory.kv.delete = async (key: string) => {
+    if (fail && key === `session-bundle-staging:${busy}`) {
+      await quietDone;
+      throw new Error('injected staging cleanup failure');
+    }
+    await originalDelete(key);
+    if (key === `session-bundle-staging:${quiet}`) quietDeleted();
+  };
+  await assert.rejects(() => call(100), /KV write failed/);
+  assert.equal(memory.store.has(`session-bundle-staging:${quiet}`), false);
+  assert.equal(memory.store.has(`session-bundle-staging:${busy}`), true);
+  fail = false;
+  const putsBefore = memory.puts.length;
+  const deletesBefore = memory.deletes.length;
+  await assert.rejects(() => call(100), /swap refused/);
+  assert.equal(memory.puts.length, putsBefore);
+  assert.equal(memory.deletes.length, deletesBefore);
+  assertPublished();
+  // A fresh run clears the marker and the leftover staging.
+  assert.equal((await bodyOf(await call(0))).nextOffset, 100);
+  assert.equal((await bodyOf(await call(100))).done, true);
+  assertPublished();
+  assert.equal([...memory.store.keys()].filter((k) => k.startsWith('session-bundle-staging:')).length, 0);
+});
+
+test('a full-swap staging read failure must abort before any live write or prune', async () => {
+  const { memory, quiet, call, assertPublished } = recoverySessionFixture();
+  await call(0);
+  const originalGet = memory.kv.get.bind(memory.kv);
+  let fail = true;
+  memory.kv.get = async (key: string, options?: unknown) => {
+    if (fail && key === `session-bundle-staging:${quiet}`) {
+      throw new Error('injected staging read failure');
+    }
+    return originalGet(key, options);
+  };
+  const putsBefore = memory.puts.length;
+  const deletesBefore = memory.deletes.length;
+  await assert.rejects(() => call(100), /injected staging read failure/);
+  assert.equal(memory.puts.length, putsBefore);
+  assert.equal(memory.deletes.length, deletesBefore);
+  fail = false;
+  assert.equal((await bodyOf(await call(100))).done, true);
+  assertPublished();
+});
+
+for (const failedKey of ['stats:agg:month', 'sessions:full-swap-complete']) {
+  test(`full swap retains complete staging when ${failedKey} PUT fails`, async () => {
+    const { memory, quiet, busy, call, assertPublished } = recoverySessionFixture();
+    await call(0);
+    const originalPut = memory.kv.put.bind(memory.kv);
+    let fail = true;
+    memory.kv.put = async (key: string, value: string, options?: unknown) => {
+      if (fail && key === failedKey) throw new Error('injected finalization failure');
+      await originalPut(key, value, options);
+    };
+    await assert.rejects(() => call(100), /KV write failed/);
+    for (const day of [quiet, busy]) {
+      assert.ok(memory.store.has(`session-bundle-staging:${day}`), `staging ${day} retained`);
+    }
+    fail = false;
+    const result = await bodyOf(await call(100));
+    assert.equal(result.done, true);
+    assert.equal(result.statsAggregates, true);
+    assertPublished();
+    assert.equal([...memory.store.keys()].filter((k) => k.startsWith('session-bundle-staging:')).length, 0);
+  });
+}
+
+function recoveryChartsFixture(leads: number, forms: number) {
+  const memory = memoryKV();
+  const at = Date.parse(dayKey() + 'T12:00:00Z');
+  const leadKeys: string[] = [];
+  for (let i = 0; i < leads; i++) {
+    const id = `ld_${String(i).padStart(4, '0')}`;
+    const key = `lead:${id}`;
+    leadKeys.push(key);
+    memory.store.set(key, JSON.stringify({
+      id, business: `Biz ${i}`, email: `b${i}@example.com`, sentAt: at,
+      clicks: [], replies: [], clickCount: 0,
+    }));
+  }
+  memory.store.set('leads:index', JSON.stringify(leadKeys));
+  for (let i = 0; i < forms; i++) {
+    memory.store.set(`form:${at}:${String(i).padStart(3, '0')}`, JSON.stringify({
+      form: 'contact', fields: {}, ip: '1.2.3.4', country: 'CA', ua: '', at,
+    }));
+  }
+  const call = async (lo: number, fo: number) => bodyOf(await handleSessionBundlesRebuild(
+    rebuild({ mode: 'charts', leadOffset: lo, formOffset: fo }), env(memory),
+  ));
+  const assertPublished = (builtAt: number) => {
+    for (const range of AGG_RANGES) {
+      const agg = JSON.parse(memory.store.get(`charts:agg:${range}`) ?? 'null');
+      assert.ok(agg, `${range} aggregate exists`);
+      assert.equal(agg.source, 'precomputed');
+      assert.equal(agg.builtAt, builtAt);
+      assert.equal(agg.leadsNextOffset, null);
+      assert.equal(agg.formsNextOffset, null);
+      assert.equal(agg.leadsTotal, leads);
+      assert.equal(agg.formsTotal, forms);
+      assert.equal(agg.leads.sent.reduce((a: number, v: number) => a + v, 0), leads);
+      assert.equal(agg.forms.total.reduce((a: number, v: number) => a + v, 0), forms);
+    }
+  };
+  return { memory, call, assertPublished };
+}
+
+for (const failedKey of ['charts:agg:month', CHARTS_AGG_STAGING_KEY]) {
+  test(`charts final slice repairs ${failedKey} PUT failure without merging twice`, async () => {
+    const { memory, call, assertPublished } = recoveryChartsFixture(900, 150);
+    const first = await call(0, 0);
+    assert.equal(first.done, false);
+    assert.equal(first.nextLeadOffset, 850);
+    assert.equal(first.nextFormOffset, 100);
+    const checkpoint = memory.store.get(CHARTS_AGG_STAGING_KEY);
+    memory.store.set('charts:agg:month', JSON.stringify({ builtAt: 1, stale: true }));
+    const originalPut = memory.kv.put.bind(memory.kv);
+    let fail = true;
+    memory.kv.put = async (key: string, value: string, options?: unknown) => {
+      if (fail && key === failedKey) throw new Error('injected final charts write failure');
+      await originalPut(key, value, options);
+    };
+    await assert.rejects(() => call(850, 100), /KV write failed/);
+    assert.ok(memory.store.has('charts:agg:day'), 'a live range was published before failure');
+    assert.equal(memory.store.get(CHARTS_AGG_STAGING_KEY), checkpoint,
+      'failed publication must not advance the checkpoint');
+    fail = false;
+    const repaired = await call(850, 100);
+    assert.equal(repaired.done, true);
+    assert.equal(repaired.nextLeadOffset, null);
+    assert.equal(repaired.nextFormOffset, null);
+    assertPublished(repaired.builtAt);
+    const putsBefore = memory.puts.length;
+    const replay = await call(850, 100);
+    assert.equal(replay.done, true);
+    assert.equal(replay.builtAt, repaired.builtAt);
+    assert.equal(memory.puts.length, putsBefore, 'completed replay performs no writes');
+    assertPublished(replay.builtAt);
+  });
+}
+
+test('single-slice charts publication failure leaves no completed checkpoint', async () => {
+  const { memory, call, assertPublished } = recoveryChartsFixture(12, 3);
+  const originalPut = memory.kv.put.bind(memory.kv);
+  let fail = true;
+  memory.kv.put = async (key: string, value: string, options?: unknown) => {
+    if (fail && key === 'charts:agg:month') throw new Error('injected first-slice failure');
+    await originalPut(key, value, options);
+  };
+  await assert.rejects(() => call(0, 0), /KV write failed/);
+  assert.equal(memory.store.has(CHARTS_AGG_STAGING_KEY), false);
+  fail = false;
+  const repaired = await call(0, 0);
+  assert.equal(repaired.done, true);
+  assertPublished(repaired.builtAt);
 });

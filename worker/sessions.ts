@@ -55,7 +55,7 @@
 // the 1M/month paid cap (the worker runs on the Paid usage model — see
 // Step 0 in the deploy notes).
 
-import { getJson, putJson, deleteKey, listAllKeys } from "./kv";
+import { getJson, getJsonStrict, putJson, deleteKey, listAllKeys } from "./kv";
 import { batch, dayKey, addDays, err, json, readJson, timingSafeEqual } from "./util";
 import type { Session } from "./track";
 import {
@@ -75,6 +75,8 @@ import { LEADS_INDEX_KEY, type Lead } from "./leads";
 export const SESSION_BUNDLE_PREFIX = "session-bundle:";
 /** Staging keys for the sliced full rebuild; deliberately outside the live prefix. */
 const SESSION_BUNDLE_STAGING_PREFIX = "session-bundle-staging:";
+// Outside the staging prefix so interrupted cleanup cannot erase it.
+const FULL_SWAP_COMPLETE_KEY = "sessions:full-swap-complete";
 /** First-touch-of-the-day markers; the day is in the key, the sid after it. */
 export const ACTIVE_MARKER_PREFIX = "sessions:active:";
 /** One key per day that holds sessions; see the header note (item 3). */
@@ -398,8 +400,8 @@ async function rebuildIncremental(
  * `offset` until `done` is true. A run that dies mid-way leaves
  * staging keys behind; the next run clears them first (offset 0) and
  * starts clean. Replaying any slice call is idempotent; replaying
- * the swap call after it already landed is refused by the
- * staged-count guard below instead of pruning live bundles.
+ * a completed swap is refused by its completion marker, even if
+ * staging cleanup was interrupted.
  */
 async function rebuildFull(
   kv: KVNamespace,
@@ -417,6 +419,7 @@ async function rebuildFull(
   if (offset === 0) {
     const stale = await listAllKeys(kv, SESSION_BUNDLE_STAGING_PREFIX, 400);
     await batch(stale, 50, (k) => deleteKey(kv, k));
+    await deleteKey(kv, FULL_SWAP_COMPLETE_KEY);
   }
   const keys = await listSessionKeys(kv);
   const slice = await loadSessionSlice(kv, keys, offset);
@@ -431,7 +434,7 @@ async function rebuildFull(
   // unordered), so this loop is ~2 sequential round-trips per day in
   // the store; run the days in parallel or the call takes seconds.
   await batch([...byDay.keys()].sort(), 25, async (day) => {
-    const existing = await getJson<SessionBundle>(kv, stagingKey(day));
+    const existing = await getJsonStrict<SessionBundle>(kv, stagingKey(day));
     await putJson(kv, stagingKey(day), upsertInto(existing, day, byDay.get(day) || []));
   });
   if (offset < keys.length) {
@@ -448,39 +451,36 @@ async function rebuildFull(
 
   // Swap call: staging into live, then drop live bundles for days
   // that no longer hold any session.
+  // Cleanup may have removed only some staging keys after a successful
+  // publication. Never use that partial set as the pruning authority.
+  if (await getJsonStrict<boolean>(kv, FULL_SWAP_COMPLETE_KEY)) {
+    throw new Error("full rebuild swap refused: already published");
+  }
   const stagingKeys = await listAllKeys(kv, SESSION_BUNDLE_STAGING_PREFIX, 400);
-  const stagedBundles = await batch(stagingKeys.sort(), 50, async (k) => ({
-    day: k.slice(SESSION_BUNDLE_STAGING_PREFIX.length),
-    key: k,
-    staged: await getJson<SessionBundle>(kv, k),
-  }));
-  const stagedCount = stagedBundles.reduce(
-    (sum, b) => sum + (Array.isArray(b.staged?.sessions) ? b.staged.sessions.length : 0),
-    0,
-  );
-  // Replay guard: if this swap already landed (response lost, caller
-  // retried) or a previous swap died part-way, staging no longer
-  // holds the whole store. Swapping and pruning from a partial
-  // staging set would overwrite complete live bundles with partial
-  // ones and delete the rest, so refuse and let the next run start
-  // clean at offset 0. The 90% floor leaves room for session records
-  // that expired or were malformed between listing and reading.
+  const stagedBundles = await batch(stagingKeys.sort(), 50, async (k) => {
+    const day = k.slice(SESSION_BUNDLE_STAGING_PREFIX.length);
+    const staged = await getJsonStrict<SessionBundle>(kv, k);
+    if (!staged || staged.day !== day || !Array.isArray(staged.sessions)) {
+      throw new Error("full rebuild swap refused: invalid staging bundle " + day);
+    }
+    return { day, staged };
+  });
+  const stagedCount = stagedBundles.reduce((sum, b) => sum + b.staged.sessions.length, 0);
+  // Coverage sanity check, not a publication/replay checkpoint. The
+  // 90% floor leaves room for expired or malformed session records.
   if (keys.length > 0 && stagedCount < keys.length * 0.9) {
     throw new Error(
       `full rebuild swap refused: staging holds ${stagedCount} of ${keys.length} sessions`,
     );
   }
   const builtAt = Date.now();
-  // Days swap in parallel: sequential, this is 4 round-trips per day
-  // in the store and was the longest stretch of the weekly call.
-  const swapped = await batch(stagedBundles, 25, async ({ day, key, staged }) => {
-    if (!staged || !Array.isArray(staged.sessions)) return null;
+  // Publish days in parallel, retaining the complete staging set until
+  // live bundles, registry, pruning and stats have all succeeded.
+  const days = await batch(stagedBundles, 25, async ({ day, staged }) => {
     await putJson(kv, bundleKey(day), { day, builtAt, sessions: staged.sessions });
-    await deleteKey(kv, key);
     await putJson(kv, SESSION_DAY_PREFIX + day, "1", SESSION_DAY_TTL_SECONDS);
     return day;
   });
-  const days = swapped.filter((d): d is string => d !== null);
   const liveKeys = await listAllKeys(kv, SESSION_BUNDLE_PREFIX, 400);
   await batch(
     liveKeys.filter((k) => !days.includes(k.slice(SESSION_BUNDLE_PREFIX.length))),
@@ -495,6 +495,11 @@ async function rebuildFull(
     50,
     (k) => deleteKey(kv, k),
   );
+  const statsAggregates = await refreshStatsAggregates(kv);
+  // The marker must land before deleting any staging key. A failed
+  // cleanup or lost response must not turn a retry into a partial swap.
+  await putJson(kv, FULL_SWAP_COMPLETE_KEY, true);
+  await batch(stagingKeys, 50, (k) => deleteKey(kv, k));
   return {
     mode: "full",
     done: true,
@@ -503,7 +508,7 @@ async function rebuildFull(
     total: keys.length,
     days: days.sort(),
     sessions: keys.length,
-    statsAggregates: await refreshStatsAggregates(kv),
+    statsAggregates,
   };
 }
 
@@ -570,7 +575,7 @@ async function rebuildCharts(
   const nextFormOffset =
     formOffset + CHARTS_FORM_SLICE < formsTotal ? formOffset + CHARTS_FORM_SLICE : null;
 
-  const rawStaging = await getJson<ChartsStaging>(kv, CHARTS_AGG_STAGING_KEY);
+  const rawStaging = await getJsonStrict<ChartsStaging>(kv, CHARTS_AGG_STAGING_KEY);
   const staging =
     rawStaging && typeof rawStaging === "object" && rawStaging.ranges ? rawStaging : null;
   if (
@@ -616,6 +621,22 @@ async function rebuildCharts(
   }
   const builtAt = Date.now();
   const done = nextLeadOffset === null && nextFormOffset === null;
+  if (done) {
+    await batch(AGG_RANGES, AGG_RANGES.length, async (range) => {
+      const agg = ranges[range];
+      if (!agg) throw new Error(`missing charts aggregate: ${range}`);
+      await putJson(kv, chartsAggregateKey(range), {
+        ...agg,
+        leadsNextOffset: null,
+        formsNextOffset: null,
+        source: "precomputed",
+        builtAt,
+      });
+    });
+  }
+  // A terminal checkpoint acknowledges successful publication, not
+  // merely processing the last slice. On failure the previous checkpoint
+  // remains available, so retrying the last slice cannot double-count.
   await putJson(kv, CHARTS_AGG_STAGING_KEY, {
     builtAt,
     ranges,
@@ -626,19 +647,6 @@ async function rebuildCharts(
     leadsTotal,
     formsTotal,
   });
-  if (done) {
-    await batch(AGG_RANGES, AGG_RANGES.length, async (range) => {
-      const agg = ranges[range];
-      if (!agg) return;
-      await putJson(kv, chartsAggregateKey(range), {
-        ...agg,
-        leadsNextOffset: null,
-        formsNextOffset: null,
-        source: "precomputed",
-        builtAt,
-      });
-    });
-  }
   return {
     mode: "charts",
     done,
