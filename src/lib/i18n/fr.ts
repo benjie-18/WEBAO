@@ -62,6 +62,7 @@ const fr = {
     stickyCtaPrice: "89,99 $/mois",
     stickyCta: "Démarrer →",
     openMenu: "Ouvrir le menu",
+    closeMenu: "Fermer le menu",
     homeAria: "Accueil WEBAO",
     skip: "Aller au contenu",
     theme: "Thème",

@@ -1137,6 +1137,42 @@ test('the footer AI services link lands on the AI page, and the back-to-top butt
   assert.equal(fr.nav.langSwitcher, 'Sélecteur de langue', 'FR switcher label');
 });
 
+test('the current page is marked in the header and mobile nav, and the menu button names its next action', () => {
+  // #67 wired aria-current only into the mega-menu links, which sit in a
+  // closed panel: on /pricing and /fr/contact the current page's own nav
+  // link carried no aria-current and no active pill (live-verified
+  // 2026-12-15), and the mobile panel marked nothing either. The top
+  // links and panel links now carry aria-current="page", and the
+  // Services trigger carries aria-current="true" when the page is one of
+  // its targets. The menu button also kept the label "Open menu" while
+  // open; setMenu now owns the state and swaps the label, and the
+  // mega-menu Escape handler is stored and removed like the mobile
+  // menu's instead of piling up one document listener per navigation.
+  // Footer column headings were h4 under page h2s, skipping a level;
+  // they are h2 now, styled identically.
+  const layout = read('src/layouts/BaseLayout.astro');
+  for (const key of ['demos', 'pricing', 'audit', 'contact', 'portal', 'support']) {
+    assert.ok(
+      layout.includes(`aria-current={isCurrent(navLinks.${key}) ? "page" : undefined}`),
+      `the ${key} nav link marks the current page`,
+    );
+  }
+  assert.ok(layout.includes('aria-current={megaCurrent ? "true" : undefined}'), 'the Services trigger marks its section');
+  assert.ok(layout.includes('pageKey.startsWith("service")'), 'service pages mark the Services trigger too');
+  assert.ok(layout.includes('data-label-close={t.nav.closeMenu}'), 'the menu button carries its close label');
+  assert.match(layout, /function setMenu\(open: boolean\)/, 'setMenu owns the menu state');
+  assert.match(layout, /let megaKeyHandler: \(\(e: KeyboardEvent\) => void\) \| null = null/, 'the mega handler is stored module-level');
+  assert.match(layout, /document\.removeEventListener\('keydown', megaKeyHandler\)/, 'the old mega handler is removed before the new one is added');
+  assert.equal(layout.includes('<h4>'), false, 'no footer h4 remains');
+  assert.equal(en.nav.closeMenu, 'Close menu', 'EN close-menu label');
+  assert.equal(fr.nav.closeMenu, 'Fermer le menu', 'FR close-menu label');
+  const css = read('src/styles/global.css');
+  assert.ok(css.includes('.nav button[aria-current="true"]'), 'the current Services trigger gets the active pill');
+  assert.ok(css.includes('.mobile-panel a[aria-current="page"]'), 'the current mobile link is marked');
+  assert.ok(css.includes('.footer-col h2 {'), 'footer headings are styled as h2');
+  assert.equal(css.includes('.footer-col h4'), false, 'no .footer-col h4 rule remains');
+});
+
 test('the portal names what is still missing after a partial save, and shows the real ads budget floor', () => {
   // A partial onboarding save used to answer a bare "Saved.", so a client
   // could walk away thinking the build would start, while the "Still

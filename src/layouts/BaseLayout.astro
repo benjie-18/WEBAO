@@ -133,6 +133,23 @@ const navLinks = {
   guideIndex: localizedPaths[locale].guideIndex,
 };
 
+// The mega-menu trigger reads as current when the page is one of its
+// targets: the link carrying aria-current="page" sits inside the closed
+// panel, so without this the header shows no active state at all on the
+// service, guide, portal and support pages.
+const megaCurrent = [
+  navLinks.servicePlans,
+  navLinks.serviceHosting,
+  navLinks.serviceMontreal,
+  navLinks.guideBill96,
+  navLinks.guideLaw25,
+  navLinks.portal,
+  navLinks.support,
+].some((href) => isCurrent(href)) ||
+  // The other service and guide pages are not mega-menu targets, but
+  // they belong to its Services / Resources columns all the same.
+  (pageKey !== null && (pageKey.startsWith("service") || pageKey.startsWith("guide")));
+
 // Localized process anchor
 const processAnchor = locale === "fr" ? "#processus" : "#process";
 const homeProcessLink = `${localizedPaths[locale].home}${processAnchor}`;
@@ -423,11 +440,11 @@ const showStickyCta = stickyCtaProp && pageKey !== "start" && pageKey !== "prici
 
         <div class="header-right">
           <nav class="nav" aria-label={locale==="fr" ? "Principal" : "Primary"}>
-            <a href={navLinks.demos}>{t.nav.demos}</a>
-            <a href={navLinks.pricing}>{t.nav.pricing}</a>
-            <a href={navLinks.audit}>{t.nav.audit}</a>
+            <a href={navLinks.demos} aria-current={isCurrent(navLinks.demos) ? "page" : undefined}>{t.nav.demos}</a>
+            <a href={navLinks.pricing} aria-current={isCurrent(navLinks.pricing) ? "page" : undefined}>{t.nav.pricing}</a>
+            <a href={navLinks.audit} aria-current={isCurrent(navLinks.audit) ? "page" : undefined}>{t.nav.audit}</a>
             <div class="nav-item--mega" data-mega>
-              <button type="button" class="nav-mega-trigger" aria-expanded="false" aria-haspopup="true" data-mega-trigger>
+              <button type="button" class="nav-mega-trigger" aria-expanded="false" aria-haspopup="true" aria-current={megaCurrent ? "true" : undefined} data-mega-trigger>
                 {t.nav.services} <span class="nav-mega-caret" aria-hidden="true">▾</span>
               </button>
               <div class="nav-mega" data-mega-panel hidden>
@@ -446,7 +463,7 @@ const showStickyCta = stickyCtaProp && pageKey !== "start" && pageKey !== "prici
                 </div>
               </div>
             </div>
-            <a href={navLinks.contact}>{t.nav.contact}</a>
+            <a href={navLinks.contact} aria-current={isCurrent(navLinks.contact) ? "page" : undefined}>{t.nav.contact}</a>
             <a href={navLinks.pricing} class="cta" data-track="cta" data-track-label={t.nav.startSite} data-start-cta>{t.nav.startSite}</a>
           </nav>
 
@@ -473,7 +490,7 @@ const showStickyCta = stickyCtaProp && pageKey !== "start" && pageKey !== "prici
             <span class="header-cart-count" data-cart-count hidden>0</span>
           </button>
 
-          <button class="menu-toggle" aria-label={t.nav.openMenu} aria-expanded="false" aria-controls="mobile-panel">
+          <button class="menu-toggle" aria-label={t.nav.openMenu} data-label-open={t.nav.openMenu} data-label-close={t.nav.closeMenu} aria-expanded="false" aria-controls="mobile-panel">
             <span></span>
           </button>
         </div>
@@ -483,12 +500,12 @@ const showStickyCta = stickyCtaProp && pageKey !== "start" && pageKey !== "prici
     <div class="nav-scrim" data-mega-scrim hidden></div>
 
     <div id="mobile-panel" class="mobile-panel" hidden>
-      <a href={navLinks.demos}>{t.nav.demos} <span aria-hidden="true">→</span></a>
-      <a href={navLinks.pricing}>{t.nav.pricing} <span aria-hidden="true">→</span></a>
-      <a href={navLinks.audit}>{t.nav.audit} <span aria-hidden="true">→</span></a>
-      <a href={navLinks.contact}>{t.nav.contact} <span aria-hidden="true">→</span></a>
-      <a href={navLinks.portal}>{t.nav.portal} <span aria-hidden="true">→</span></a>
-      <a href={navLinks.support}>{t.nav.support} <span aria-hidden="true">→</span></a>
+      <a href={navLinks.demos} aria-current={isCurrent(navLinks.demos) ? "page" : undefined}>{t.nav.demos} <span aria-hidden="true">→</span></a>
+      <a href={navLinks.pricing} aria-current={isCurrent(navLinks.pricing) ? "page" : undefined}>{t.nav.pricing} <span aria-hidden="true">→</span></a>
+      <a href={navLinks.audit} aria-current={isCurrent(navLinks.audit) ? "page" : undefined}>{t.nav.audit} <span aria-hidden="true">→</span></a>
+      <a href={navLinks.contact} aria-current={isCurrent(navLinks.contact) ? "page" : undefined}>{t.nav.contact} <span aria-hidden="true">→</span></a>
+      <a href={navLinks.portal} aria-current={isCurrent(navLinks.portal) ? "page" : undefined}>{t.nav.portal} <span aria-hidden="true">→</span></a>
+      <a href={navLinks.support} aria-current={isCurrent(navLinks.support) ? "page" : undefined}>{t.nav.support} <span aria-hidden="true">→</span></a>
       <a
         href={navLinks.pricing}
         data-track="cta"
@@ -536,7 +553,7 @@ const showStickyCta = stickyCtaProp && pageKey !== "start" && pageKey !== "prici
             </div>
           </div>
           <div class="footer-col">
-            <h4>{t.footer.studio}</h4>
+            <h2>{t.footer.studio}</h2>
             <a href={navLinks.demos}>{t.footer.demoCatalog}</a>
             <a href={navLinks.pricing}>{t.footer.pricing}</a>
             <a href={navLinks.audit}>{t.nav.audit}</a>
@@ -546,7 +563,7 @@ const showStickyCta = stickyCtaProp && pageKey !== "start" && pageKey !== "prici
             <a href={homeProcessLink}>{t.footer.howItWorks}</a>
           </div>
           <div class="footer-col">
-            <h4>{t.footer.services}</h4>
+            <h2>{t.footer.services}</h2>
             <a href={navLinks.serviceDesign}>{t.footer.customSites}</a>
             <a href={navLinks.servicePlans}>{t.footer.monthlyPlans}</a>
             <a href={`${navLinks.pricing}#ads-h`}>{t.footer.adsPackages}</a>
@@ -554,14 +571,14 @@ const showStickyCta = stickyCtaProp && pageKey !== "start" && pageKey !== "prici
             <a href={locale === "fr" ? "/fr/services/meilleure-agence-conception-web-canada/" : "/services/best-web-design-agency-canada/"}>{t.footer.bestAgency}</a>
           </div>
           <div class="footer-col">
-            <h4>{t.footer.guides}</h4>
+            <h2>{t.footer.guides}</h2>
             <a href={navLinks.guideIndex}>{t.footer.guidesIndex}</a>
             <a href={navLinks.guideCost}>{t.footer.guideCost}</a>
             <a href={navLinks.guideBill96}>{t.footer.guideBill96}</a>
             <a href={navLinks.guideLaw25}>{t.footer.guideLaw25}</a>
           </div>
           <div class="footer-col">
-            <h4>{t.footer.contactTitle}</h4>
+            <h2>{t.footer.contactTitle}</h2>
             <a href="mailto:contact@webao.ca">contact@webao.ca</a>
             <span style="display:block; margin-top:10px; color: rgba(248,245,239,.55); font-size:13px; line-height:1.5;" set:html={t.footer.replyTime}></span>
           </div>
@@ -603,43 +620,49 @@ const showStickyCta = stickyCtaProp && pageKey !== "start" && pageKey !== "prici
       // Stored here (same pattern as scrollCleanup) so the previous one
       // is removed before the new one is added.
       let menuKeyHandler: ((e: KeyboardEvent) => void) | null = null;
+      // Same pile-up risk for the mega-menu's document-level Escape
+      // handler: it is bound inside the per-element guard, but the
+      // document listener itself outlives the swapped-out panel.
+      let megaKeyHandler: ((e: KeyboardEvent) => void) | null = null;
+
+      // One place owns the mobile menu's open state, so aria-expanded,
+      // the panel's hidden flag and the toggle's label can never drift
+      // apart (the label used to stay "Open menu" while the menu was
+      // open, the one state where it is wrong).
+      function setMenu(open: boolean) {
+        const toggle = document.querySelector('.menu-toggle');
+        const panel = document.getElementById('mobile-panel');
+        if (!toggle || !panel) return;
+        toggle.setAttribute('aria-expanded', String(open));
+        const label = toggle.getAttribute(open ? 'data-label-close' : 'data-label-open');
+        if (label) toggle.setAttribute('aria-label', label);
+        if (open) {
+          panel.removeAttribute('hidden');
+          panel.classList.add('open');
+        } else {
+          panel.setAttribute('hidden', '');
+          panel.classList.remove('open');
+        }
+      }
 
       function initLayout() {
         // Mobile menu setup & reset
         const toggle = document.querySelector('.menu-toggle');
         const panel = document.getElementById('mobile-panel');
         if (toggle && panel) {
-          toggle.setAttribute('aria-expanded', 'false');
-          panel.setAttribute('hidden', '');
-          panel.classList.remove('open');
+          setMenu(false);
 
-          const onToggle = () => {
-            const open = toggle.getAttribute('aria-expanded') === 'true';
-            toggle.setAttribute('aria-expanded', String(!open));
-            if (open) {
-              panel.setAttribute('hidden', '');
-              panel.classList.remove('open');
-            } else {
-              panel.removeAttribute('hidden');
-              panel.classList.add('open');
-            }
-          };
-
-          toggle.addEventListener('click', onToggle);
+          toggle.addEventListener('click', () => {
+            setMenu(toggle.getAttribute('aria-expanded') !== 'true');
+          });
 
           panel.querySelectorAll('a').forEach(a => {
-            a.addEventListener('click', () => {
-              toggle.setAttribute('aria-expanded', 'false');
-              panel.setAttribute('hidden', '');
-              panel.classList.remove('open');
-            });
+            a.addEventListener('click', () => setMenu(false));
           });
 
           const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape' && panel.classList.contains('open')) {
-              toggle.setAttribute('aria-expanded', 'false');
-              panel.setAttribute('hidden', '');
-              panel.classList.remove('open');
+              setMenu(false);
               (toggle as HTMLElement).focus();
             }
           };
@@ -694,12 +717,17 @@ const showStickyCta = stickyCtaProp && pageKey !== "start" && pageKey !== "prici
           megaPanel.querySelectorAll('a').forEach((a) => {
             a.addEventListener('click', () => setMega(false));
           });
-          document.addEventListener('keydown', (e: KeyboardEvent) => {
+          const onMegaKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape' && mega.classList.contains('is-open')) {
               setMega(false);
               megaTrigger.focus();
             }
-          });
+          };
+          if (megaKeyHandler) {
+            document.removeEventListener('keydown', megaKeyHandler);
+          }
+          megaKeyHandler = onMegaKeyDown;
+          document.addEventListener('keydown', megaKeyHandler);
         }
 
         // Reveal on scroll, respects prefers-reduced-motion.
@@ -931,13 +959,7 @@ const showStickyCta = stickyCtaProp && pageKey !== "start" && pageKey !== "prici
           }
         });
 
-        const toggle = document.querySelector('.menu-toggle');
-        const panel = document.getElementById('mobile-panel');
-        if (toggle && panel) {
-          toggle.setAttribute('aria-expanded', 'false');
-          panel.setAttribute('hidden', '');
-          panel.classList.remove('open');
-        }
+        setMenu(false);
       });
     </script>
 

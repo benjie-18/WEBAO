@@ -710,8 +710,10 @@ html.theming *::after {
 .nav a:hover { background: var(--line); }
 .site-header--dark .nav a:hover { background: var(--line-on-dark); }
 /* #67: the current page's link reads as the active pill. */
-.nav a[aria-current="page"] { background: var(--line); font-weight: 650; }
-.site-header--dark .nav a[aria-current="page"] { background: var(--line-on-dark); }
+.nav a[aria-current="page"],
+.nav button[aria-current="true"] { background: var(--line); font-weight: 650; }
+.site-header--dark .nav a[aria-current="page"],
+.site-header--dark .nav button[aria-current="true"] { background: var(--line-on-dark); }
 .nav .cta {
   background: var(--ink);
   color: var(--paper);
@@ -831,6 +833,11 @@ html.theming *::after {
   overflow-y: auto;
 }
 .mobile-panel.open { display: block; }
+.mobile-panel a[aria-current="page"] {
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--ink);
+  padding-left: 12px;
+}
 .mobile-panel a {
   display: flex;
   align-items: center;
@@ -889,7 +896,7 @@ html.theming *::after {
   line-height: 1.6;
   max-width: 36ch;
 }
-.footer-col h4 {
+.footer-col h2 {
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.14em;

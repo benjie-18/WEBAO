@@ -59,6 +59,7 @@ const en = {
     stickyCtaPrice: "$89.99/mo",
     stickyCta: "Start →",
     openMenu: "Open menu",
+    closeMenu: "Close menu",
     homeAria: "WEBAO home",
     skip: "Skip to content",
     theme: "Theme",
