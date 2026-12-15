@@ -93,7 +93,7 @@ export async function invite(env: Env, c: Client, summary = "") {
   }
   const escape = (input: string) =>
     input.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\n", "<br>");
-  const text = [summary, caption + " → " + href, instructions, "support@webao.ca"]
+  const text = [summary, caption + " → " + href, instructions, "start@webao.ca"]
     .filter(Boolean)
     .join("\n\n");
   const html =
@@ -107,7 +107,7 @@ export async function invite(env: Env, c: Client, summary = "") {
     caption +
     " →</a></p>" +
     escape(instructions) +
-    '<p><a href="mailto:support@webao.ca">support@webao.ca</a></p></div>';
+    '<p><a href="mailto:start@webao.ca">start@webao.ca</a></p></div>';
   return sendClientEmail(env, { to: c.email, subject: "WEBAO · " + subject, text, html });
 }
 export async function password(req: Request, env: Env, path: string) {
@@ -184,8 +184,8 @@ export async function password(req: Request, env: Env, path: string) {
     subject: "WEBAO · " + (c.lang === "fr" ? "Mot de passe modifié" : "Password changed"),
     text:
       c.lang === "fr"
-        ? "Votre mot de passe a été modifié. Besoin d’aide? support@webao.ca"
-        : "Your password was changed. Need help? support@webao.ca",
+        ? "Votre mot de passe a été modifié. Besoin d’aide? start@webao.ca"
+        : "Your password was changed. Need help? start@webao.ca",
   });
   return startSession(env, c, { credential: digest });
 }

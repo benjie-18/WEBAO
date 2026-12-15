@@ -18,12 +18,12 @@ const en = {
     contact: {
       title: "Contact WEBAO · Start Your Custom Website",
       description:
-        "Tell us about your business and we’ll reply with two demo directions and an honest timeline. Email contact@webao.ca or send the form.",
+        "Tell us about your business and we’ll reply with two demo directions and an honest timeline. Email start@webao.ca or send the form.",
     },
     support: {
       title: "Client Support · WEBAO",
       description:
-        "For existing WEBAO clients: changes, add-ons, billing and support. Email support@webao.ca or use the form.",
+        "For existing WEBAO clients: changes, add-ons, billing and support. Email start@webao.ca or use the form.",
     },
     audit: {
       title: "Free website audit · Webao",
@@ -153,7 +153,7 @@ const en = {
           title: "You send the basics",
           desc: "Photos (phone is fine), services, service area, and what you want clients to do: call, book, or request a quote. We handle the rest.",
           bullets: ["→ 15-min call or form", "→ We pick 2 directions from our demos"],
-          visualInbox: "INBOX · CONTACT@WEBAO.CA",
+          visualInbox: "INBOX · START@WEBAO.CA",
           subject: "Subject:",
           subjectText: "A site for my HVAC business",
           tags: ["Photos.zip", "Services.txt", "Logo.svg"],
@@ -201,7 +201,7 @@ const en = {
         top: "02 · CONTACT",
         title: "Tell us about<br />your business.",
         desc: "Email us your trade, your city and a few photos. We reply within one business day.",
-        pills: ["contact@webao.ca", "Montréal · Eastern Time"],
+        pills: ["start@webao.ca", "Montréal · Eastern Time"],
         cta: "Start a conversation",
       },
       demos: {
@@ -812,8 +812,8 @@ const en = {
     securePayment: "SECURE PAYMENT",
     loading: "Loading secure payment form…",
     stripeUnavailable: "Stripe could not be loaded. Check your connection and refresh.",
-    notConfigured: "Payment is not configured yet. Please contact us at support@webao.ca to complete your subscription.",
-    failed: "Payment could not be loaded. Please contact us at support@webao.ca.",
+    notConfigured: "Payment is not configured yet. Please contact us at start@webao.ca to complete your subscription.",
+    failed: "Payment could not be loaded. Please contact us at start@webao.ca.",
     couldNotStart: "Could not start checkout. Please try again or contact us.",
     retry: "Try again",
     secureLine: "🔒 Encrypted & secure · Powered by Stripe ·",
@@ -1210,7 +1210,7 @@ const en = {
         blocks: [
           { text: "Once your project is public, Webao may show it in our portfolio and marketing: your business name and logo, screenshots or images of the work we delivered, a link to your site, and a short description of what we did. This includes our website, social media, proposals, and ads." },
           { label: "Testimonials", text: "if you send us feedback or leave a public review, we may quote it with your name and business." },
-          { label: "Opt out", text: "email contact@webao.ca at any time and we will stop using your name, logo, and work in new materials within 31 days. The content may remain where it is currently published." },
+          { label: "Opt out", text: "email start@webao.ca at any time and we will stop using your name, logo, and work in new materials within 31 days. The content may remain where it is currently published." },
           { text: "This permission continues after your plan ends, unless you opt out. It does not transfer ownership of your name, logo, or content to Webao." },
         ],
       },
@@ -1241,7 +1241,7 @@ const en = {
       eyebrow: "Contact · Talk to a person",
       title: "Questions?<br /><span>Just ask.</span>",
       desc: "Anything about WEBAO, your current site, or whether we're the right fit.",
-      email: "contact@webao.ca",
+      email: "start@webao.ca",
       emailNote: "We usually reply within one business day",
       location: "Montréal, Québec",
       locationNote: "Serving businesses across Canada · Mon–Fri, 9–5 Eastern",
@@ -1296,7 +1296,7 @@ const en = {
       plain: {
         title: "Prefer plain email?",
         desc: "Reach us directly:",
-        lines: ["✉ contact@webao.ca", "⌚ Mon–Fri, 9am–5pm Eastern"],
+        lines: ["✉ start@webao.ca", "⌚ Mon–Fri, 9am–5pm Eastern"],
         cta: "Email us directly →",
       },
     },
@@ -1307,7 +1307,7 @@ const en = {
       eyebrow: "Support · Existing clients",
       title: "Already a client?<br /><span>You're in the right place.</span>",
       desc: "Questions about your site, your plan or your bill, or a change you want made. Send the form, or write to us directly.",
-      email: "support@webao.ca",
+      email: "start@webao.ca",
       emailNote: "We usually reply within one business day",
       hours: "Mon–Fri, 9am–5pm Eastern",
       hoursNote: "Montréal, Québec · Serving clients across Canada",
@@ -1346,7 +1346,7 @@ const en = {
       errConsent: "Please tick the checkbox so we can reply.",
       success: "Request sent. We'll reply to your email within one business day.",
       ready: "Sent ✓",
-      errorFallback: "Could not send right now. Email us directly at support@webao.ca.",
+      errorFallback: "Could not send right now. Email us directly at start@webao.ca.",
     },
     info: {
       changes: {
@@ -1378,7 +1378,7 @@ const en = {
       items: [
         {
           q: "How do I get a change made?",
-          a: "Send the form on this page, or email support@webao.ca. Small changes (hours, services, photos, promos) are included in your plan.",
+          a: "Send the form on this page, or email start@webao.ca. Small changes (hours, services, photos, promos) are included in your plan.",
         },
         {
           q: "How do add-ons work?",
@@ -1501,7 +1501,7 @@ const en = {
     hint: "✦ Guided tour: watch the cursor explore the studio doors",
     labels: [
       { t: "Pricing", s: "→ $89.99/mo · all-in" },
-      { t: "Contact", s: "→ contact@webao.ca" },
+      { t: "Contact", s: "→ start@webao.ca" },
       { t: "Demos", s: "→ 47 art directions" },
     ],
   },

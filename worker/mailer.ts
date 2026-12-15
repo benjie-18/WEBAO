@@ -16,6 +16,7 @@ export interface ClientEmail {
   html?: string;
 }
 
+export const SENDER_ADDRESS = "start@webao.ca";
 export const INBOX_ADDRESS = "webao.ca@gmail.com";
 
 /** Strip CR/LF so a value can never inject extra MIME headers. */
@@ -85,13 +86,13 @@ export async function notifyInbox(
   if (!env.EMAIL || isTestMode(env)) return;
   try {
     const raw = buildInboxEmail({
-      from: "start@webao.ca",
+      from: SENDER_ADDRESS,
       fromName: "WEBAO",
       subject,
       body: lines.join("\n"),
     });
     const { EmailMessage } = await import("cloudflare:email");
-    await env.EMAIL.send(new EmailMessage("start@webao.ca", INBOX_ADDRESS, raw));
+    await env.EMAIL.send(new EmailMessage(SENDER_ADDRESS, INBOX_ADDRESS, raw));
   } catch (e) {
     console.error("mailer: inbox notification failed", e);
   }
@@ -115,7 +116,7 @@ export async function sendClientEmail(
         // for the sender, so clients see "Webao" instead of the
         // bare start@webao.ca address. The address itself is
         // unchanged, so DKIM/SPF alignment is unaffected.
-        sender: "Webao <start@webao.ca>",
+        sender: `Webao <${SENDER_ADDRESS}>`,
         subject: mail.subject,
         text_body: mail.text,
         ...(mail.html ? {html_body:mail.html} : {}),

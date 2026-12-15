@@ -43,7 +43,7 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
         </p>
 
         <div class="contact-cards">
-          <a href="mailto:support@webao.ca" class="c-card">
+          <a href="mailto:start@webao.ca" class="c-card">
             <span class="c-icon" aria-hidden="true">✉</span>
             <span>
               <strong>{s.hero.email}</strong>
@@ -149,7 +149,7 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
       <div class="info-card">
         <h3>{s.info.billing.title}</h3>
         <p>{s.info.billing.desc}</p>
-        <a href="mailto:support@webao.ca" class="btn btn--dark btn--sm" style="margin-top:14px; width:100%; justify-content:center;">{s.info.billing.cta}</a>
+        <a href="mailto:start@webao.ca" class="btn btn--dark btn--sm" style="margin-top:14px; width:100%; justify-content:center;">{s.info.billing.cta}</a>
       </div>
     </div>
   </div>
@@ -247,7 +247,7 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
       const errConsent = form.getAttribute('data-err-consent') || 'Please tick the checkbox so we can reply.';
       const successMsg = form.getAttribute('data-success') || 'Request sent. We will reply within one business day.';
       const readyText = form.getAttribute('data-ready') || 'Sent ✓';
-      const errorFallback = form.getAttribute('data-error-fallback') || 'Could not send right now. Email us directly at support@webao.ca.';
+      const errorFallback = form.getAttribute('data-error-fallback') || 'Could not send right now. Email us directly at start@webao.ca.';
       // Same shape as the contact/start pages and the worker (EMAIL_RE): an
       // address like "a@" must fail here with the validation message, not
       // reach the API and come back as a misleading "could not send" error.

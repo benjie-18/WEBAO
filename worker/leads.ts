@@ -197,7 +197,7 @@ export async function handleLeadRegister(req: Request, env: Env): Promise<Respon
 
   const origin = new URL(req.url).origin;
   const links = trackedLinks(origin, id);
-  const replyTo = `contact+${id}@webao.ca`;
+  const replyTo = `start+${id}@webao.ca`;
 
   // Idempotent: re-registering the same id (a retried send job) returns the
   // existing record's links without touching its click/reply history.

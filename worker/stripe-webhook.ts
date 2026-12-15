@@ -31,7 +31,7 @@ import {getClient} from "./clients";
 
 import { putJson } from "./kv";
 import { EMAIL_RE, isTestMode, json, err, timingSafeEqual, clampStr, randomHex } from "./util";
-import { buildInboxEmail, notifyInbox, sendClientEmail, INBOX_ADDRESS } from "./mailer";
+import { SENDER_ADDRESS, buildInboxEmail, notifyInbox, sendClientEmail, INBOX_ADDRESS } from "./mailer";
 import { storeAbandonedCheckout } from "./recovery";
 import {
   createClient,
@@ -463,7 +463,7 @@ async function onPaymentActionRequired(
           "",
           "Tant que ce n'est pas confirmé, votre abonnement ne peut pas se renouveler. Merci de le faire dès que possible pour éviter une interruption de service.",
           "",
-          "Des questions ? Répondez à ce courriel ou écrivez à support@webao.ca.",
+          "Des questions ? Répondez à ce courriel ou écrivez à start@webao.ca.",
           "",
           "L'équipe Webao",
         ].join("\n")
@@ -476,7 +476,7 @@ async function onPaymentActionRequired(
           "",
           "Until it is confirmed, your subscription cannot renew. Please do it as soon as you can so your service continues without interruption.",
           "",
-          "Questions? Reply to this email or write to support@webao.ca.",
+          "Questions? Reply to this email or write to start@webao.ca.",
           "",
           "The Webao team",
         ].join("\n"),
@@ -560,7 +560,7 @@ async function sendTouchupCodeEmail(env: Env, client: Client, code: string): Pro
           "",
           "Entrez-le au paiement quand vous choisirez votre abonnement. Le code fonctionne une seule fois, et seulement pour vous, alors gardez-le pour vous.",
           "",
-          "Des questions ? Répondez à ce courriel ou écrivez à support@webao.ca.",
+          "Des questions ? Répondez à ce courriel ou écrivez à start@webao.ca.",
           "",
           "L'équipe Webao",
         ].join("\n")
@@ -573,7 +573,7 @@ async function sendTouchupCodeEmail(env: Env, client: Client, code: string): Pro
           "",
           "Enter it at checkout when you choose your subscription. The code works once, and only for you, so keep it to yourself.",
           "",
-          "Questions? Reply to this email or write to support@webao.ca.",
+          "Questions? Reply to this email or write to start@webao.ca.",
           "",
           "The Webao team",
         ].join("\n"),
@@ -602,7 +602,7 @@ async function sendWelcomeEmail(env: Env, client: Client): Promise<void> {
           `Portail : ${link}`,
           "Entrez l'adresse courriel de votre commande et nous vous enverrons un lien d'accès.",
           "",
-          "Des questions ? Répondez à ce courriel ou écrivez à support@webao.ca.",
+          "Des questions ? Répondez à ce courriel ou écrivez à start@webao.ca.",
           "",
           "L'équipe Webao",
         ].join("\n")
@@ -616,7 +616,7 @@ async function sendWelcomeEmail(env: Env, client: Client): Promise<void> {
           `Portal: ${link}`,
           "Enter the email address from your order and we will send you a sign-in link.",
           "",
-          "Questions? Reply to this email or write to support@webao.ca.",
+          "Questions? Reply to this email or write to start@webao.ca.",
           "",
           "The Webao team",
         ].join("\n"),
@@ -639,13 +639,13 @@ async function notifyNewClient(env: Env, client: Client): Promise<void> {
       `Record: client:${client.id}, stage: onboarding.`,
     ].filter((l): l is string => l !== null);
     const raw = buildInboxEmail({
-      from: "start@webao.ca",
+      from: SENDER_ADDRESS,
       fromName: "WEBAO",
       subject: `New client: ${client.email}`,
       body: lines.join("\n"),
     });
     const { EmailMessage } = await import("cloudflare:email");
-    await env.EMAIL.send(new EmailMessage("start@webao.ca", INBOX_ADDRESS, raw));
+    await env.EMAIL.send(new EmailMessage(SENDER_ADDRESS, INBOX_ADDRESS, raw));
   } catch (e) {
     console.error("stripe webhook: new-client notification failed", e);
   }

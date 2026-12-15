@@ -192,8 +192,8 @@ export async function runBuild(
             : "Your website is ready for review",
         text:
           client.lang === "fr"
-            ? `Bonjour,\n\nVotre site web est prêt. Vous pouvez le voir ici :\n${client.previewUrl}\n\nDites-nous ce que vous en pensez en écrivant à support@webao.ca.\n\nWebao`
-            : `Hello,\n\nYour website is ready for a first look:\n${client.previewUrl}\n\nTell us what you think at support@webao.ca.\n\nWebao`,
+            ? `Bonjour,\n\nVotre site web est prêt. Vous pouvez le voir ici :\n${client.previewUrl}\n\nDites-nous ce que vous en pensez en écrivant à start@webao.ca.\n\nWebao`
+            : `Hello,\n\nYour website is ready for a first look:\n${client.previewUrl}\n\nTell us what you think at start@webao.ca.\n\nWebao`,
       });
       await notifyInbox(env, `Build ready for review: ${name}`, [
         `QA passed ${passedCount}/${qa.checks.length}.`,

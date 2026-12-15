@@ -46,9 +46,9 @@ test('buildInboxEmail: Reply-To is present only when given, and CRLF is stripped
     fromName: 'WEBAO',
     subject: 'Hi',
     body: 'x',
-    replyTo: 'contact+ld_abc@webao.ca',
+    replyTo: 'start+ld_abc@webao.ca',
   });
-  assert.ok(withReply.includes('Reply-To: contact+ld_abc@webao.ca'));
+  assert.ok(withReply.includes('Reply-To: start+ld_abc@webao.ca'));
 
   const injected = buildInboxEmail({
     from: 'start@webao.ca',

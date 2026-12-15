@@ -63,7 +63,7 @@ categories actually returned. If PageSpeed is unavailable or too slow (25s
 timeout), the worker falls back to hand-rolled basic checks (HTTPS, title,
 meta description, viewport, footer year, size, fetch time) and marks the
 result partial. The worker never sends email; report requests are stored
-for the lead jobs to send from contact@webao.ca.
+for the lead jobs to send from start@webao.ca.
 
 ### `POST /api/audit`
 Body: `{ url, lang?: "en" | "fr" }`. `url` must be a public http(s) URL
@@ -114,7 +114,7 @@ Body: `{ business, email, city?, trade?, subject?, lang?, source?, id?, sentAt? 
 (`ld_` + 24 lowercase hex chars) or omitted, in which case one is minted.
 Re-registering an existing id is idempotent: it returns the existing links
 with `"existing": true` and never touches click/reply history.
-→ `{ "ok": true, "id": "ld_…", "links": { "demos": "https://webao.ca/go/ld_…?d=demos", "home": "…?d=home", "pricing": "…?d=pricing", "start": "…?d=start" }, "replyTo": "contact+ld_…@webao.ca" }`
+→ `{ "ok": true, "id": "ld_…", "links": { "demos": "https://webao.ca/go/ld_…?d=demos", "home": "…?d=home", "pricing": "…?d=pricing", "start": "…?d=start" }, "replyTo": "start+ld_…@webao.ca" }`
 
 Senders put the tracked links in the email (link destinations are fixed:
 `demos` → `/demos`, `home` → `/`, `pricing` → `/pricing`, `start` → `/start`)

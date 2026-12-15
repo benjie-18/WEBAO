@@ -21,12 +21,12 @@ const fr = {
     contact: {
       title: "Contact WEBAO · Démarrez votre site sur mesure",
       description:
-        "Parlez-nous de votre entreprise et on vous répond avec deux directions de démo et un échéancier honnête. Écrivez à contact@webao.ca ou utilisez le formulaire.",
+        "Parlez-nous de votre entreprise et on vous répond avec deux directions de démo et un échéancier honnête. Écrivez à start@webao.ca ou utilisez le formulaire.",
     },
     support: {
       title: "Soutien aux clients · WEBAO",
       description:
-        "Pour les clients WEBAO : modifications, modules, facturation et soutien. Écrivez à support@webao.ca ou utilisez le formulaire.",
+        "Pour les clients WEBAO : modifications, modules, facturation et soutien. Écrivez à start@webao.ca ou utilisez le formulaire.",
     },
     audit: {
       title: "Audit gratuit de site web · Webao",
@@ -156,7 +156,7 @@ const fr = {
           title: "Vous envoyez l’essentiel",
           desc: "Photos (téléphone c’est parfait), services, zone desservie et ce que vous voulez que vos clients fassent : appeler, réserver ou demander un devis. On s’occupe du reste.",
           bullets: ["→ Appel de 15 min ou formulaire", "→ On choisit 2 directions parmi nos démos"],
-          visualInbox: "BOÎTE DE RÉCEPTION · CONTACT@WEBAO.CA",
+          visualInbox: "BOÎTE DE RÉCEPTION · START@WEBAO.CA",
           subject: "Objet :",
           subjectText: "Un site pour mon entreprise de CVAC",
           tags: ["Photos.zip", "Services.txt", "Logo.svg"],
@@ -204,7 +204,7 @@ const fr = {
         top: "02 · CONTACT",
         title: "Parlez-nous de<br />votre entreprise.",
         desc: "Envoyez-nous votre métier, votre ville et quelques photos. On répond en un jour ouvrable.",
-        pills: ["contact@webao.ca", "Montréal · Heure de l’Est"],
+        pills: ["start@webao.ca", "Montréal · Heure de l’Est"],
         cta: "Démarrer la conversation",
       },
       demos: {
@@ -818,8 +818,8 @@ const fr = {
     securePayment: "PAIEMENT SÉCURISÉ",
     loading: "Chargement du formulaire de paiement…",
     stripeUnavailable: "Stripe n'a pas pu être chargé. Vérifiez votre connexion et actualisez la page.",
-    notConfigured: "Le paiement n'est pas encore configuré. Écrivez-nous à support@webao.ca pour finaliser votre abonnement.",
-    failed: "Le paiement n'a pas pu être chargé. Écrivez-nous à support@webao.ca.",
+    notConfigured: "Le paiement n'est pas encore configuré. Écrivez-nous à start@webao.ca pour finaliser votre abonnement.",
+    failed: "Le paiement n'a pas pu être chargé. Écrivez-nous à start@webao.ca.",
     couldNotStart: "Impossible de démarrer le paiement. Réessayez ou contactez-nous.",
     retry: "Réessayer",
     secureLine: "🔒 Chiffré et sécurisé · Propulsé par Stripe ·",
@@ -1216,7 +1216,7 @@ const fr = {
         blocks: [
           { text: "Une fois votre projet public, Webao peut le présenter dans son portfolio et son marketing : le nom et le logo de votre entreprise, des captures ou des images du travail livré, un lien vers votre site et une courte description de ce qui a été fait. Cela inclut notre site web, nos réseaux sociaux, nos propositions et nos publicités." },
           { label: "Témoignages", text: "si vous nous envoyez un commentaire ou publiez un avis, nous pouvons le citer avec votre nom et celui de votre entreprise." },
-          { label: "Refus", text: "écrivez à contact@webao.ca en tout temps et nous cesserons d'utiliser votre nom, votre logo et votre projet dans de nouveaux documents dans les 31 jours. Le contenu peut rester là où il est déjà publié." },
+          { label: "Refus", text: "écrivez à start@webao.ca en tout temps et nous cesserons d'utiliser votre nom, votre logo et votre projet dans de nouveaux documents dans les 31 jours. Le contenu peut rester là où il est déjà publié." },
           { text: "Cette permission continue après la fin de votre forfait, sauf si vous la refusez. Elle ne transfère pas à Webao la propriété de votre nom, de votre logo ou de votre contenu." },
         ],
       },
@@ -1247,7 +1247,7 @@ const fr = {
       eyebrow: "Contact · Parlez à une vraie personne",
       title: "Des questions ?<br /><span>Demandez-nous.</span>",
       desc: "Tout ce qui concerne WEBAO, votre site actuel ou si on est le bon choix pour vous.",
-      email: "contact@webao.ca",
+      email: "start@webao.ca",
       emailNote: "On répond habituellement en un jour ouvrable",
       location: "Montréal, Québec",
       locationNote: "Au service des entreprises partout au Canada · Lun–ven, 9 h à 17 h, heure de l’Est",
@@ -1302,7 +1302,7 @@ const fr = {
       plain: {
         title: "Vous préférez un courriel tout simple ?",
         desc: "Joignez-nous directement :",
-        lines: ["✉ contact@webao.ca", "⌚ Lun–ven, 9 h à 17 h, heure de l’Est"],
+        lines: ["✉ start@webao.ca", "⌚ Lun–ven, 9 h à 17 h, heure de l’Est"],
         cta: "Nous écrire directement →",
       },
     },
@@ -1313,7 +1313,7 @@ const fr = {
       eyebrow: "Soutien · Clients actuels",
       title: "Déjà client ?<br /><span>Vous êtes au bon endroit.</span>",
       desc: "Des questions sur votre site, votre forfait ou votre facture, ou une modification à faire : envoyez le formulaire, ou écrivez-nous directement.",
-      email: "support@webao.ca",
+      email: "start@webao.ca",
       emailNote: "On répond habituellement en un jour ouvrable",
       hours: "Lun–ven, 9 h à 17 h, heure de l’Est",
       hoursNote: "Montréal, Québec · Des clients partout au Canada",
@@ -1352,7 +1352,7 @@ const fr = {
       errConsent: "Veuillez cocher la case pour qu’on puisse vous répondre.",
       success: "Demande envoyée. On vous répond par courriel en un jour ouvrable.",
       ready: "Envoyé ✓",
-      errorFallback: "Envoi impossible pour le moment. Écrivez-nous directement à support@webao.ca.",
+      errorFallback: "Envoi impossible pour le moment. Écrivez-nous directement à start@webao.ca.",
     },
     info: {
       changes: {
@@ -1384,7 +1384,7 @@ const fr = {
       items: [
         {
           q: "Comment je fais faire une modification ?",
-          a: "Envoyez le formulaire sur cette page, ou écrivez à support@webao.ca. Les petites modifications (heures, services, photos, promos) sont incluses dans votre forfait.",
+          a: "Envoyez le formulaire sur cette page, ou écrivez à start@webao.ca. Les petites modifications (heures, services, photos, promos) sont incluses dans votre forfait.",
         },
         {
           q: "Comment fonctionnent les modules ?",
@@ -1508,7 +1508,7 @@ const fr = {
     hint: "✦ Visite guidée : regardez le curseur explorer les portes du studio",
     labels: [
       { t: "Tarifs", s: "→ 89,99 $/mois · tout inclus" },
-      { t: "Contact", s: "→ contact@webao.ca" },
+      { t: "Contact", s: "→ start@webao.ca" },
       { t: "Démos", s: "→ 47 directions artistiques" },
     ],
   },

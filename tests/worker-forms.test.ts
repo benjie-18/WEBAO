@@ -239,6 +239,8 @@ test('the contact email copy omits the empty address when the visitor left no em
   const base: FormSubmission = { form: 'contact', fields: { name: 'Sam', message: 'Bonjour' }, ip: '', country: '', ua: '', at: 0 };
   const spec = notifySpec(base);
   assert.ok(spec);
+  assert.equal(spec.from, 'start@webao.ca');
+  assert.equal(notifySpec({...base,form:'support'})?.from, 'start@webao.ca');
   assert.ok(spec.body.includes('From: Sam'), 'the name is still shown');
   assert.ok(!spec.body.includes('<>'), 'no empty angle brackets in the From line');
   const withEmail = notifySpec({ ...base, fields: { name: 'Sam', email: 'sam@example.ca', message: 'Bonjour' } });

@@ -176,8 +176,8 @@ export async function handleMonthlyReports(req: Request, env: ReportEnv): Promis
 
     lines.push(
       fr
-        ? `Une question ou un changement à demander ? Écrivez à support@webao.ca.`
-        : `Questions, or a change to request? Write to support@webao.ca.`,
+        ? `Une question ou un changement à demander ? Écrivez à start@webao.ca.`
+        : `Questions, or a change to request? Write to start@webao.ca.`,
       ``,
       `Webao`,
     );
