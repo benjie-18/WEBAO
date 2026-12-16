@@ -752,10 +752,19 @@ const supportHref = fr ? "/fr/soutien" : "/support";
     }
     q("[data-show-password]").onchange=function(){pass.type=repeat.type=this.checked?"text":"password"};
     q("[data-use-code]").onclick=function(){mode(!setting);(email.value&&setting?code:email).focus()};
+    var accessBusy=false;
     async function sendAccess(magic){
-      if(!email.reportValidity())return;
+      // No in-flight guard: a double-click sent two access emails (and
+      // two password codes, the second invalidating the first in the
+      // client's inbox order). Hold both buttons until the answer.
+      if(accessBusy||!email.reportValidity())return;
+      accessBusy=true;
+      var accessBtns=[q("[data-reset]"),q("[data-magic]")];
+      accessBtns.forEach(function(b){b.disabled=true});
       statusText.textContent=msg("[data-portal-msg-sending]");
       var r=await post(magic?"request-link":"password/request",{email:email.value});
+      accessBusy=false;
+      accessBtns.forEach(function(b){b.disabled=false});
       if(!magic&&r.data.ok){mode(true);code.focus()}
       statusText.textContent=r.data.ok?tr("If you have an account, check your inbox and spam folder.","Si vous avez un compte, vérifiez vos courriels et vos indésirables."):tr("Please try again later.","Réessayez plus tard.");
     }
@@ -991,11 +1000,17 @@ const supportHref = fr ? "/fr/soutien" : "/support";
       btn.disabled = true;
       status.textContent = msg("[data-portal-msg-review-working]");
       api("/api/portal/review", { method: "POST", body: JSON.stringify({ decision: "approved" }) }).then(function (r) {
-        btn.disabled = false;
         if (r.data.ok && r.data.client) {
-          render(r.data.client);
-          notice(msg("[data-portal-msg-review-approved]"));
+          // The review/onboarding answers carry the partial portalView,
+          // not the full /me record: rendering it hid the ads card, the
+          // admin banner and the views line until a reload. Reload /me
+          // (the ads save already does) and only then announce.
+          loadMe().then(function () {
+            btn.disabled = false;
+            notice(msg("[data-portal-msg-review-approved]"));
+          });
         } else {
+          btn.disabled = false;
           status.textContent = r.data.error || msg("[data-portal-msg-generic]");
         }
       });
@@ -1023,11 +1038,13 @@ const supportHref = fr ? "/fr/soutien" : "/support";
       btn.disabled = true;
       status.textContent = msg("[data-portal-msg-review-working]");
       api("/api/portal/review", { method: "POST", body: JSON.stringify({ decision: "changes", note: note }) }).then(function (r) {
-        btn.disabled = false;
         if (r.data.ok && r.data.client) {
-          render(r.data.client);
-          notice(msg("[data-portal-msg-review-changes]"));
+          loadMe().then(function () {
+            btn.disabled = false;
+            notice(msg("[data-portal-msg-review-changes]"));
+          });
         } else {
+          btn.disabled = false;
           status.textContent = r.data.error || msg("[data-portal-msg-generic]");
         }
       });
@@ -1124,21 +1141,25 @@ const supportHref = fr ? "/fr/soutien" : "/support";
       btn.disabled = true;
       status.textContent = msg("[data-portal-msg-saving]");
       api("/api/portal/onboarding", { method: "POST", body: JSON.stringify(payload) }).then(function (r) {
-        btn.disabled = false;
         if (r.data.ok && r.data.client) {
-          render(r.data.client);
-          if (r.data.client.onboardingComplete) {
-            status.textContent = r.data.domainConflict
-              ? msg("[data-portal-msg-domain-conflict]")
-              : msg("[data-portal-msg-saved]");
-          } else {
-            // A partial save used to answer a bare "Saved.", so a client
-            // could walk away thinking the build would start. Name what
-            // is still missing, from the labels already on the page.
-            var missing = missingOnboarding(payload);
-            status.textContent = msg("[data-portal-msg-saved]") + (missing.length ? " " + msg("[data-portal-msg-required]") + missing.join(", ") : "");
-          }
+          var complete = r.data.client.onboardingComplete;
+          var conflict = r.data.domainConflict;
+          loadMe().then(function () {
+            btn.disabled = false;
+            if (complete) {
+              status.textContent = conflict
+                ? msg("[data-portal-msg-domain-conflict]")
+                : msg("[data-portal-msg-saved]");
+            } else {
+              // A partial save used to answer a bare "Saved.", so a client
+              // could walk away thinking the build would start. Name what
+              // is still missing, from the labels already on the page.
+              var missing = missingOnboarding(payload);
+              status.textContent = msg("[data-portal-msg-saved]") + (missing.length ? " " + msg("[data-portal-msg-required]") + missing.join(", ") : "");
+            }
+          });
         } else {
+          btn.disabled = false;
           status.textContent = r.data.error || msg("[data-portal-msg-generic]");
         }
       });
@@ -1156,7 +1177,7 @@ const supportHref = fr ? "/fr/soutien" : "/support";
 .account-form label{display:grid;gap:6px;font-weight:600;font-size:14px}
 .account-form input:not([type=checkbox]){width:100%;padding:13px;border:1px solid var(--line-strong);border-radius:10px;background:var(--paper);color:var(--ink);font-size:16px}
 .account-form .show-password,.ac-row{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
-.ac-link{color:var(--ink);border:0;background:none;cursor:pointer;text-decoration:underline;text-underline-offset:4px;font:inherit;font-size:14px;padding:5px}
+.ac-link{color:var(--ink);border:0;background:none;cursor:pointer;text-decoration:underline;text-underline-offset:4px;font:inherit;font-size:14px;padding:5px;display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;text-align:left}
 .ac-row{justify-content:space-between}
 [data-account],[data-recommendations]{margin:28px 0}
 [data-account] h2,[data-recommendations] h2{font-size:1.38rem;letter-spacing:-.03em;margin:0}

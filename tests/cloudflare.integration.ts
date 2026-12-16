@@ -672,10 +672,10 @@ test('audit built output: no cart-clip id, portal fieldset guard, AA tokens', ()
     .join('\n');
   assert.ok(css.includes('--btn-primary-bg:#c62820'), 'light AA primary button token present');
   assert.ok(css.includes('--offer-panel-bg:#a81e14'), 'light AA offer panel token present');
-  // Portal styles are inlined into the page by Astro, not bundled: the
-  // fieldset guard lives in the portal HTML style blocks, EN + FR.
+  // Portal styles ship inlined or as a linked PortalPage bundle,
+  // depending on size: the fieldset guard must be in one of them, EN + FR.
   for (const page of ['dist/client/portal/index.html', 'dist/client/fr/portail/index.html']) {
-    const html = readFileSync(page, 'utf-8');
+    const html = readFileSync(page, 'utf-8') + '\n' + css;
     assert.ok(
       html.split('}').some((rule) => rule.includes('data-portal-root') && /fieldset[^{]*\{[^}]*min-width:0/.test(rule + '}')),
       `portal fieldset min-width guard present in ${page}`,

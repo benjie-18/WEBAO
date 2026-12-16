@@ -1238,6 +1238,24 @@ test('the portal survives a dropped connection, guards the ads save, and says wh
   assert.ok(portal.includes('if (!r.data.ok) return;\n        current = null;'), 'sign-out only switches to the sign-in form once the server confirms');
 });
 
+test('the portal reloads the full record after saves, guards access emails, and link buttons meet 44px', () => {
+  // The onboarding and review answers carry the partial portalView (no
+  // ads, services, viaAdmin or views), so rendering them hid the ads
+  // card, the admin banner and the views line until a reload; those
+  // handlers now reload /me like the ads save already did. The access
+  // email buttons had no in-flight guard, so a double-click sent two
+  // codes. And .ac-link (sign-in links, password reset, offer dismiss,
+  // receipt link) rendered about 30px tall, below the 44px minimum.
+  const portal = read('src/components/pages/PortalPage.astro');
+  assert.equal((portal.match(/render\(r\.data\.client\)/g) || []).length, 2, 'only the full /me loads render directly');
+  assert.ok(portal.includes('loadMe().then(function () {\n            btn.disabled = false;\n            notice(msg("[data-portal-msg-review-approved]"));'), 'approve reloads /me before announcing');
+  assert.ok(portal.includes('loadMe().then(function () {\n            btn.disabled = false;\n            notice(msg("[data-portal-msg-review-changes]"));'), 'changes reloads /me before announcing');
+  assert.ok(portal.includes('var complete = r.data.client.onboardingComplete;'), 'onboarding keeps the completeness answer across the reload');
+  assert.ok(portal.includes('if(accessBusy||!email.reportValidity())return;'), 'access emails are guarded while sending');
+  assert.ok(portal.includes('accessBtns.forEach(function(b){b.disabled=true});'), 'both access buttons are held while sending');
+  assert.ok(portal.includes('.ac-link{') && portal.includes('min-height:44px;box-sizing:border-box'), 'link buttons meet the 44px touch target');
+});
+
 test('the homepage timeline agrees with the FAQ: two to three weeks, not one week', () => {
   // The process heading once said "about a week" while the FAQ and the
   // service pages said "2 to 3 weeks", and the scrub readout counted
