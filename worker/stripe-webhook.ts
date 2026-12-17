@@ -654,6 +654,39 @@ async function notifyNewClient(env: Env, client: Client): Promise<void> {
   }
 }
 
+const ALERT_TTL_SEC = 7 * 24 * 60 * 60;
+
+/**
+ * One inbox alert per event whose handler throws. Some failures need a
+ * human (an identity mismatch on a paid checkout throws "needs review"
+ * and records no order), but the only signal used to be Stripe retrying
+ * a 500 for days. The alert key keeps those retries from re-alerting;
+ * the error still propagates so Stripe keeps retrying the event itself.
+ */
+async function alertEventFailure(
+  kv: KVNamespace,
+  env: Env,
+  event: StripeEvent,
+  error: unknown,
+): Promise<void> {
+  try {
+    const key = "stripe-alert:" + event.id;
+    if (await kv.get(key)) return;
+    await putJson(kv, key, { type: event.type, at: Date.now() }, ALERT_TTL_SEC);
+    await notifyInbox(env, "billing", `Stripe webhook event failed: ${event.type}`, [
+      "A Stripe webhook event threw while handling, so it was not recorded as done. Stripe keeps retrying it; this alert is sent once per event.",
+      "",
+      `Event: ${event.id}`,
+      `Type: ${event.type}`,
+      `Error: ${error instanceof Error ? error.message : String(error)}`,
+      "",
+      "If this is a checkout, the buyer may have paid without the order being recorded. Check the event in the Stripe Dashboard (Developers, then Webhooks) and the client record before the retries run out.",
+    ]);
+  } catch (e) {
+    console.error("stripe webhook: failure alert failed", e);
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Entry point
 // ---------------------------------------------------------------------------
@@ -702,51 +735,55 @@ export async function handleStripeWebhook(req: Request, env: Env): Promise<Respo
   }
   await putJson(kv, dedupeKey, { type: event.type, at: Date.now(), processing: true }, CLAIM_TTL_SEC);
 
-  if(env.PORTAL_DB){
-    await billingEvent(env,event.type,event.data.object,event.created*1000)
-    const customer=str(event.data.object.customer)
-    if(customer&&event.type.startsWith("customer.subscription.")){
-      const owner=await first(env,"SELECT client FROM customers WHERE customer=?",customer)
-      if(owner){
-        const profile=await getClient(kv,owner.client)
-        if(profile?.stripeCustomerId!==customer){
-          await putJson(kv,dedupeKey,{type:event.type,at:Date.now()},EVENT_TTL_SEC)
-          return json({ok:true,received:true})
+  try {
+    if(env.PORTAL_DB){
+      await billingEvent(env,event.type,event.data.object,event.created*1000)
+      const customer=str(event.data.object.customer)
+      if(customer&&event.type.startsWith("customer.subscription.")){
+        const owner=await first(env,"SELECT client FROM customers WHERE customer=?",customer)
+        if(owner){
+          const profile=await getClient(kv,owner.client)
+          if(profile?.stripeCustomerId!==customer){
+            await putJson(kv,dedupeKey,{type:event.type,at:Date.now()},EVENT_TTL_SEC)
+            return json({ok:true,received:true})
+          }
         }
       }
     }
+    switch (event.type) {
+      case "checkout.session.async_payment_succeeded":
+      case "checkout.session.completed":
+        if((env.PORTAL_DB||event.data.object.payment_status)&&event.data.object.payment_status!=="paid"&&event.data.object.payment_status!=="no_payment_required")break;
+        await onCheckoutCompleted(kv, env, event);
+        break;
+      case "invoice.paid":
+        await onInvoice(kv, event, true);
+        break;
+      case "invoice.payment_failed":
+        await onInvoice(kv, event, false);
+        break;
+      case "customer.subscription.updated":
+        await onSubscription(kv, event, false);
+        break;
+      case "customer.subscription.deleted":
+        await onSubscription(kv, event, true);
+        break;
+      case "checkout.session.expired":
+        await onCheckoutExpired(kv, event);
+        break;
+      case "charge.dispute.created":
+        await onDisputeCreated(kv, env, event);
+        break;
+      case "invoice.payment_action_required":
+        await onPaymentActionRequired(kv, env, event);
+        break;
+      default:
+        break; // Acknowledged, nothing to mirror.
+    }
+  } catch (e) {
+    await alertEventFailure(kv, env, event, e);
+    throw e;
   }
-  switch (event.type) {
-    case "checkout.session.async_payment_succeeded":
-    case "checkout.session.completed":
-      if((env.PORTAL_DB||event.data.object.payment_status)&&event.data.object.payment_status!=="paid"&&event.data.object.payment_status!=="no_payment_required")break;
-      await onCheckoutCompleted(kv, env, event);
-      break;
-    case "invoice.paid":
-      await onInvoice(kv, event, true);
-      break;
-    case "invoice.payment_failed":
-      await onInvoice(kv, event, false);
-      break;
-    case "customer.subscription.updated":
-      await onSubscription(kv, event, false);
-      break;
-    case "customer.subscription.deleted":
-      await onSubscription(kv, event, true);
-      break;
-    case "checkout.session.expired":
-      await onCheckoutExpired(kv, event);
-      break;
-    case "charge.dispute.created":
-      await onDisputeCreated(kv, env, event);
-      break;
-    case "invoice.payment_action_required":
-      await onPaymentActionRequired(kv, env, event);
-      break;
-    default:
-      break; // Acknowledged, nothing to mirror.
-  }
-
   await putJson(kv, dedupeKey, { type: event.type, at: Date.now() }, EVENT_TTL_SEC);
   return json({ ok: true, received: true });
 }

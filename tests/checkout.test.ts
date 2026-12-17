@@ -446,3 +446,50 @@ test('checkout does not apply the touchup discount without a subscription in the
   assert.equal(session.params.get('allow_promotion_codes'), 'true');
   assert.equal(session.params.get('metadata[touchup_discount]'), null);
 });
+
+test('malformed bodies get a clean 400, not a throw', async () => {
+  // A JSON null/array/string body used to throw on the first field read,
+  // and a non-string email threw on .trim(): both surfaced as a bare 500.
+  for (const body of [null, [], 'launch-month', 42]) {
+    const { status, json, calls } = await call(body);
+    assert.equal(status, 400, JSON.stringify(body));
+    assert.equal(json.error, 'Invalid request');
+    assert.equal(calls.length, 0);
+  }
+  const badEmail = await call({ email: 42, items: [{ key: 'launch-month' }] });
+  assert.equal(badEmail.status, 400);
+  assert.equal(badEmail.json.error, 'Invalid email');
+  assert.equal(badEmail.calls.length, 0);
+});
+
+test('prototype keys are unknown items, never a Stripe price', async () => {
+  // PRICE_MAP["constructor"] resolves through Object.prototype to a
+  // function; it used to reach Stripe as the line item price.
+  for (const key of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
+    const { status, json, calls } = await call({ items: [{ key }] });
+    assert.equal(status, 400, key);
+    assert.match(String(json.error), /no longer available/);
+    assert.equal(calls.length, 0, 'Stripe is not called');
+  }
+});
+
+test('a padded email reaches Stripe trimmed; the description is bounded', async () => {
+  const { status, calls } = await call({
+    email: '  client@example.ca ',
+    business: '  ' + 'Acme '.repeat(100),
+    items: [{ key: 'launch-month' }],
+  });
+  assert.equal(status, 200);
+  assert.equal(calls[0].params.get('customer_email'), 'client@example.ca');
+  const description = calls[0].params.get('subscription_data[description]') ?? '';
+  assert.ok(description.startsWith('WEBAO site for Acme'), description);
+  assert.ok(description.length <= 'WEBAO site for '.length + 200, 'description is capped');
+
+  const objectName = await call({ name: { first: 'Dana' }, items: [{ key: 'launch-month' }] });
+  assert.equal(objectName.status, 200);
+  assert.equal(
+    objectName.calls[0].params.get('subscription_data[description]'),
+    null,
+    'a non-string name never becomes "[object Object]"',
+  );
+});

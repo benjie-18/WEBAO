@@ -260,3 +260,57 @@ test('submissions include the visitor metadata the admin panel shows', async () 
   assert.equal(stored.country, 'FR');
   assert.equal(stored.ua, 'UA/1');
 });
+
+test('a malformed body and prototype categories get a clean 400', async () => {
+  // A JSON null body used to throw on the first field read (a bare 500),
+  // and "toString" in SUPPORT_CATEGORIES is true through
+  // Object.prototype, so a crafted category passed validation and printed
+  // a function into the inbox subject.
+  for (const body of [null, [], 'support', 42]) {
+    const memory = memoryKV();
+    const response = await handleFormSubmit(submit(body), envOf(memory.kv));
+    assert.equal(response.status, 400, JSON.stringify(body));
+    assert.deepEqual(await bodyOf(response), { ok: false, error: 'Invalid form' });
+  }
+  for (const category of ['toString', 'constructor', '__proto__']) {
+    const memory = memoryKV();
+    const response = await handleFormSubmit(
+      submit({
+        form: 'support',
+        fields: { name: 'Sam', email: 'sam@example.ca', category, subject: 'Hi', message: 'Help' },
+      }),
+      envOf(memory.kv),
+    );
+    assert.equal(response.status, 400, category);
+    assert.deepEqual(await bodyOf(response), { ok: false, error: 'Category is required' });
+    assert.equal(memory.puts.length, 0, 'nothing is stored');
+  }
+});
+
+test('the inbox subject is bounded even when the stored field is not', () => {
+  const base: FormSubmission = {
+    form: 'support',
+    fields: {
+      name: 'Sam',
+      email: 'sam@example.ca',
+      category: 'toString',
+      subject: 'x'.repeat(5000),
+      message: 'Help',
+    },
+    ip: '',
+    country: '',
+    ua: '',
+    at: 0,
+  };
+  const spec = notifySpec(base);
+  assert.ok(spec);
+  assert.ok(spec.subject.startsWith('[Support · Other] '), spec.subject.slice(0, 40));
+  assert.ok(spec.subject.length <= '[Support · Other] '.length + 200, 'subject line is capped');
+  const contact = notifySpec({
+    ...base,
+    form: 'contact',
+    fields: { name: 'n'.repeat(5000), message: 'Bonjour' },
+  });
+  assert.ok(contact);
+  assert.ok(contact.subject.length <= '[Contact] Message from '.length + 120, 'contact subject is capped');
+});

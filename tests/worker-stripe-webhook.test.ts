@@ -324,3 +324,38 @@ test('without a Stripe secret key no code is attempted', async () => {
   assert.equal(res.status, 200);
   assert.equal(calls.length, 0);
 });
+
+test('a handler failure alerts the inbox once and still propagates for Stripe retries', async () => {
+  // A verification checkout without the portal DB throws inside the
+  // handler, the same shape as an identity mismatch on a paid checkout:
+  // the event must not be marked done, the error must propagate so
+  // Stripe retries, and one alert marker is written so the retries do
+  // not re-alert.
+  const memory = memoryKV();
+  const event = {
+    id: 'evt_failing_1',
+    type: 'checkout.session.completed',
+    created: 1792800000,
+    data: {
+      object: {
+        customer: 'cus_123',
+        subscription: null,
+        payment_status: 'paid',
+        customer_details: { email: 'owner@example.ca', name: 'Pat' },
+        metadata: { verification: 'ticket-1', items: 'launch-month' },
+      },
+    },
+  };
+  await assert.rejects(() => send(memory, event), /Invalid verification order/);
+  assert.equal(memory.store.has('stripe-alert:evt_failing_1'), true, 'one alert marker is written');
+  const claim = JSON.parse(memory.store.get('stripe-event:evt_failing_1')!);
+  assert.equal(claim.processing, true, 'the event is not marked done');
+
+  // Stripe retries after the claim expires: the handler throws again,
+  // but the alert marker is not rewritten.
+  memory.store.delete('stripe-event:evt_failing_1');
+  const alertPuts = () => memory.puts.filter((k) => k === 'stripe-alert:evt_failing_1').length;
+  assert.equal(alertPuts(), 1);
+  await assert.rejects(() => send(memory, event), /Invalid verification order/);
+  assert.equal(alertPuts(), 1, 'retries do not re-alert');
+});

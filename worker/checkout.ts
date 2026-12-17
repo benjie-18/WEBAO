@@ -60,7 +60,7 @@ export const PRODUCT_NAMES: Record<string, string> = {
 };
 
 function productName(product: string): string {
-  return PRODUCT_NAMES[product] ?? product;
+  return Object.hasOwn(PRODUCT_NAMES, product) ? PRODUCT_NAMES[product] : product;
 }
 
 /** Cart keys to the rule engine's items. */
@@ -211,20 +211,32 @@ export async function handleCheckoutSession(req: Request, env: CheckoutEnv, acco
   if (!originAllowed(req, true, env)) return err("Forbidden origin", 403);
   if (isTestMode(env)) return err("Checkout is disabled on the test site", 503);
 
-  let body: {
-    email?: string;
-    name?: string;
-    business?: string;
-    locale?: string;
-    items?: Array<{ key?: string }>;
-  } = {};
+  let parsed: unknown = {};
   try {
-    body = await req.json();
+    parsed = await req.json();
   } catch {
     // empty body is fine (legacy /start flow)
   }
+  // A JSON null/array/string body used to throw on the first field read
+  // (a bare 500); a malformed request gets a clean 400 instead.
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return err("Invalid request");
+  }
+  const body = parsed as {
+    email?: unknown;
+    name?: unknown;
+    business?: unknown;
+    locale?: unknown;
+    items?: Array<{ key?: string }>;
+  };
 
-  if (body.email && !EMAIL_RE.test(body.email.trim())) {
+  if (body.email != null && typeof body.email !== "string") {
+    return err("Invalid email");
+  }
+  // Trim once: a padded address passed validation but reached Stripe
+  // untrimmed as customer_email, where it was rejected.
+  const email = typeof body.email === "string" ? body.email.trim() : "";
+  if (email && !EMAIL_RE.test(email)) {
     return err("Invalid email");
   }
 
@@ -246,7 +258,11 @@ export async function handleCheckoutSession(req: Request, env: CheckoutEnv, acco
 
     const unknown: string[] = [];
     for (const key of keys) {
-      const priceId = key === LEGACY_KEY ? legacyPriceId : PRICE_MAP[key];
+      // hasOwn, not a bare lookup: "constructor"/"toString"/"__proto__"
+      // resolve through Object.prototype and used to reach Stripe as a
+      // function/object "price" instead of the unknown-item 400.
+      const priceId =
+        key === LEGACY_KEY ? legacyPriceId : Object.hasOwn(PRICE_MAP, key) ? PRICE_MAP[key] : undefined;
       if (!priceId) {
         unknown.push(key);
         continue;
@@ -283,7 +299,7 @@ export async function handleCheckoutSession(req: Request, env: CheckoutEnv, acco
     return err(conflictError(conflicts[0]), 400);
   }
 
-  const linked=account&&account.email===body.email?.trim().toLowerCase()?account:null
+  const linked=account&&account.email===email.toLowerCase()?account:null
   if(linked){
     const current=linked.owned.map(product=>({product,type:PLAN_PRODUCTS.has(product)?"plan" as const:"addon" as const,interval:"month" as const}))
     const adding=toRuleItems(lineItems).filter(i=>i.interval!=="one-time").map(i=>({...i,interval:"month" as const}))
@@ -358,8 +374,14 @@ export async function handleCheckoutSession(req: Request, env: CheckoutEnv, acco
   params.set("return_url", `${origin}${returnPath}?session_id={CHECKOUT_SESSION_ID}`);
   if(linked)params.set("metadata[client]",linked.id)
   if(linked?.customer)params.set("customer",linked.customer)
-  else if (body.email) params.set("customer_email", body.email);
-  const reference = body.business || body.name;
+  else if (email) params.set("customer_email", email);
+  // Only a real string, bounded: a non-string or multi-KB business/name
+  // used to land in the Stripe description as "[object Object]" or an
+  // oversized value Stripe rejects.
+  const reference = [body.business, body.name]
+    .find((v): v is string => typeof v === "string" && v.trim() !== "")
+    ?.trim()
+    .slice(0, 200);
   if (reference) {
     // Store for reference in the Stripe dashboard (subscription_data only
     // exists for subscriptions; payment sessions carry a PaymentIntent).
