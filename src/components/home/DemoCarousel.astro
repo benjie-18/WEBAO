@@ -48,7 +48,7 @@ const total = String(demos.length).padStart(2, "0");
       </div>
       <div class="split-head-actions">
         <p class="prose" style="font-size: 15px; max-width: 38ch;">{sub}</p>
-        <a href={paths.demos} class="btn btn--ghost btn--sm" style="margin-top:16px;">{browse}</a>
+        <a href={paths.demos} class="btn btn--ghost btn--sm" style="margin-top:16px; min-height:44px;">{browse}</a>
       </div>
     </div>
   </div>
@@ -59,7 +59,7 @@ const total = String(demos.length).padStart(2, "0");
        JS enhances with auto-scroll, drag, progress, and counters.
        Reduced motion falls back to a calm vertical stack. -->
   <div class="proof-scroll">
-    <div class="proof-pin" data-proof-pin tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight Home End">
+    <div class="proof-pin" data-proof-pin tabindex="0" role="region" aria-label={heading} aria-keyshortcuts="ArrowLeft ArrowRight Home End">
       <div class="proof-topbar" aria-hidden="true">
         <span class="eyebrow eyebrow--sm">{eyebrow}</span>
         <span class="proof-count mono"><span data-proof-count>01</span><span class="proof-count-sep"> / </span>{total}</span>

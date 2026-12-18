@@ -52,7 +52,7 @@ const processId = locale === "fr" ? "processus" : "process";
         <span class="hero-note mono" set:html={t.home.hero.priceNote}></span>
       </div>
 
-      <ul class="trust-strip mono" aria-label={t.home.hero.trustStrip.join(" · ")}>
+      <ul class="trust-strip mono">
         {t.home.hero.trustStrip.map((item) => (
           <li>{item}</li>
         ))}
@@ -291,7 +291,7 @@ const processId = locale === "fr" ? "processus" : "process";
         <p class="prose" style="margin-top:16px;">{t.home.craft.desc}</p>
 
         <div class="cluster" style="margin-top: 24px;">
-          <a href={paths.pricing} class="btn btn--ghost btn--sm">{t.home.craft.cta}</a>
+          <a href={paths.pricing} class="btn btn--ghost btn--sm" style="min-height:44px;">{t.home.craft.cta}</a>
           <span class="mono" style="font-size:11px; color: var(--muted);">{t.home.craft.note}</span>
         </div>
       </div>

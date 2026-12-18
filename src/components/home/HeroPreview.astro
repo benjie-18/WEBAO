@@ -40,7 +40,7 @@ const data = demos.map((d) => ({ id: d.id, name: d.name, tone: d.tone }));
   <div class="hero-preview-bar">
     <div class="hero-preview-nav">
       <button type="button" class="hero-preview-arrow" data-hero-preview-prev aria-label={t.demos.quickLookPrev}>←</button>
-      <span class="hero-preview-name">
+      <span class="hero-preview-name" aria-live="polite">
         <strong data-hero-preview-name>{first.name}</strong>
         <span class="hero-preview-tone mono" data-hero-preview-tone>{first.tone}</span>
       </span>
@@ -63,7 +63,11 @@ const data = demos.map((d) => ({ id: d.id, name: d.name, tone: d.tone }));
 <script type="application/json" data-hero-preview-data set:html={JSON.stringify(data)}></script>
 
 <script>
-  (function () {
+  // ClientRouter: the bundled script runs once, so returning home via
+  // in-site navigation swaps in a fresh preview whose controls were
+  // never bound (Next/Mobile dead, live-verified). Re-init on every
+  // astro:page-load; the per-root dataset guard stops double-binding.
+  function initHeroPreview() {
     const root = document.querySelector("[data-hero-preview]") as HTMLElement | null;
     if (!root || root.dataset.init) return;
     root.dataset.init = "1";
@@ -123,7 +127,9 @@ const data = demos.map((d) => ({ id: d.id, name: d.name, tone: d.tone }));
         setLang(b.getAttribute("data-hero-preview-lang") || "en");
       });
     });
-  })();
+  }
+  initHeroPreview();
+  document.addEventListener("astro:page-load", initHeroPreview);
 </script>
 
 <style>
@@ -219,6 +225,9 @@ const data = demos.map((d) => ({ id: d.id, name: d.name, tone: d.tone }));
   }
   .hero-preview-group button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
   .hero-preview-build {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     font-size: 13px;
     font-weight: 700;
     letter-spacing: -0.01em;

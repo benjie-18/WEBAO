@@ -426,6 +426,15 @@ test('the hero shows a random live demo and the intro lives only in the archive'
   const preview = read('src/components/home/HeroPreview.astro');
   assert.ok(preview.includes('Math.floor(Math.random() * demos.length)'), 'the preview picks a random demo on every load');
   assert.ok(preview.includes('liveDemoIds'), 'the preview draws from the live demos only');
+  // Returning home via ClientRouter swaps in a fresh preview; without a
+  // page-load re-init its Next/Mobile controls stay dead (live-verified).
+  assert.ok(preview.includes('document.addEventListener("astro:page-load", initHeroPreview)'), 'the preview re-inits after client-side navigation');
+  assert.ok(preview.includes('aria-live="polite"'), 'the preview announces the demo it switched to');
+  assert.ok(preview.includes('min-height: 44px;\n    font-size: 13px;'), 'the preview build link meets the 44px touch target');
+  const carousel = read('src/components/home/DemoCarousel.astro');
+  assert.ok(carousel.includes('role="region" aria-label={heading}'), 'the focusable carousel region has a name');
+  assert.ok(carousel.includes('min-height:44px'), 'the carousel browse button meets the 44px touch target');
+  assert.equal(home.includes('trustStrip.join'), false, 'the trust strip does not duplicate its items as a label');
   // Intro archived, not live.
   assert.ok(existsSync('src/archive/intro-animation/IntroSequence.astro'), 'the archived intro component exists');
   assert.ok(existsSync('src/archive/intro-animation/README.md'), 'the archive explains how to restore it');
