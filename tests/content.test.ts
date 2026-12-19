@@ -568,6 +568,35 @@ test('the Ads Pack CTA announces the picked channel', () => {
   assert.ok(card.includes('data-add-template={t.cart.add}'), 'the CTA carries the add template');
   assert.ok(card.includes('btn.setAttribute("aria-label", addLabel)'), 'the channel handler rewrites the aria-label');
   assert.ok(card.includes('btn.title = addLabel;'), 'the channel handler rewrites the title');
+  // The bundled channel-picker script ran once with no page-load
+  // re-init, so after navigating away and back the fresh card's radio
+  // pills updated nothing (stale CTA label, aria name and cart swap).
+  assert.ok(card.includes('document.addEventListener("astro:page-load", initAdsPack)'), 'the channel picker re-inits after client-side navigation');
+  const channelAt = card.indexOf('.bc-channel {');
+  assert.ok(channelAt > 0, 'the channel pill rule exists');
+  assert.match(card.slice(channelAt, card.indexOf('}', channelAt)), /min-height:\s*44px/, 'channel pills meet the 44px touch target');
+});
+
+test('the footer Ads anchor opens the Ads tab, the estimator announces and stays in sync, compare marks render', () => {
+  // /pricing#ads-h had no matching id on the live page (only the
+  // legacy /pricing2 page had one) and the Ads panel hides behind its
+  // tab, so the footer Ads link landed on the Web tab.
+  const page = read('src/components/pages/PricingPage2.astro');
+  assert.ok(page.includes('<h2 id="ads-h"'), 'the Ads panel heading carries the footer anchor');
+  assert.ok(page.includes('window.location.hash !== "#ads-h"'), 'the hash opens the Ads tab');
+  assert.ok(page.includes('window.addEventListener("hashchange", openAdsFromHash)'), 'a same-page footer click opens the Ads tab too');
+  // Every estimator answer change reset its CTA to monthly/not-added,
+  // even with the plan in the cart or yearly billing on, and the
+  // result was never announced to screen readers.
+  const estimator = read('src/components/pricing/PlanEstimator.astro');
+  assert.ok(estimator.includes('data-estimator-result aria-live="polite"'), 'the recommendation is announced');
+  assert.ok(estimator.includes('window.dispatchEvent(new CustomEvent("webao:cart-change"))'), 'the CTA re-syncs against the real cart and billing term');
+  // The compare table's not-included mark was U+2715, which renders
+  // as a tofu box in fonts without it (live-verified 2026-12-19);
+  // the multiplication sign is in every font.
+  const compare = read('src/components/pricing/CompareTable.astro');
+  assert.equal(compare.includes('✕'), false, 'no tofu-prone mark left in the compare table');
+  assert.ok(compare.includes('aria-hidden="true">×</span>'), 'the not-included mark is the multiplication sign');
 });
 
 test('the Ads Starter trial is always visible in the Ads card', () => {

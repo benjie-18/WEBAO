@@ -78,7 +78,7 @@ const termsPath = locale === "fr" ? "/fr/conditions" : "/terms";
       and Google Business Profile revamp. Prices come from the same
       i18n strings as the card, so they cannot drift apart. -->
     <section class="p2-panel" role="tabpanel" id="p2-panel-ads" aria-labelledby="p2-tab-ads" data-service-panel="ads" hidden>
-      <h2 class="visually-hidden">{a.name}</h2>
+      <h2 id="ads-h" class="visually-hidden">{a.name}</h2>
       <section class="section ads-section" aria-label={a.name}>
         <div class="shell ads-wrap">
           <AdsPackCard locale={locale} />
@@ -261,6 +261,22 @@ const termsPath = locale === "fr" ? "/fr/conditions" : "/terms";
       adsPack.addEventListener("change", syncAdsOptions);
       syncAdsOptions();
     }
+    // The footer Ads link points at /pricing#ads-h. The Ads panel is
+    // hidden behind its tab by default, so the anchor alone landed on
+    // the Web tab with no Ads content in sight. Open the Ads tab when
+    // the hash asks for it, on load and on a same-page hash change
+    // (footer click while already on pricing).
+    function openAdsFromHash() {
+      if (window.location.hash !== "#ads-h" || !root.isConnected) return;
+      if (current !== "ads") show("ads");
+      // The native anchor jump found the panel hidden, so bring the
+      // now-open panel into view once the fade has swapped it in.
+      window.setTimeout(function () {
+        if (panels.ads && root.isConnected) panels.ads.scrollIntoView({ block: "start" });
+      }, reduced ? 0 : 260);
+    }
+    openAdsFromHash();
+    window.addEventListener("hashchange", openAdsFromHash);
     // Tablist keyboard pattern: arrows move between services, Home/End
     // jump to the first and last service.
     var chooser = root.querySelector(".service-chooser");

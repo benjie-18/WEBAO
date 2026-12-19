@@ -182,7 +182,7 @@ const def = recs.launch;
       </div>
     </form>
 
-    <div class="estimator-result" data-estimator-result hidden>
+    <div class="estimator-result" data-estimator-result aria-live="polite" hidden>
       <p class="estimator-result-label">{e.resultLabel}</p>
       <p class="display estimator-result-plan" data-estimator-plan></p>
       <p class="estimator-result-price" data-estimator-price></p>
@@ -318,6 +318,12 @@ const def = recs.launch;
           btn.classList.remove("is-added");
         }
         result.hidden = false;
+        // The render above resets the CTA to its monthly, not-added
+        // state. If the recommendation is already in the cart, or
+        // yearly billing is active, that label lies: a click would
+        // remove the plan it says "Choose". Ask the cart layer to
+        // re-sync every cart button against the real cart and term.
+        window.dispatchEvent(new CustomEvent("webao:cart-change"));
       };
       root.addEventListener("change", render);
       render();

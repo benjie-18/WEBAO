@@ -276,6 +276,13 @@ const selected = variants[0];
   } else {
     initAdsPack();
   }
+  // ClientRouter: the bundled script runs once, so returning to pricing
+  // via in-site navigation swaps in a fresh card whose channel picker
+  // was never bound (price/CTA label/aria/cart swap all stale; the
+  // pricing page's option boxes only mirror part of it). Re-init on
+  // every astro:page-load; the per-root dataset guard stops
+  // double-binding. Same pattern as HeroPreview.
+  document.addEventListener("astro:page-load", initAdsPack);
 </script>
 
 <style>
@@ -391,6 +398,7 @@ const selected = variants[0];
   .bc-channel {
     display: inline-flex;
     align-items: center;
+    min-height: 44px;
     gap: 6px;
     border: 1px solid var(--bc-line);
     border-radius: 999px;
