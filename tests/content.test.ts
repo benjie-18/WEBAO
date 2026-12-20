@@ -1557,3 +1557,29 @@ test('the terms search shortcut survives client-side navigation', () => {
     assert.match(page.slice(at, page.indexOf('}', at)), /min-height:\s*44px/, `${selector} is 44px tall`);
   }
 });
+
+test('the demos catalog controls survive navigation and clear every filter', () => {
+  // Live-verified 2026-12-20 on webao.ca/demos: Quick Look opened on
+  // first load but not after Pricing -> Demos via client-side
+  // navigation (its script evaluated once and never re-init the fresh
+  // modal node); the shortlist row showed its Continue link with an
+  // empty shortlist (display:flex beat hidden); Clear search left the
+  // favorites-only filter on, so the grid stayed empty; filter chips
+  // measured 34-35px, under the 44px touch target; clicking Next in
+  // Quick Look moved focus to the close button.
+  const quickLook = read('src/components/demos/QuickLook.astro');
+  assert.ok(quickLook.includes('function initQuickLook()'), 'quick look init is a named function');
+  assert.ok(
+    quickLook.includes('document.addEventListener("astro:page-load", initQuickLook)'),
+    'quick look re-inits on client-side navigation',
+  );
+  assert.match(quickLook, /if \(!modal\.isConnected\) return;/, 'a detached modal stays inert');
+  assert.ok(quickLook.includes('open(trigger, false)'), 'stepping does not steal focus');
+  assert.ok(quickLook.includes('if (moveFocus) closeBtn?.focus();'), 'only opening moves focus');
+  const page = read('src/components/pages/DemosPage.astro');
+  assert.ok(page.includes('.shortlist-status[hidden]'), 'the shortlist row stays hidden while empty');
+  assert.match(page, /onlyFavorites = false;/, 'clear resets the favorites filter');
+  assert.ok(page.includes('data-count aria-live="polite"'), 'the result count is announced');
+  assert.match(page, /\.chip \{[^}]*min-height:44px/, 'filter chips meet the 44px touch target');
+  assert.equal(page.includes(' — ${t.demos.viewDemo'), false, 'no em dash in the card aria-label');
+});

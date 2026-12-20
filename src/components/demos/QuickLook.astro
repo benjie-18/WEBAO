@@ -47,8 +47,13 @@ const paths = localizedPaths[locale];
 </div>
 
 <script>
-  // One init per page; the triggers live on the catalog cards, so open
-  // is wired by delegation on the document.
+  // One init per modal node; the triggers live on the catalog cards, so
+  // open is wired by delegation on the document. Init runs immediately
+  // AND on astro:page-load (house pattern): the bundled script evaluates
+  // once, so without the page-load call a visitor who left /demos and
+  // came back via client-side navigation got a fresh modal node that was
+  // never wired, while the old closure kept opening its detached modal.
+  function initQuickLook() {
   document.querySelectorAll("[data-quicklook]").forEach((root) => {
     const modal = root as HTMLElement;
     if (modal.dataset.quicklookInit === "1") return;
@@ -79,14 +84,17 @@ const paths = localizedPaths[locale];
       at = at === -1 ? 0 : (at + dir + ids.length) % ids.length;
       const next = list[at];
       const trigger = next.querySelector("[data-quicklook-open]") as HTMLElement | null;
-      if (trigger) open(trigger);
+      // Stepping keeps focus where it is (Prev/Next, or wherever the
+      // arrow keys were pressed) and keeps the original trigger as the
+      // focus-return target on close.
+      if (trigger) open(trigger, false);
     };
-    const open = (trigger: HTMLElement) => {
+    const open = (trigger: HTMLElement, moveFocus = true) => {
       const id = trigger.getAttribute("data-quicklook-open") || "";
       const href = trigger.getAttribute("data-demo-href") || "";
       if (!id || !href || !iframe || !nameEl || !metaEl || !buildLink || !openLink) return;
       currentId = id;
-      lastTrigger = trigger;
+      if (moveFocus) lastTrigger = trigger;
       nameEl.textContent = trigger.getAttribute("data-demo-name") || id;
       metaEl.textContent = trigger.getAttribute("data-demo-meta") || "";
       iframe.title = trigger.getAttribute("data-demo-name") || id;
@@ -95,7 +103,7 @@ const paths = localizedPaths[locale];
       buildLink.href = `${startHref}?demo=${encodeURIComponent(id)}`;
       modal.hidden = false;
       document.body.style.overflow = "hidden";
-      closeBtn?.focus();
+      if (moveFocus) closeBtn?.focus();
     };
     const close = () => {
       modal.hidden = true;
@@ -106,6 +114,10 @@ const paths = localizedPaths[locale];
       lastTrigger = null;
     };
     document.addEventListener("click", (e) => {
+      // A previous page's closure stays registered after client-side
+      // navigation; its modal is detached, so it must stay inert and
+      // let the current page's init handle the click.
+      if (!modal.isConnected) return;
       const trigger = (e.target as HTMLElement).closest("[data-quicklook-open]") as HTMLElement | null;
       if (trigger) {
         e.preventDefault();
@@ -127,7 +139,7 @@ const paths = localizedPaths[locale];
       });
     });
     document.addEventListener("keydown", (e) => {
-      if (modal.hidden) return;
+      if (!modal.isConnected || modal.hidden) return;
       if (e.key === "Escape") {
         close();
         return;
@@ -168,6 +180,9 @@ const paths = localizedPaths[locale];
     mq.addEventListener("change", syncBuildLabel);
     syncBuildLabel();
   });
+  }
+  initQuickLook();
+  document.addEventListener("astro:page-load", initQuickLook);
 </script>
 
 <style>

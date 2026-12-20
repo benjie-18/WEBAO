@@ -44,7 +44,7 @@ const families = styleFamilies;
       <label class="search">
         <span aria-hidden="true">⌕</span>
         <input id="search" type="search" placeholder={t.demos.searchPlaceholder} autocomplete="off" aria-label={t.common.search} />
-        <span class="mono" style="font-size:11px; color: var(--muted); white-space:nowrap;" data-count>{(visibleDemos.length === 1 ? t.demos.searchCountOne : t.demos.searchCount).replace("{count}", String(visibleDemos.length))}</span>
+        <span class="mono" style="font-size:11px; color: var(--muted); white-space:nowrap;" data-count aria-live="polite">{(visibleDemos.length === 1 ? t.demos.searchCountOne : t.demos.searchCount).replace("{count}", String(visibleDemos.length))}</span>
       </label>
       <div class="filters" role="group" aria-label={t.demos.styleLabel}>
         <button class="chip chip--active" data-filter="All" aria-pressed="true">{t.demos.allStyles}</button>
@@ -74,7 +74,7 @@ const families = styleFamilies;
     <div id="demo-grid" class="demo-grid">
       {displayDemos.map((d, i) => (
         <div class="demo-card-wrap" data-category={d.category} data-search={`${d.name} ${d.category} ${d.city} ${d.tone} ${d.palette} ${d.localizedDescription} ${((t.demos.categories as any)[d.category] ?? d.category)} ${d.trade ? ((t.demos.trades as any)[d.trade] ?? d.trade) : ""}`.toLowerCase()} data-reveal style={`--d:${(i%3)*80}ms`} data-demo-id={d.id} data-demo-index={catalogIndex.get(d.id)} data-demo-family={getDemoFamily(d.id)} data-demo-trade={d.trade ?? ""} data-live={liveDemos.has(d.id) ? "true" : undefined}>
-          <a href={demoHref(d.id)} class="demo-card-demo" aria-label={`${d.name} — ${t.demos.viewDemo.replace(" →", "")}`}>
+          <a href={demoHref(d.id)} class="demo-card-demo" aria-label={`${d.name}, ${t.demos.viewDemo.replace(" →", "")}`}>
           {(
             <div class={`demo-thumb dthumb dthumb-${d.id}`}>
               {d.id === "nora" && (
@@ -665,9 +665,19 @@ const families = styleFamilies;
         (search as HTMLInputElement).value = '';
         activeStyle = 'All';
         activeTrade = 'All';
+        // Favorites-only is a filter too: leaving it on kept the grid
+        // empty after Clear, with no way back but the chip itself.
+        onlyFavorites = false;
+        if (favoritesBtn) {
+          favoritesBtn.classList.remove('chip--active');
+          favoritesBtn.setAttribute('aria-pressed', 'false');
+        }
         syncChips(chips, 'All', 'data-filter');
         syncChips(tradeChips, 'All', 'data-trade-filter');
         apply();
+        // The empty state (and this button) just hid, so hand focus to
+        // the search box instead of dropping it on the body.
+        (search as HTMLInputElement).focus();
       });
     }
 
@@ -731,6 +741,10 @@ const families = styleFamilies;
   .demo-shortlist[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
   .demo-build { flex:1; min-width:0; min-height:44px; display:inline-flex; align-items:center; justify-content:center; padding:8px 10px; border-radius:10px; background: var(--accent); color: #fff; font-size:12.5px; font-weight:700; text-decoration:none; text-align:center; }
   .shortlist-status { margin-top:12px; font-size:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  /* display:flex above beats the hidden attribute, so the row (and its
+     Continue link) showed with an empty shortlist. Same guard as the
+     start page shortlist line and .quicklook[hidden]. */
+  .shortlist-status[hidden] { display:none; }
   .shortlist-cta { color: var(--accent); font-weight:700; }
   .controls { margin-top: 18px; display:grid; gap:12px; background: var(--card-bg); border:1px solid var(--line); border-radius:16px; padding:14px; box-shadow: var(--shadow-sm); }
   .search { display:flex; align-items:center; gap:10px; background: var(--paper-3); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
@@ -739,7 +753,7 @@ const families = styleFamilies;
   .search input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
   .search:focus-within { border-color: var(--accent); }
   .filters { display:flex; gap:8px; flex-wrap:wrap; }
-  .chip { padding:7px 12px; border-radius:99px; border:1px solid var(--line); background: var(--paper-2); font-size:12.5px; font-weight:600; letter-spacing:-0.01em; cursor:pointer; transition: background .2s, color .2s, border-color .2s; }
+  .chip { min-height:44px; padding:7px 12px; border-radius:99px; border:1px solid var(--line); background: var(--paper-2); font-size:12.5px; font-weight:600; letter-spacing:-0.01em; cursor:pointer; transition: background .2s, color .2s, border-color .2s; }
   .chip:hover { background: var(--paper-3); }
   .chip--active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .demo-grid { display:grid; grid-template-columns: repeat(3,1fr); gap:16px; }
