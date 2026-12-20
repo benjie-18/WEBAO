@@ -105,7 +105,19 @@ export interface LoadedSession {
 }
 
 const bundleKey = (day: string): string => SESSION_BUNDLE_PREFIX + day;
-const stagingKey = (day: string): string => SESSION_BUNDLE_STAGING_PREFIX + day;
+/**
+ * One staging key per full-rebuild slice, holding that slice's
+ * sessions only. Slices must never accumulate into shared per-day
+ * staging bundles: KV reads are eventually consistent across
+ * invocations, so a slice reading back the previous slice's staging
+ * write can miss it and overwrite that day with only its own
+ * sessions. That is exactly what happened on 2026-12-13 and
+ * 2026-12-20: 3,721 session keys listed, 848 sessions left in
+ * staging, swap refused. Per-slice keys are write-once; the swap
+ * call merges them by day.
+ */
+const stagingSliceKey = (offset: number): string =>
+  `${SESSION_BUNDLE_STAGING_PREFIX}slice:${offset}`;
 const markerKey = (day: string, sid: string): string =>
   `${ACTIVE_MARKER_PREFIX}${day}:${sid}`;
 
@@ -388,7 +400,9 @@ async function rebuildIncremental(
 
 /**
  * Full rebuild (weekly, sliced): walk every session key in slices of
- * SESSION_SLICE, upserting each slice into STAGING bundles. One extra
+ * SESSION_SLICE, staging each slice under its own key (see
+ * stagingSliceKey for why slices never accumulate into shared
+ * bundles). One extra
  * call past the last slice (offset == total) swaps staging into live
  * (one atomic PUT per day) and deletes live bundles for days that
  * hold no sessions anymore, so a reader never sees a half-rebuilt
@@ -420,20 +434,16 @@ async function rebuildFull(
   }
   const keys = await listSessionKeys(kv);
   const slice = await loadSessionSlice(kv, keys, offset);
-  const byDay = new Map<string, BundledSession[]>();
-  for (const { sid, s } of slice.sessions) {
-    const day = dayKey(s.startedAt);
-    const list = byDay.get(day) || [];
-    list.push({ sid, ...s });
-    byDay.set(day, list);
+  if (offset < keys.length) {
+    // Stage this slice under its own key, write-once (see
+    // stagingSliceKey). Replaying the slice overwrites the same key
+    // with the same sessions, so it stays idempotent.
+    await putJson(kv, stagingSliceKey(offset), {
+      offset,
+      builtAt: Date.now(),
+      sessions: slice.sessions.map(({ sid, s }) => ({ sid, ...s })),
+    });
   }
-  // A 500-session slice spans nearly every bundle day (sids are
-  // unordered), so this loop is ~2 sequential round-trips per day in
-  // the store; run the days in parallel or the call takes seconds.
-  await batch([...byDay.keys()].sort(), 25, async (day) => {
-    const existing = await getJson<SessionBundle>(kv, stagingKey(day));
-    await putJson(kv, stagingKey(day), upsertInto(existing, day, byDay.get(day) || []));
-  });
   if (offset < keys.length) {
     // A slice call (the last one included): stage it and hand back
     // the next offset. Past-the-end (offset == total) is the swap.
@@ -446,41 +456,95 @@ async function rebuildFull(
     };
   }
 
-  // Swap call: staging into live, then drop live bundles for days
-  // that no longer hold any session.
-  const stagingKeys = await listAllKeys(kv, SESSION_BUNDLE_STAGING_PREFIX, 400);
-  const stagedBundles = await batch(stagingKeys.sort(), 50, async (k) => ({
-    day: k.slice(SESSION_BUNDLE_STAGING_PREFIX.length),
-    key: k,
-    staged: await getJson<SessionBundle>(kv, k),
-  }));
-  const stagedCount = stagedBundles.reduce(
-    (sum, b) => sum + (Array.isArray(b.staged?.sessions) ? b.staged.sessions.length : 0),
-    0,
-  );
+  // Swap call: merge the per-slice staging keys by day, write the
+  // live bundles, then drop live bundles for days that no longer
+  // hold any session. Slice keys are read by their expected offsets
+  // rather than listed, so stale staging from an older run (or the
+  // pre-2026-12-20 per-day staging keys) can never leak into the
+  // merge even if the offset-0 cleanup has not propagated yet.
+  const sliceOffsets: number[] = [];
+  for (let o = 0; o < keys.length; o += SESSION_SLICE) sliceOffsets.push(o);
+  const byDay = new Map<string, Map<string, BundledSession>>();
+  const mergeSlice = (
+    staged: { sessions?: BundledSession[]; builtAt?: number } | null,
+  ): boolean => {
+    if (!staged || !Array.isArray(staged.sessions)) return false;
+    // A slice key can read back a previous run's value while this
+    // run's write is still propagating (or after an aborted run).
+    // Anything older than a few hours is not this run's slice:
+    // treat it as missing so the re-read loop below waits for the
+    // fresh write instead of merging a stale snapshot.
+    if (typeof staged.builtAt !== "number" || Date.now() - staged.builtAt > 6 * 3600 * 1000)
+      return false;
+    for (const s of staged.sessions) {
+      if (!s || typeof s.sid !== "string" || typeof s.startedAt !== "number") continue;
+      const day = dayKey(s.startedAt);
+      const dayMap = byDay.get(day) || new Map<string, BundledSession>();
+      dayMap.set(s.sid, s);
+      byDay.set(day, dayMap);
+    }
+    return true;
+  };
+  // The last slice was written seconds ago and KV propagation to
+  // this invocation's colo can lag, so a missing slice key is not
+  // proof the slice never ran. Re-read the missing slice keys a
+  // few times with a pause before the guard below judges the
+  // staging set incomplete. Sleeping costs no CPU; the weekly
+  // caller has no tight deadline.
+  let missing = sliceOffsets;
+  let stagedCount = 0;
+  for (let attempt = 0; attempt < 4 && missing.length > 0; attempt++) {
+    if (attempt > 0) {
+      if (attempt > 1 && stagedCount === 0) break;
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+    }
+    const reads = await batch(missing, 50, async (o) => ({
+      offset: o,
+      staged: await getJson<{ sessions?: BundledSession[]; builtAt?: number }>(
+        kv,
+        stagingSliceKey(o),
+      ),
+    }));
+    missing = reads.filter((r) => !mergeSlice(r.staged)).map((r) => r.offset);
+    stagedCount = [...byDay.values()].reduce((sum, m) => sum + m.size, 0);
+    // No early exit at the 90% floor: a single unpropagated slice
+    // (the last one, written seconds ago, is the likeliest) can
+    // leave staging above 90% while still missing hundreds of
+    // sessions, and swapping then would overwrite live bundles
+    // with the partial set and prune the rest. Only a complete
+    // staging set ends the re-reads; the guard judges what is
+    // left after they are exhausted.
+  }
   // Replay guard: if this swap already landed (response lost, caller
-  // retried) or a previous swap died part-way, staging no longer
-  // holds the whole store. Swapping and pruning from a partial
-  // staging set would overwrite complete live bundles with partial
-  // ones and delete the rest, so refuse and let the next run start
-  // clean at offset 0. The 90% floor leaves room for session records
-  // that expired or were malformed between listing and reading.
+  // retried) the staging slice keys are gone, and if a previous run
+  // died mid-way staging holds only part of the store. Swapping and
+  // pruning from a partial staging set would overwrite complete
+  // live bundles with partial ones and delete the rest, so refuse
+  // and let the next run start clean at offset 0. The 90% floor
+  // leaves room for session records that expired or were malformed
+  // between listing and reading, and for keys added between slices
+  // shifting the slice boundaries.
   if (keys.length > 0 && stagedCount < keys.length * 0.9) {
     throw new Error(
       `full rebuild swap refused: staging holds ${stagedCount} of ${keys.length} sessions`,
     );
   }
   const builtAt = Date.now();
-  // Days swap in parallel: sequential, this is 4 round-trips per day
+  // Days swap in parallel: sequential, this is 3 round-trips per day
   // in the store and was the longest stretch of the weekly call.
-  const swapped = await batch(stagedBundles, 25, async ({ day, key, staged }) => {
-    if (!staged || !Array.isArray(staged.sessions)) return null;
-    await putJson(kv, bundleKey(day), { day, builtAt, sessions: staged.sessions });
-    await deleteKey(kv, key);
+  // Staging slice keys are deleted only after every live bundle is
+  // written, so a swap that dies part-way can simply be retried:
+  // staging still holds the whole store and the merge is idempotent.
+  const days = await batch([...byDay.keys()].sort(), 25, async (day) => {
+    await putJson(kv, bundleKey(day), {
+      day,
+      builtAt,
+      sessions: [...(byDay.get(day)?.values() || [])],
+    });
     await putJson(kv, SESSION_DAY_PREFIX + day, "1", SESSION_DAY_TTL_SECONDS);
     return day;
   });
-  const days = swapped.filter((d): d is string => d !== null);
+  await batch(sliceOffsets, 50, (o) => deleteKey(kv, stagingSliceKey(o)));
   const liveKeys = await listAllKeys(kv, SESSION_BUNDLE_PREFIX, 400);
   await batch(
     liveKeys.filter((k) => !days.includes(k.slice(SESSION_BUNDLE_PREFIX.length))),
@@ -502,7 +566,7 @@ async function rebuildFull(
     nextOffset: null,
     total: keys.length,
     days: days.sort(),
-    sessions: keys.length,
+    sessions: stagedCount,
     statsAggregates: await refreshStatsAggregates(kv),
   };
 }

@@ -424,3 +424,94 @@ test('replaying the full rebuild swap call is refused, live bundles intact', asy
     assert.equal(memory.store.get(`sessions:day:${day}`), '"1"', `registry ${day} intact`);
   }
 });
+
+test('full rebuild survives eventually-consistent staging reads between slices', async () => {
+  // Regression for 2026-12-13 / 2026-12-20: slices used to accumulate
+  // into shared per-day staging bundles with read-modify-write across
+  // invocations. KV reads are eventually consistent, so a slice could
+  // miss the previous slice's staging write and overwrite the day
+  // with only its own sessions (3,721 keys listed, 848 left staged,
+  // swap refused). Simulate the lag: the first read of a staging key
+  // after each write sees the value from before that write, as if it
+  // had not propagated to this colo yet. Per-slice staging keys are
+  // write-once, merged at swap, and the swap re-reads missing slice
+  // keys, so nothing is lost.
+  const memory = memoryKV();
+  const today = dayKey();
+  const days = [addDays(today, -1), today];
+  let n = 0;
+  for (const day of days) {
+    const ts = Date.parse(day + 'T12:00:00Z');
+    for (let i = 0; i < 600; i++, n++) {
+      memory.store.set(`session:s-${n}`, JSON.stringify(mkSession(ts, ts)));
+    }
+  }
+  const stale = new Map<string, string | null>();
+  const kv = {
+    get: (key: string, options?: unknown) => {
+      if (key.startsWith('session-bundle-staging:') && stale.has(key)) {
+        const prev = stale.get(key) as string | null;
+        stale.delete(key);
+        if (prev === null) return Promise.resolve(null);
+        return Promise.resolve(
+          options && (options as { type?: string }).type === 'json'
+            ? JSON.parse(prev)
+            : prev,
+        );
+      }
+      return memory.kv.get(key, options as never);
+    },
+    put: (key: string, value: string, options?: unknown) => {
+      if (key.startsWith('session-bundle-staging:')) {
+        stale.set(key, memory.store.get(key) ?? null);
+      }
+      return memory.kv.put(key, value, options as never);
+    },
+    delete: (key: string) => memory.kv.delete(key),
+    list: (options?: unknown) => memory.kv.list(options as never),
+  };
+  const lagEnv = envOf(kv as never, { INTERNAL_CRON_SECRET: SECRET });
+  const call = async (offset: number) =>
+    bodyOf(await handleSessionBundlesRebuild(rebuild({ mode: 'full', offset }), lagEnv));
+  let body = await call(0);
+  while (!body.done) body = await call(body.nextOffset);
+  assert.equal(body.sessions, 1200);
+  assert.deepEqual(body.days, days);
+  for (const day of days) {
+    assert.equal(bundleOf(memory.store, day).sessions.length, 600, `bundle ${day} complete`);
+  }
+});
+
+test('full rebuild waits for a lagging last slice even above the 90% floor', async () => {
+  // 2,600 sessions: five full slices plus a 100-session last slice.
+  // If only the last slice has not propagated when the swap reads
+  // staging, staged is 2,500/2,600 = 96%, above the guard floor.
+  // The swap must still re-read the missing slice instead of
+  // overwriting live bundles with the partial set.
+  const memory = memoryKV();
+  const today = dayKey();
+  const ts = Date.parse(today + 'T12:00:00Z');
+  for (let i = 0; i < 2600; i++) {
+    memory.store.set(`session:s-${i}`, JSON.stringify(mkSession(ts, ts)));
+  }
+  let lastSliceReads = 0;
+  const kv = {
+    get: (key: string, options?: unknown) => {
+      if (key === 'session-bundle-staging:slice:2500' && lastSliceReads++ === 0) {
+        return Promise.resolve(null);
+      }
+      return memory.kv.get(key, options as never);
+    },
+    put: (key: string, value: string, options?: unknown) =>
+      memory.kv.put(key, value, options as never),
+    delete: (key: string) => memory.kv.delete(key),
+    list: (options?: unknown) => memory.kv.list(options as never),
+  };
+  const lagEnv = envOf(kv as never, { INTERNAL_CRON_SECRET: SECRET });
+  const call = async (offset: number) =>
+    bodyOf(await handleSessionBundlesRebuild(rebuild({ mode: 'full', offset }), lagEnv));
+  let body = await call(0);
+  while (!body.done) body = await call(body.nextOffset);
+  assert.equal(body.sessions, 2600);
+  assert.equal(bundleOf(memory.store, today).sessions.length, 2600);
+});
