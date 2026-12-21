@@ -90,7 +90,24 @@ const routes = { start: paths.start, pricing: paths.pricing, locale };
     let cartItems = [];
     try {
       const parsed = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
-      cartItems = Array.isArray(parsed) ? parsed : [];
+      // Drop malformed or duplicate entries (stale storage from an older
+      // cart shape): one bad row used to render a NaN total or send an
+      // undefined key to the session API, which failed with a retry loop.
+      const seen = new Set();
+      cartItems = (Array.isArray(parsed) ? parsed : [])
+        .filter(
+          (i) =>
+            i &&
+            typeof i.key === 'string' &&
+            i.key &&
+            !seen.has(i.key) &&
+            seen.add(i.key) &&
+            typeof i.name === 'string' &&
+            Number.isFinite(Number(i.priceCents)) &&
+            Number(i.priceCents) >= 0 &&
+            (i.interval === 'month' || i.interval === 'year' || i.interval === 'one-time'),
+        )
+        .map((i) => ({ ...i, priceCents: Math.round(Number(i.priceCents)) }));
     } catch (e) {
       cartItems = [];
     }
@@ -346,6 +363,13 @@ const routes = { start: paths.start, pricing: paths.pricing, locale };
     opacity: 0.6;
   }
   .checkout-edit {
+    /* 44px touch target (the site minimum) without growing the card:
+       the negative margins absorb the extra height. */
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: -14px -4px -14px 0;
+    padding: 0 4px;
     font-size: 11px;
     font-weight: 600;
     color: var(--accent-text);

@@ -724,6 +724,19 @@ export function renderDrawer(doc: Document): void {
   if (!container) return;
   const items = getCart(doc.defaultView);
   const fmt = moneyFormat(doc);
+  // Re-rendering replaces the item list and hides controls that no longer
+  // apply (empty-cart confirm, pack suggestion). If the focused control is
+  // destroyed or hidden, keyboard focus drops to the page body behind the
+  // overlay, so remember whether focus was inside the open drawer and
+  // restore it below when it was lost.
+  const drawer = drawerEl(doc);
+  const activeBefore = doc.activeElement as HTMLElement | null;
+  const focusWasInDrawer = !!(
+    drawer &&
+    !drawer.hidden &&
+    activeBefore &&
+    drawer.contains(activeBefore)
+  );
 
   if (items.length === 0) {
     const title = label(doc, "emptyTitle", "Your cart is empty.");
@@ -848,6 +861,20 @@ export function renderDrawer(doc: Document): void {
     if (!a.dataset.pricingHref) a.dataset.pricingHref = a.getAttribute("href") ?? "";
     a.setAttribute("href", items.length > 0 ? checkoutHref : a.dataset.pricingHref);
   });
+
+  if (focusWasInDrawer && drawer) {
+    const active = doc.activeElement as HTMLElement | null;
+    const stillValid =
+      !!active && doc.contains(active) && drawer.contains(active) && !active.closest("[hidden]");
+    if (!stillValid) {
+      const target =
+        container.querySelector<HTMLElement>("[data-remove-key]") ??
+        container.querySelector<HTMLElement>("[data-cart-btn]") ??
+        (items.length > 0 ? checkout : null) ??
+        drawer.querySelector<HTMLElement>("[data-cart-close]");
+      target?.focus();
+    }
+  }
 }
 
 /** Reflect the active billing term on the toggle, and on the page itself
@@ -1102,6 +1129,9 @@ function onClick(event: Event, doc: Document): void {
     const reduced = cart.filter((item) => item.product !== "localseo" && item.product !== "review");
     if (!guardAdd(doc, reduced, candidate)) return;
     setCart(win, [...reduced, candidate]);
+    // The suggestion (and the clicked switch button) hides on re-render;
+    // land on Checkout, the next step, instead of a remove button.
+    doc.querySelector<HTMLElement>("[data-cart-checkout]")?.focus();
     return;
   }
 

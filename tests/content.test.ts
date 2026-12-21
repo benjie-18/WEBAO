@@ -1473,6 +1473,18 @@ test('an empty cart shows its message once on the checkout page', () => {
   assert.doesNotMatch(block, /checkoutEmpty/, 'the branch does not print the message again');
 });
 
+test('the checkout page drops malformed cart entries and its edit link is 44px', () => {
+  // The checkout script read the stored cart raw: one malformed entry
+  // (stale storage) rendered a NaN total or sent an undefined key to the
+  // session API. Entries are now validated and deduped like readCart does.
+  const page = read('src/components/pages/CheckoutPage.astro');
+  assert.match(page, /typeof i\.key === 'string'/, 'entries need a string key');
+  assert.match(page, /Number\.isFinite\(Number\(i\.priceCents\)\)/, 'entries need a finite price');
+  assert.match(page, /seen\.has\(i\.key\)/, 'duplicate keys are dropped');
+  // The "Edit" link back to the start page was an 11px-tall target.
+  assert.match(page, /\.checkout-edit \{[^}]*min-height: 44px/, 'the edit link meets the 44px touch target');
+});
+
 test('the add-on rows keep the cart button on the name row', () => {
   // The add-on row grid had three columns for four children (number,
   // name, price, cart button), so the button wrapped onto a second row

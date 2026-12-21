@@ -564,6 +564,54 @@ test('drawer focus: opening moves focus inside, Tab is trapped, closing returns 
   window.close();
 });
 
+test('drawer re-renders keep focus inside the drawer', () => {
+  // Removing an item, emptying the cart and switching to the Lead Pack all
+  // re-render the drawer, which used to destroy or hide the focused
+  // control and drop keyboard focus to the page body behind the overlay.
+  const item = (product: string, name: string, priceCents: number, type: CartItem['type']): CartItem => ({
+    key: `${product}-month`,
+    product,
+    name,
+    priceCents,
+    interval: 'month',
+    type,
+  });
+  const { doc, window, click, button } = fixture({
+    cart: [item('localseo', 'Local SEO Management', 15999, 'addon'), item('review', 'Review Generation Engine', 34999, 'addon')],
+  });
+  click(doc.querySelector('[data-cart-open]'));
+
+  // Pack switch: the suggestion hides, focus lands on Checkout.
+  const packSwitch = doc.querySelector<HTMLElement>('[data-pack-switch]')!;
+  packSwitch.focus();
+  click(packSwitch);
+  assert.equal(doc.activeElement, doc.querySelector('[data-cart-checkout]'), 'pack switch focuses checkout');
+  click(button('extrapage'));
+
+  // Removing an item: focus moves to a remaining remove button.
+  const remove = doc.querySelector<HTMLElement>('[data-remove-key="lead-pack-month"]')!;
+  remove.focus();
+  click(remove);
+  assert.equal(
+    (doc.activeElement as HTMLElement)?.dataset.removeKey,
+    'extrapage-one-time',
+    'removing an item focuses the next remove button',
+  );
+
+  // Emptying the cart: the confirm button hides, focus lands on the
+  // empty-state starter instead of the body.
+  const emptyAll = doc.querySelector<HTMLElement>('[data-cart-empty-all]')!;
+  emptyAll.focus();
+  click(emptyAll);
+  click(emptyAll);
+  assert.equal(
+    doc.activeElement,
+    doc.querySelector('[data-cart-items] [data-cart-btn][data-product="grow"]'),
+    'emptying the cart focuses the starter button',
+  );
+  window.close();
+});
+
 // ---------------------------------------------------------------------------
 // Cart conflicts: the popup blocks the impossible combination and offers a
 // fix that runs the change in one tap.
