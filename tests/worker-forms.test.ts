@@ -314,3 +314,17 @@ test('the inbox subject is bounded even when the stored field is not', () => {
   assert.ok(contact);
   assert.ok(contact.subject.length <= '[Contact] Message from '.length + 120, 'contact subject is capped');
 });
+
+test('a free preview request emails everything needed to make the designs', () => {
+  const spec = notifySpec({
+    form: 'contact',
+    fields: { kind: 'preview', name: 'Sam', business: 'Plomberie Sam', trade: 'Plombier à Laval', phone: '514 555-0123', site: '', demo: 'Plomberie Leduc', style: 'warm, #2f6b3a', message: 'x', page: '/fr/apercu-gratuit/' },
+    ip: '', country: '', ua: '', at: 0,
+  });
+  assert.ok(spec);
+  assert.equal(spec.subject, '[Free preview] Plomberie Sam');
+  for (const line of ['Trade and city: Plombier à Laval', 'Phone: 514 555-0123', 'Demo style picked: Plomberie Leduc', 'Style and colour they built: warm, #2f6b3a']) {
+    assert.ok(spec.body.includes(line), line);
+  }
+  assert.equal(spec.body.includes('Current website'), false, 'empty fields are left out');
+});

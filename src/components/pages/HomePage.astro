@@ -1,6 +1,7 @@
 ---
 import DemoCarousel from "../home/DemoCarousel.astro";
 import HeroPreview from "../home/HeroPreview.astro";
+import ProofSection from "../home/ProofSection.astro";
 import PlanEstimator from "../pricing/PlanEstimator.astro";
 import { useTranslations, localizedPaths, type Locale } from "../../lib/i18n";
 
@@ -15,20 +16,13 @@ const paths = localizedPaths[locale];
 const processId = locale === "fr" ? "processus" : "process";
 ---
 
-<!-- The signature intro used to be rendered by the page into BaseLayout's
-     `overlay` slot. It is archived now (src/archive/intro-animation/):
-     the hero entrance fires on the next frames, no handoff. -->
-
 <!-- HERO: asymmetric editorial. Copy on cols 1-7, a vertical fracture
      divider, and a live demo site on cols 9-12 bleeding off the right
-     edge. Exactly 4 text elements: title, lead, primary CTA, price note.
-     Entrance is gated on data-hero-enter, fired by the entrance script
-     on the next frames. -->
+     edge. The text is visible from the first paint. -->
 <section class="hero grain" id="hero">
-  <!-- No-JS fallback: the lead and CTAs start at opacity 0 and only the
-       entrance script reveals them, so without JS they would stay invisible
-       (BaseLayout's noscript reset covers [data-reveal] only). -->
-  <noscript><style>.hero-lead, .hero-actions { opacity: 1 !important; } .fracture-reveal { clip-path: none !important; }</style></noscript>
+  <!-- No-JS fallback for the fracture reveals further down. The hero text
+       itself is never hidden: it paints with the HTML. -->
+  <noscript><style>.fracture-reveal { clip-path: none !important; }</style></noscript>
   <div class="shell hero-grid">
     <div class="hero-copy">
       <h1 class="hero-title display" data-hero-title>
@@ -42,13 +36,15 @@ const processId = locale === "fr" ? "processus" : "process";
       </p>
 
       <div class="hero-actions" data-hero-actions>
-        <a href={paths.pricing} class="btn btn--primary">
-          {t.home.hero.ctaPrimary}
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
-        </a>
+        <form class="hero-try" action={`${paths.preview}/`} method="get">
+          <label for="hero-business">{t.home.hero.tryLabel}</label>
+          <input id="hero-business" name="business" type="text" maxlength="48" placeholder={t.home.hero.tryPlaceholder} autocomplete="organization" />
+          <button type="submit" class="btn btn--primary" data-track="cta" data-track-label="hero-preview">{t.home.hero.ctaPrimary}</button>
+        </form>
         <a href={paths.audit} class="btn btn--ghost">
           {t.home.hero.auditCta}
         </a>
+        <strong class="hero-promise">{t.home.hero.promise}</strong>
         <span class="hero-note mono" set:html={t.home.hero.priceNote}></span>
       </div>
 
@@ -70,6 +66,9 @@ const processId = locale === "fr" ? "processus" : "process";
 
 <!-- DEMO CAROUSEE : real demo homepages, auto-rotating -->
 <DemoCarousel locale={locale} />
+
+<!-- PROOF: before/after concepts, speed scores, sample report -->
+<ProofSection locale={locale} />
 
 <!-- OFFER: asymmetric. One pricing panel (60%) + two text links (40%).
      Kills the three-equal-cards template. No eyebrow in this section. -->
@@ -212,7 +211,7 @@ const processId = locale === "fr" ? "processus" : "process";
 
   <div class="shell">
     <div class="steps-cta" data-reveal>
-      <a href={paths.contact} class="btn btn--primary">{t.home.process.cta}</a>
+      <a href={paths.preview} class="btn btn--primary">{t.nav.freeDesigns}</a>
       <span class="mono" style="color: rgba(248,245,239,.5); font-size:11px;">
         {t.home.process.ctaNote.split("{link}")[0]}
         <a href={paths.contact} style="color: var(--section-dark-text); text-decoration: underline; text-underline-offset: 3px;">{t.home.process.sendDetails}</a>{t.home.process.ctaNote.split("{link}")[1] ?? ""}
@@ -349,15 +348,14 @@ const processId = locale === "fr" ? "processus" : "process";
 <!-- FINAL CTA: one normal button, nothing else. -->
 <section class="cta-statement grain">
   <div class="shell cta-statement-inner" data-reveal>
-    <a href={paths.pricing} class="btn btn--on-dark btn--lg">{t.home.finalCta.ctaPrimary}</a>
+    <a href={paths.preview} class="btn btn--on-dark btn--lg">{t.nav.freeDesigns}</a>
   </div>
 </section>
 
 <style>
   /* --- HERO: asymmetric editorial ---
      12-track grid: copy 1-7, 14px vertical fracture divider, visual 9-12
-     bleeding off the right viewport edge. Entrance gated on
-     [data-hero-enter="true"]. */
+     bleeding off the right viewport edge. */
   .hero { padding-block: clamp(24px, 4vw, 56px) clamp(32px, 5vw, 72px); background: linear-gradient(180deg, var(--paper) 0%, var(--paper-3) 100%); overflow: clip; position: relative; isolation: isolate; }
   .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; background: radial-gradient(700px 400px at 18% 18%, var(--hero-glow-a) 0%, transparent 62%), radial-gradient(600px 600px at 92% 88%, var(--hero-glow-b) 0%, transparent 58%); }
   .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) 14px repeat(4, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); align-items: center; }
@@ -366,13 +364,18 @@ const processId = locale === "fr" ? "processus" : "process";
   .fracture-v { width: 14px; align-self: stretch; min-height: 240px; background: var(--line); clip-path: polygon(43% 0%, 57% 7%, 36% 14%, 57% 22%, 43% 31%, 64% 40%, 36% 49%, 57% 58%, 43% 67%, 64% 76%, 36% 85%, 57% 93%, 43% 100%, 57% 100%, 71% 93%, 50% 85%, 78% 76%, 57% 67%, 71% 58%, 50% 49%, 78% 40%, 57% 31%, 71% 22%, 50% 14%, 71% 7%, 57% 0%); }
   .hero-title { font-size: clamp(2.9rem, 7.4vw, 6.4rem); line-height: .88; letter-spacing: -0.04em; text-wrap: balance; }
   .hero-title .hero-italic { font-style: italic; font-weight: 400; color: var(--accent); position: relative; }
-  .hero-title .w { display: inline-block; opacity: 0; transform: translateY(.55em); will-change: transform, opacity; }
-  [data-hero-enter="true"] .hero-title .w { animation: hero-word-in var(--dur-4) var(--ease-out-expo) forwards; animation-delay: calc(var(--wi, 0) * var(--stagger)); }
-  @keyframes hero-word-in { to { opacity: 1; transform: translateY(0); } }
   .hero-title .hero-italic::after { content: ""; position: absolute; left: -2%; right: -2%; bottom: 0.08em; height: 0.34em; background: var(--accent-underline); z-index: -1; transform: scaleX(0); transform-origin: left; border-radius: 2px; }
   [data-hero-enter="true"] .hero-title .hero-italic::after { transform: scaleX(1); transition: transform var(--dur-5) var(--ease-out-expo) calc(6 * var(--stagger)); }
-  .hero-lead { margin-top: 20px; max-width: 46ch; font-size: clamp(1rem, 1.5vw, 1.08rem); opacity: 0; }
-  .hero-actions { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; opacity: 0; }
+  .hero-lead { margin-top: 20px; max-width: 46ch; font-size: clamp(1rem, 1.5vw, 1.08rem); }
+  .hero-actions { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .hero-actions { align-items: flex-end; }
+  .hero-try { width: min(100%, 500px); display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .hero-try label { grid-column: 1 / -1; font-size: 15px; font-weight: 600; }
+  .hero-try input { min-width: 0; min-height: 52px; padding: 10px 16px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--card-bg); color: var(--ink); font: inherit; font-size: 16px; }
+  .hero-try input:focus-visible { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--focus-ring); }
+  .hero-try .btn { min-height: 52px; }
+  @media (max-width: 460px) { .hero-try { grid-template-columns: 1fr; } .hero-try .btn { justify-content: center; } }
+  .hero-promise { width: 100%; font-size: 15px; }
   .hero-note { width: 100%; margin-top: 4px; font-size: 11px; color: var(--muted); letter-spacing: .04em; }
   /* Trust strip under the hero CTAs: same four items as the start page. */
   .trust-strip {
@@ -386,13 +389,7 @@ const processId = locale === "fr" ? "processus" : "process";
     letter-spacing: .04em;
     color: var(--muted);
   }
-  [data-hero-enter="true"] .hero-lead, [data-hero-enter="true"] .hero-actions { animation: hero-rise var(--dur-4) var(--ease-out-expo) forwards; }
-  [data-hero-enter="true"] .hero-lead { animation-delay: calc(5 * var(--stagger)); }
-  [data-hero-enter="true"] .hero-actions { animation-delay: calc(7 * var(--stagger)); }
-  @keyframes hero-rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
   @media (prefers-reduced-motion: reduce) {
-    .hero-title .w { opacity: 1; transform: none; animation: none; }
-    .hero-lead, .hero-actions { opacity: 1; transform: none; animation: none; }
     [data-hero-enter="true"] .hero-title .hero-italic::after { transform: scaleX(1); transition: none; }
     .fracture-v { clip-path: none; width: 1px; }
   }
@@ -670,10 +667,10 @@ const processId = locale === "fr" ? "processus" : "process";
 
   function initHomePage() {
     disposeHome();
-    const hero = document.getElementById('hero');
+    // The hero text paints with the HTML and never waits for this script
+    // or for webfonts: only the underline under the title animates in.
+    document.getElementById('hero')?.setAttribute('data-hero-enter', 'true');
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    initHeroEntrance(hero, prefersReduced);
 
     initProcessTimeline(prefersReduced);
 
@@ -825,84 +822,6 @@ const processId = locale === "fr" ? "processus" : "process";
     narrow.addEventListener('change', onNarrow);
     onHomeDispose(() => narrow.removeEventListener('change', onNarrow));
     update();
-  }
-
-  /* Hero entrance: word-split title reveal gated on data-hero-enter.
-     The intro is archived and never runs, so the hero enters on the
-     next frames. */
-  function splitWords(root: HTMLElement, lang: string): void {
-    const segmenter = new Intl.Segmenter(lang, { granularity: 'word' });
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    const nodes: Node[] = [];
-    let n: Node | null;
-    while ((n = walker.nextNode())) nodes.push(n);
-    let i = 0;
-    for (const node of nodes) {
-      const frag = document.createDocumentFragment();
-      const text = node.textContent ?? '';
-      for (const seg of segmenter.segment(text)) {
-        if (seg.isWordLike) {
-          const s = document.createElement('span');
-          s.className = 'w';
-          s.setAttribute('aria-hidden', 'true');
-          s.style.setProperty('--wi', String(i++));
-          s.textContent = seg.segment;
-          frag.appendChild(s);
-        } else {
-          frag.appendChild(document.createTextNode(seg.segment));
-        }
-      }
-      const parent = node.parentNode;
-      if (parent) parent.replaceChild(frag, node);
-    }
-  }
-
-  function initHeroEntrance(hero: HTMLElement | null, prefersReduced: boolean): void {
-    if (!hero) return;
-    const title = hero.querySelector('[data-hero-title]') as HTMLElement | null;
-    const enter = () => hero.setAttribute('data-hero-enter', 'true');
-    const lang = document.documentElement.lang.startsWith('fr') ? 'fr-CA' : 'en-CA';
-
-    const doSplitAndEnter = () => {
-      if (hero.hasAttribute('data-hero-split')) return;
-      hero.setAttribute('data-hero-split', 'true');
-      if (title) {
-        title.setAttribute('aria-label', (title.textContent ?? '').replace(/\s+/g, ' ').trim());
-        if (!prefersReduced && 'Segmenter' in Intl) {
-          const original = title.innerHTML;
-          splitWords(title, lang);
-          let rt = 0;
-          const onResize = () => {
-            window.clearTimeout(rt);
-            rt = window.setTimeout(() => {
-              if (!hero.isConnected) return;
-              title.innerHTML = original;
-              splitWords(title, lang);
-            }, 250);
-          };
-          window.addEventListener('resize', onResize);
-          onHomeDispose(() => window.removeEventListener('resize', onResize));
-        }
-      }
-
-      if (prefersReduced) { enter(); return; }
-
-      // The intro is archived and never runs, so nothing ever gates
-      // the entrance: the hero enters on the next frames.
-      requestAnimationFrame(() => requestAnimationFrame(enter));
-    };
-
-    // Wait for fonts before splitting words: splitting with fallback fonts
-    // then swapping to webfonts shifts word positions mid-animation (stutter).
-    if (title && 'fonts' in document && (document as any).fonts.ready) {
-      (document as any).fonts.ready.then(() => doSplitAndEnter());
-      // Failsafe: don't wait more than 1.5s for fonts
-      window.setTimeout(() => {
-        if (!hero.hasAttribute('data-hero-enter')) doSplitAndEnter();
-      }, 1500);
-    } else {
-      doSplitAndEnter();
-    }
   }
 
   // Immediate init (house pattern): initHomePage disposes first, so the

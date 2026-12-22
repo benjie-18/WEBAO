@@ -344,7 +344,7 @@ export function guardCheckout(doc: Document): boolean {
  * "Switch to Grow and add it" fix.
  */
 function altPlanFor(product: string, fromPlan?: string): string | undefined {
-  const rowKey = product === "lead-pack" ? "leadpack" : product === "visibility-pack" ? "vispack" : product;
+  const rowKey = product === "lead-pack" ? "leadpack" : product;
   const row = compatibility.find((r) => r.key === rowKey);
   if (!row) return undefined;
   const fromPrice = fromPlan ? cartProducts[fromPlan]?.monthCents ?? 0 : 0;

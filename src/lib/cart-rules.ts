@@ -81,12 +81,15 @@ export const AI_INDIVIDUALS = ["ai-receptionist", "aichat", "ai-followup"] as co
 export const BUNDLE_COMPONENTS: Record<string, string[]> = {
   "lead-pack": ["localseo", "review", "aichat"],
   "visibility-pack": ["review", "report"],
-  "growth-bundle": ["grow", "localseo", "review"],
+  // The bundle holds the Scale plan, so it also holds what Scale includes.
+  // Launch and Grow are listed too: adding the bundle offers to replace
+  // whichever plan is in the cart.
+  "growth-bundle": ["scale", "grow", "launch", "localseo", "priority", "review", "booking", "report", "quotephoto"],
   // The Engine holds the Growth Bundle, so it also holds the bundle's
-  // contents: the check below only looks one level deep, and a Grow plan
+  // contents: the check below only looks one level deep, and a Scale plan
   // or Local SEO bought with the Engine would otherwise pass with no
   // conflict and be charged twice.
-  "growth-engine": ["growth-bundle", "grow", "localseo", "review", "ads-starter"],
+  "growth-engine": ["growth-bundle", "scale", "grow", "launch", "localseo", "priority", "review", "booking", "report", "quotephoto", "ads-starter"],
 };
 
 /** Plan -> add-ons already included in the plan. */
@@ -95,11 +98,12 @@ export const INCLUDED_IN_PLAN: Record<string, string[]> = {
   scale: ["quotephoto", "review", "booking", "report"],
 };
 
-/** Plan -> products not available on that plan. */
+/** Plan -> products not available on that plan. The retired Visibility Pack is
+ *  on every plan, so an old cart that still holds it is asked to drop it. */
 export const NOT_AVAILABLE_ON_PLAN: Record<string, string[]> = {
-  launch: ["admin", "growth-bundle", "growth-engine"],
-  grow: ["lead-pack"],
-  scale: ["lead-pack", "visibility-pack", "growth-bundle", "growth-engine"],
+  launch: ["admin", "visibility-pack"],
+  grow: ["lead-pack", "visibility-pack"],
+  scale: ["lead-pack", "visibility-pack"],
 };
 
 /**

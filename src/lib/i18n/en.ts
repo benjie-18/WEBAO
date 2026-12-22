@@ -56,8 +56,9 @@ const en = {
     megaBill96: "Quebec Bill 96",
     megaLaw25: "Quebec Law 25",
     startSite: "Start your site →",
-    stickyCtaPrice: "$89.99/mo",
-    stickyCta: "Start →",
+    freeDesigns: "Get 2 free designs",
+    stickyCtaPrice: "2 free designs",
+    stickyCta: "Get mine →",
     openMenu: "Open menu",
     closeMenu: "Close menu",
     homeAria: "WEBAO home",
@@ -70,6 +71,9 @@ const en = {
   },
 
   footer: {
+    preview: "2 free designs",
+    sampleReport: "Sample monthly report",
+    trades: "Websites by trade",
     tagline:
       "Custom websites, advertising and AI services for businesses across Canada. Built and looked after by a person.",
     location: "BASED IN MONTRÉAL · SERVING BUSINESSES ACROSS CANADA",
@@ -90,12 +94,11 @@ const en = {
     monthlyPlans: "Monthly website plans",
     adsPackages: "Ads Packages",
     aiServices: "AI services",
-    bestAgency: "Best web design agency in Canada",
+    bestAgency: "Web design in Canada",
     contactTitle: "Contact",
     replyTime: "We usually reply within one business day.<br />Monday to Friday, 9am to 5pm Eastern.",
     copyright: "© {year} WEBAO · Made in Montréal.",
     fictionalNote: "All demo businesses shown on this site are fictional.",
-    admin: "Admin",
   },
 
   intro: {
@@ -128,10 +131,13 @@ const en = {
       lead: "A custom website for your business, built and looked after by a person.",
       leadStrong: "One simple monthly fee.",
       leadRest: "We design, launch, host and maintain it. Smart services and ads can bring the customers in too. You run your business.",
-      ctaPrimary: "Start your site",
+      ctaPrimary: "See my website",
+      tryLabel: "See your website right now, free",
+      tryPlaceholder: "Your business name",
+      promise: "Don't like the preview? You don't pay.",
       auditCta: "Audit yours now",
       priceNote: "$89.99 <span>CAD/month</span> · All-inclusive",
-      trustStrip: ["$0 setup fee", "Bilingual EN/FR", "Live in 2–3 weeks", "Cancel with 30 days' notice"],
+      trustStrip: ["$0 setup fee", "Bilingual EN/FR", "Live in 2–3 weeks", "6-month minimum, then monthly"],
     },
     heroPreview: {
       tag: "Fictional demo",
@@ -267,7 +273,7 @@ const en = {
         },
         {
           q: "Can I leave? Is it my site?",
-          a: "It’s a monthly subscription with no long-term contract, and your domain belongs to your business. If you ever move on, we help hand off the domain and your site files.",
+          a: "Yes. There’s a 6-month minimum, then it’s month-to-month and you can leave with 30 days’ notice. Yearly plans run 12 months. Your domain belongs to your business. If you ever move on, we help hand off the domain and your site files.",
         },
         {
           q: "How fast is “fast”?",
@@ -287,7 +293,7 @@ const en = {
         },
         {
           q: "Can I pause or change things later?",
-          a: "Yes. It’s month-to-month, so you can pause or cancel anytime. Need an extra page or a new feature down the road? We’ll give you a clear quote before doing any work. Nothing gets added to your bill without your approval.",
+          a: "Yes. You can change your content any time. To cancel, give 30 days’ notice: it takes effect once the 6-month minimum is over, or right on the notice date after that. Need an extra page or a new feature down the road? We’ll give you a clear quote before doing any work. Nothing gets added to your bill without your approval.",
         },
         {
           q: "Do you only build sites for trades?",
@@ -418,32 +424,18 @@ const en = {
         avail: "Launch",
         availNote: 17,
       },
-      visibility: {
-        name: "Visibility Pack",
-        price: "C$349.99/mo",
-        priceNote: 16,
-        includesLabel: "Includes:",
-        includes: ["Review Generation Engine", "Monthly Growth Report"],
-        individualLabel: "Individual value:",
-        individual: "C$349.99 + C$29.99 = C$379.98/mo",
-        bundleLabel: "Bundle:",
-        bundlePrice: "C$349.99/mo",
-        availLabel: "Available on:",
-        avail: "Launch, Grow",
-        availNote: 17,
-      },
       growth: {
         name: "Growth Bundle",
         price: "C$549.99/mo",
         priceNote: 32,
         includesLabel: "Includes:",
-        includes: ["Grow plan", "Local SEO Management", "Review Generation Engine"],
+        includes: ["Scale plan (reviews, booking and monthly report included)", "Local SEO Management", "Monthly strategy call"],
         individualLabel: "Individual value:",
-        individual: "C$149.99 + C$159.99 + C$349.99 = C$659.97/mo",
+        individual: "C$349.99 + C$159.99 + C$59.99 = C$569.97/mo",
         bundleLabel: "Bundle:",
         bundlePrice: "C$549.99/mo",
         availLabel: "Available on:",
-        avail: "Grow",
+        avail: "On its own",
         availNote: 17,
       },
       engine: {
@@ -457,7 +449,7 @@ const en = {
         bundleLabel: "Bundle:",
         bundlePrice: "C$899.99/mo",
         availLabel: "Available on:",
-        avail: "Grow",
+        avail: "On its own",
         availNote: 17,
       },
       prev: "Previous bundle",
@@ -501,7 +493,7 @@ const en = {
       pillAds: "Ads",
       pillWeb: "Web",
       pillAi: "Services",
-      planNote: "No setup fee on website plans. Cancel with 30 days' notice.",
+      planNote: "No setup fee on website plans. 6-month minimum (12 months on yearly billing), then month-to-month with 30 days' notice.",
       bestValue: "Best value",
       saveVsTwo: "Save C$299.99/mo vs two single channels",
       selected: "Selected",
@@ -554,7 +546,7 @@ const en = {
       popularTag: "Popular",
       items: {
         localseo: { name: "Local SEO / Google Business Profile Management", price: "C$159.99/mo", note: 18, short: "Ongoing local search work, beyond the initial setup." },
-        review: { name: "Review Generation Engine", price: "C$349.99/mo", note: 19, short: "Automatic review requests after each job." },
+        review: { name: "Review Generation Engine", price: "C$349.99/mo", note: 19, short: "Automatic review requests after each job. Already included in Scale at C$349.99/mo." },
         aichat: { name: "Online Receptionist", price: "C$149.99/mo", note: 20, short: "A receptionist on your website that answers visitors and books appointments after hours." },
         booking: { name: "Online Booking / Scheduling", price: "C$49.99/mo", note: 21, short: "Customers book appointments online." },
         blog: { name: "DIY Blog Page", price: "C$19.99/mo", note: 22, short: "A page where you write and post your own updates." },
@@ -596,9 +588,6 @@ const en = {
         admin: "Advanced Admin Panel",
         quotephoto: "Quote Photo Upload",
         leadpack: "Lead Pack",
-        vispack: "Visibility Pack",
-        growthbundle: "Growth Bundle",
-        growthengine: "Growth Engine",
         "seo-blog": "Weekly SEO Blog",
       },
     },
@@ -756,8 +745,8 @@ const en = {
       submit: "Continue to payment →",
       submitWithTotal: "Continue to payment · {total} →",
       hint: "We only use this to set up your order and send your receipt.",
-      reassurance: "Live in 2–3 weeks · Cancel with 30 days' notice",
-      directionsLink: "Rather see 2 free demo directions first? →",
+      reassurance: "Live in 2–3 weeks · 6-month minimum, then monthly with 30 days' notice",
+      directionsLink: "Rather see 2 free designs before you pay? →",
       launchRange: "Start today → live {a} to {b}",
     },
     steps: {
@@ -866,6 +855,7 @@ const en = {
           { label: "Initial term", text: "6 months." },
           { label: "After the initial term", text: "month-to-month." },
           { label: "Cancellation", text: "30 days' notice. Notice may be given during the initial term; cancellation takes effect no earlier than the end of the initial term." },
+          { label: "Preview promise", text: "if you paid before seeing your private preview and you don't like it, tell us before your site launches. We cancel the website plan, the initial term does not apply, and we refund what you paid for the plan." },
           { label: "Annual prepay plans", text: "have a 12-month initial term, then continue month-to-month." },
           { label: "Add-ons", text: "follow the same terms. Add-ons require an active base plan and end when the base plan ends." },
           { label: "Extra Page", text: "is a one-time charge and is not subject to a term." },
@@ -988,14 +978,14 @@ const en = {
       "16": {
         title: "Visibility Pack",
         blocks: [
-          { text: "For budget-conscious businesses." },
-          { text: "An easy first step into recurring marketing services." },
+          { text: "No longer sold. The Scale plan includes both of its services, the Review Generation Engine and the Monthly Growth Report, for the same monthly price." },
+          { text: "Existing subscribers keep their pack and their price." },
         ],
       },
       "17": {
         title: "Bundle eligibility",
         blocks: [
-          { text: "Lead Pack is available on Launch only. Visibility Pack is available on Launch and Grow. Growth Bundle and Growth Engine are available on Grow only: they include the Grow plan. Scale already includes the Review Generation Engine and the Monthly Growth Report, so Scale clients add Local SEO Management and Online Receptionist individually." },
+          { text: "Lead Pack is available on Launch only. Growth Bundle and Growth Engine include the Scale plan, so you do not buy a website plan separately. Visibility Pack is no longer sold: Scale includes both of its services for the same monthly price. Scale already includes the Review Generation Engine and the Monthly Growth Report, so Scale clients add Local SEO Management and Online Receptionist individually." },
         ],
       },
       "18": {
@@ -1188,15 +1178,15 @@ const en = {
       "32": {
         title: "Growth Bundle",
         blocks: [
-          { text: "Combines the Grow plan with Local SEO Management and the Review Generation Engine." },
-          { text: "Available on Grow only: it includes the Grow plan, so it cannot be bought with Launch or Scale." },
+          { text: "Combines the Scale plan with Local SEO Management and one scheduled strategy call per month. Scale already includes the Review Generation Engine, Online Booking and the Monthly Growth Report." },
+          { text: "It includes the Scale plan, so it is not bought together with a Launch, Grow or Scale plan." },
         ],
       },
       "33": {
         title: "Growth Engine",
         blocks: [
           { text: "Combines the Growth Bundle with the Ads Starter test: one Meta campaign for 90 days, then step up or stop." },
-          { text: "Monthly only: the Ads Starter test has no yearly price. Available on Grow only: it includes the Grow plan." },
+          { text: "Monthly only: the Ads Starter test has no yearly price. It includes the Scale plan, through the Growth Bundle." },
         ],
       },
       "34": {

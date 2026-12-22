@@ -39,6 +39,11 @@ interface Props {
   startLabel: string;
   emailLabel: string;
   serviceSchema: Record<string, unknown>;
+  /** Demos shown on the page (default: three featured ones). */
+  demoIds?: string[];
+  demosHeading?: string;
+  /** Opens the instant preview on this trade. */
+  previewTrade?: string;
 }
 
 const {
@@ -58,10 +63,17 @@ const {
   startLabel,
   emailLabel,
   serviceSchema,
+  demoIds,
+  demosHeading,
+  previewTrade,
 } = Astro.props as Props;
 
 const paths = localizedPaths[locale];
 const t = useTranslations(locale);
+// Pages that sell a website lead with the free preview; ads, AI and add-on
+// pages keep the order form, since there is no design to preview there.
+const sellsWebsite = /^(web design|conception web|website plan|website redesign|web hosting)/i.test(String(serviceSchema.serviceType ?? ""));
+const cta = sellsWebsite ? { href: previewTrade ? `${paths.preview}/?trade=${previewTrade}` : paths.preview, label: t.nav.freeDesigns } : { href: paths.start, label: startLabel };
 // Service copy names the next step as plain text ("Start on /start/
 // today, or email contact@webao.ca."), on most of the 170 pages. Split
 // copy on the locale's start/pricing/demos paths and the contact email
@@ -105,7 +117,7 @@ const faqSchema = {
       <p class="prose" style="margin-top:14px; max-width: 62ch;">{linkify(intro).map((seg) => seg.href ? <a href={seg.href} style={copyLinkStyle}>{seg.text}</a> : seg.text)}</p>
       <p class="prose" style="margin-top:12px; max-width: 62ch;"><strong>{linkify(answerLine).map((seg) => seg.href ? <a href={seg.href} style={copyLinkStyle}>{seg.text}</a> : seg.text)}</strong></p>
       <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:24px;">
-        <a href={paths.start} class="btn btn--primary">{startLabel}</a>
+        <a href={cta.href} class="btn btn--primary">{cta.label}</a>
         <a href="mailto:contact@webao.ca" class="btn btn--ghost">{emailLabel}</a>
       </div>
 
@@ -137,7 +149,7 @@ const faqSchema = {
     </div>
   </section>
 
-  <RelatedDemos locale={locale} />
+  <RelatedDemos locale={locale} ids={demoIds} heading={demosHeading} />
 
   <section class="section section--tight">
     <div class="shell" style="max-width: 860px;">
@@ -178,7 +190,7 @@ const faqSchema = {
         ))}
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:28px;">
-        <a href={paths.start} class="btn btn--primary">{startLabel}</a>
+        <a href={cta.href} class="btn btn--primary">{cta.label}</a>
         <a href="mailto:contact@webao.ca" class="btn btn--ghost">{emailLabel}</a>
       </div>
     </div>

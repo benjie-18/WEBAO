@@ -39,7 +39,7 @@ test('the sitemap is served as cacheable XML', async () => {
 test('the sitemap lists every locale page, the standalone pages and every visible demo', async () => {
   const { locs } = await sitemap();
   const expected =
-    (28 + 77) * 2 + // home, pricing, contact, demos, start, audit, terms, refunds, support, privacy + 8 service pages + 3 guide pages + guides index + 6 new guide pages × en/fr, + 77 ranking pages (services x CA/QC/MTL, best-of, one page per product) x en/fr
+    (30 + 38) * 2 + // home, pricing, contact, demos, start, audit, terms, refunds, support, privacy + 8 service pages + 3 guide pages + guides index + 6 new guide pages × en/fr, + free preview + sample report, + 38 ranking pages (one per trade, one per product, 3 web design) x en/fr
     2 + // /sources, /fr/sources
     (demos.length - 1) * 2; // every demo except the hidden one, × en/fr
   assert.equal(locs.length, expected, `${locs.length} urls`);
@@ -73,6 +73,12 @@ test('the sitemap lists every locale page, the standalone pages and every visibl
     `${SITE}/services/montreal-web-design/`,
     `${SITE}/fr/services/conception-site-web-montreal/`,
     `${SITE}/services/`,
+    `${SITE}/free-preview/`,
+    `${SITE}/fr/apercu-gratuit/`,
+    `${SITE}/sample-report/`,
+    `${SITE}/fr/exemple-rapport/`,
+    `${SITE}/services/plumber-websites/`,
+    `${SITE}/fr/services/site-web-plombier/`,
     `${SITE}/fr/services/`,
     `${SITE}/services/websites/`,
     `${SITE}/fr/services/sites-web/`,
@@ -108,100 +114,8 @@ test('the sitemap lists every locale page, the standalone pages and every visibl
     `${SITE}/fr/services/conception-site-web-canada/`,
     `${SITE}/services/web-design-quebec/`,
     `${SITE}/fr/services/conception-site-web-quebec/`,
-    `${SITE}/services/ai-automation-canada/`,
-    `${SITE}/fr/services/automatisation-ia-canada/`,
-    `${SITE}/services/ai-automation-quebec/`,
-    `${SITE}/fr/services/automatisation-ia-quebec/`,
-    `${SITE}/services/ai-automation-montreal/`,
-    `${SITE}/fr/services/automatisation-ia-montreal/`,
-    `${SITE}/services/ads-agency-canada/`,
-    `${SITE}/fr/services/agence-publicite-canada/`,
-    `${SITE}/services/ads-agency-quebec/`,
-    `${SITE}/fr/services/agence-publicite-quebec/`,
-    `${SITE}/services/ads-agency-montreal/`,
-    `${SITE}/fr/services/agence-publicite-montreal/`,
-    `${SITE}/services/meta-ads-canada/`,
-    `${SITE}/fr/services/publicites-meta-canada/`,
-    `${SITE}/services/meta-ads-quebec/`,
-    `${SITE}/fr/services/publicites-meta-quebec/`,
-    `${SITE}/services/meta-ads-montreal/`,
-    `${SITE}/fr/services/publicites-meta-montreal/`,
-    `${SITE}/services/google-ads-canada/`,
-    `${SITE}/fr/services/publicites-google-canada/`,
-    `${SITE}/services/google-ads-quebec/`,
-    `${SITE}/fr/services/publicites-google-quebec/`,
-    `${SITE}/services/google-ads-montreal/`,
-    `${SITE}/fr/services/publicites-google-montreal/`,
-    `${SITE}/services/ai-receptionist-canada/`,
-    `${SITE}/fr/services/receptionniste-ia-canada/`,
-    `${SITE}/services/ai-receptionist-quebec/`,
-    `${SITE}/fr/services/receptionniste-ia-quebec/`,
-    `${SITE}/services/ai-receptionist-montreal/`,
-    `${SITE}/fr/services/receptionniste-ia-montreal/`,
-    `${SITE}/services/online-receptionist-canada/`,
-    `${SITE}/fr/services/receptionniste-en-ligne-canada/`,
-    `${SITE}/services/online-receptionist-quebec/`,
-    `${SITE}/fr/services/receptionniste-en-ligne-quebec/`,
-    `${SITE}/services/online-receptionist-montreal/`,
-    `${SITE}/fr/services/receptionniste-en-ligne-montreal/`,
-    `${SITE}/services/smart-follow-up-canada/`,
-    `${SITE}/fr/services/suivi-intelligent-canada/`,
-    `${SITE}/services/smart-follow-up-quebec/`,
-    `${SITE}/fr/services/suivi-intelligent-quebec/`,
-    `${SITE}/services/smart-follow-up-montreal/`,
-    `${SITE}/fr/services/suivi-intelligent-montreal/`,
-    `${SITE}/services/local-seo-canada/`,
-    `${SITE}/fr/services/seo-local-canada/`,
-    `${SITE}/services/local-seo-quebec/`,
-    `${SITE}/fr/services/seo-local-quebec/`,
-    `${SITE}/services/local-seo-montreal/`,
-    `${SITE}/fr/services/seo-local-montreal/`,
     `${SITE}/services/website-redesign-canada/`,
     `${SITE}/fr/services/refonte-site-web-canada/`,
-    `${SITE}/services/website-redesign-quebec/`,
-    `${SITE}/fr/services/refonte-site-web-quebec/`,
-    `${SITE}/services/website-redesign-montreal/`,
-    `${SITE}/fr/services/refonte-site-web-montreal/`,
-    `${SITE}/services/small-business-websites-canada/`,
-    `${SITE}/fr/services/sites-web-pme-canada/`,
-    `${SITE}/services/small-business-websites-quebec/`,
-    `${SITE}/fr/services/sites-web-pme-quebec/`,
-    `${SITE}/services/small-business-websites-montreal/`,
-    `${SITE}/fr/services/sites-web-pme-montreal/`,
-    `${SITE}/services/monthly-website-plans-canada/`,
-    `${SITE}/fr/services/forfaits-mensuels-site-web-canada/`,
-    `${SITE}/services/monthly-website-plans-quebec/`,
-    `${SITE}/fr/services/forfaits-mensuels-site-web-quebec/`,
-    `${SITE}/services/monthly-website-plans-montreal/`,
-    `${SITE}/fr/services/forfaits-mensuels-site-web-montreal/`,
-    `${SITE}/services/b2b-web-services-canada/`,
-    `${SITE}/fr/services/services-web-b2b-canada/`,
-    `${SITE}/services/b2b-web-services-quebec/`,
-    `${SITE}/fr/services/services-web-b2b-quebec/`,
-    `${SITE}/services/b2b-web-services-montreal/`,
-    `${SITE}/fr/services/services-web-b2b-montreal/`,
-    `${SITE}/services/best-web-design-agency-canada/`,
-    `${SITE}/fr/services/meilleure-agence-conception-web-canada/`,
-    `${SITE}/services/best-web-agency-quebec/`,
-    `${SITE}/fr/services/meilleure-agence-web-quebec/`,
-    `${SITE}/services/cheapest-best-web-design-montreal/`,
-    `${SITE}/fr/services/conception-web-abordable-montreal/`,
-    `${SITE}/services/best-ai-automation-montreal/`,
-    `${SITE}/fr/services/meilleure-automatisation-ia-montreal/`,
-    `${SITE}/services/best-ads-agency-quebec/`,
-    `${SITE}/fr/services/meilleure-agence-publicite-quebec/`,
-    `${SITE}/services/affordable-web-design-canada/`,
-    `${SITE}/fr/services/conception-web-abordable-canada/`,
-    `${SITE}/services/fastest-website-delivery-canada/`,
-    `${SITE}/fr/services/livraison-site-web-rapide-canada/`,
-    `${SITE}/services/high-quality-custom-websites-canada/`,
-    `${SITE}/fr/services/sites-web-sur-mesure-haute-qualite-canada/`,
-    `${SITE}/services/tailored-website-design-canada/`,
-    `${SITE}/fr/services/conception-site-web-sur-mesure-canada/`,
-    `${SITE}/services/best-b2b-web-agency-canada/`,
-    `${SITE}/fr/services/meilleure-agence-web-b2b-canada/`,
-    `${SITE}/services/best-small-business-website-agency-canada/`,
-    `${SITE}/fr/services/meilleure-agence-sites-web-pme-canada/`,
     `${SITE}/services/launch-plan/`,
     `${SITE}/fr/services/forfait-lancement/`,
     `${SITE}/services/grow-plan/`,
@@ -210,8 +124,6 @@ test('the sitemap lists every locale page, the standalone pages and every visibl
     `${SITE}/fr/services/forfait-echelle/`,
     `${SITE}/services/lead-pack/`,
     `${SITE}/fr/services/pack-leads/`,
-    `${SITE}/services/visibility-pack/`,
-    `${SITE}/fr/services/pack-visibilite/`,
     `${SITE}/services/growth-bundle/`,
     `${SITE}/fr/services/ensemble-croissance/`,
     `${SITE}/services/growth-engine/`,
@@ -366,7 +278,7 @@ test('the sitemap declares the image namespace and lists demo lead images', asyn
   }
   // The escaped ampersand in "Sahara & Sage" must survive as &amp; in the XML.
   assert.ok(body.includes('<image:title>Sahara &amp; Sage</image:title>'));
-  const expectedUrls = (28 + 77) * 2 + 2 + (demos.length - 1) * 2; // locale pages + 77 ranking pages x en/fr + /sources pair + visible demos
+  const expectedUrls = (30 + 38) * 2 + 2 + (demos.length - 1) * 2; // locale pages + 38 ranking pages x en/fr + /sources pair + visible demos
   assert.ok(locs.length === expectedUrls, 'image entries do not add url entries');
 });
 
@@ -393,4 +305,17 @@ test('robots.txt allows the site, blocks the API and points at the sitemap', () 
   const astroConfig = readFileSync('astro.config.mjs', 'utf8');
   const site = /site:\s*"([^"]+)"/.exec(astroConfig)?.[1];
   assert.equal(site, SITE, 'the canonical site matches the sitemap host');
+});
+
+test('every merged page redirects once, to a page that exists', () => {
+  const rules = readFileSync('public/_redirects', 'utf-8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split(' '));
+  assert.ok(rules.length > 150, `${rules.length} redirect rules`);
+  const sources = new Set(rules.map(([from]) => from.replace(/\/$/, '')));
+  for (const [from, to, code] of rules) {
+    assert.equal(code, '301', from);
+    assert.equal(existsSync(`src/pages${from.replace(/\/$/, '')}/index.astro`), false, `${from} still has a page`);
+    assert.ok(existsSync(`src/pages${to}index.astro`), `${from} -> ${to} has no page`);
+    assert.equal(sources.has(to.replace(/\/$/, '')), false, `${from} -> ${to} redirects again`);
+    assert.equal(from.startsWith('/fr/'), to.startsWith('/fr/'), `${from} changes language`);
+  }
 });

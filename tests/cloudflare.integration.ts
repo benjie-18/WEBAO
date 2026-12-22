@@ -71,6 +71,18 @@ test('built site serves static pages and KV-only images through the custom Worke
     assert.deepEqual(Buffer.from(await staticImage.arrayBuffer()), readFileSync('public/qc-flag.png'));
     const missing = await request('/demos/not-seeded.jpg');
     assert.equal(missing.status, 404);
+    // A broken page link gets the real 404 page, in the right language.
+    for (const [path, lang] of [['/not-a-page', 'en-CA'], ['/en/', 'en-CA'], ['/demos/not-a-demo', 'en-CA'], ['/fr/pas-une-page', 'fr-CA']]) {
+      const lost = await request(path);
+      assert.equal(lost.status, 404, path);
+      const html = await lost.text();
+      assert.match(html, new RegExp(`<html lang="${lang}"`), path);
+      assert.match(html, /<h1/, path);
+    }
+    // Merged pages move permanently to the page that replaced them.
+    const moved = await request('/services/cheapest-best-web-design-montreal/', { redirect: 'manual' });
+    assert.equal(moved.status, 301);
+    assert.equal(moved.headers.get('location'), '/services/montreal-web-design/');
     // Proves /api also reaches our entrypoint, rather than the assets-only Worker.
     const api = await request('/api/not-a-route');
     assert.equal(api.status, 404);

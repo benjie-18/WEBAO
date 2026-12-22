@@ -69,7 +69,7 @@ export const plans: PlanDef[] = [
 
 /** Bundle ids in display order. Data-driven: adding a bundle is one entry
  *  here plus its strings in the i18n dictionaries. */
-export const bundleOrder = ["lead", "visibility", "growth", "engine"] as const;
+export const bundleOrder = ["lead", "growth", "engine"] as const;
 export type BundleId = (typeof bundleOrder)[number];
 
 interface BundleDef {
@@ -81,12 +81,12 @@ interface BundleDef {
 }
 
 /**
- * NOTE: the plan defines Lead Pack and Visibility Pack only. There is no
- * Conversion bundle in the plan, so none is invented here.
+ * Visibility Pack was retired 2026-12-22: Scale includes both of its services
+ * for the same monthly price. Its cart key and Stripe prices stay for
+ * existing subscribers (see NOT_AVAILABLE_ON_PLAN in cart-rules.ts).
  */
 export const bundles: BundleDef[] = [
   { id: "lead", note: 15, includes: ["i1", "i2", "i3"] },
-  { id: "visibility", note: 16, includes: ["i1", "i2"] },
   { id: "growth", note: 32, includes: ["i1", "i2", "i3"] },
   { id: "engine", note: 33, includes: ["i1", "i2"] },
 ];
@@ -140,9 +140,6 @@ export const compatibility: CompatRow[] = [
   { key: "admin", note: 27, launch: "N", grow: "A", scale: "A" },
   { key: "quotephoto", note: 28, launch: "A", grow: "I", scale: "I" },
   { key: "leadpack", note: 17, launch: "A", grow: "N", scale: "N" },
-  { key: "vispack", note: 17, launch: "A", grow: "A", scale: "N" },
-  { key: "growthbundle", note: 17, launch: "N", grow: "A", scale: "N" },
-  { key: "growthengine", note: 17, launch: "N", grow: "A", scale: "N" },
   { key: "seo-blog", note: 34, launch: "A", grow: "A", scale: "A" },
 ];
 

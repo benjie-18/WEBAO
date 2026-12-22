@@ -16,10 +16,10 @@ const t = useTranslations(locale);
 const b = t.pricing.bundles[bundleId];
 
 // Cart keys/labels differ from the bundle ids: the pricing plan sells
-// "Lead Pack", "Visibility Pack", "Growth Bundle" and "Growth Engine"
+// "Lead Pack", "Growth Bundle" and "Growth Engine"
 // (see the shared cart catalog).
 const bundleProduct = (id: BundleId): string =>
-  id === "lead" ? "lead-pack" : id === "visibility" ? "visibility-pack" : id === "growth" ? "growth-bundle" : "growth-engine";
+  id === "lead" ? "lead-pack" : id === "growth" ? "growth-bundle" : "growth-engine";
 const bundleCents = (id: BundleId, interval: "month" | "year"): number =>
   priceCentsFor(bundleProduct(id), interval) ?? 0;
 const bundleYearCents = (id: BundleId): number | undefined =>

@@ -54,12 +54,12 @@ const catalog = {
     monthCents: 34999,
     yearCents: 34999 * TEN_MONTHS,
   },
-  // Growth Bundle: the Grow plan plus Local SEO Management and the Review
-  // Generation Engine. Available on Grow only (it includes the Grow plan).
+  // Growth Bundle: the Scale plan plus Local SEO Management and the monthly
+  // strategy call (priority). Bought on its own: it includes the plan.
   "growth-bundle": { product: "growth-bundle", type: "bundle", monthCents: 54999, yearCents: 54999 * TEN_MONTHS },
   // Growth Engine: the Growth Bundle plus the Ads Starter test. Monthly
   // only, like the Starter test inside it (no annual price, so it can
-  // never be bought yearly). Available on Grow only.
+  // never be bought yearly). Bought on its own, like the bundle inside it.
   "growth-engine": { product: "growth-engine", type: "bundle", monthCents: 89999 },
   // Monthly only (no annual term). No setup fee on any Ads option.
   // Legacy key, kept so old carts and tests still resolve: same single-channel

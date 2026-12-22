@@ -8,11 +8,13 @@ import { getDemos, localizedPaths, useTranslations, type Locale } from "../lib/i
 
 interface Props {
   locale: Locale;
+  ids?: string[];
+  heading?: string;
 }
-const { locale } = Astro.props as Props;
+const { locale, ids, heading } = Astro.props as Props;
 const t = useTranslations(locale);
 const paths = localizedPaths[locale];
-const featuredIds = ["boreal", "leduc", "sora"];
+const featuredIds = ids ?? ["boreal", "leduc", "sora"];
 const all = getDemos(locale);
 const demos = featuredIds
   .map((id) => all.find((d) => d.id === id))
@@ -21,7 +23,7 @@ const demos = featuredIds
 
 <section class="section section--tight">
   <div class="shell" style="max-width: 860px;">
-    <h2 class="display" style="font-size: clamp(1.6rem, 3.5vw, 2.4rem); line-height:.95;">{t.ctaBand.relatedDemos}</h2>
+    <h2 class="display" style="font-size: clamp(1.6rem, 3.5vw, 2.4rem); line-height:.95;">{heading ?? t.ctaBand.relatedDemos}</h2>
     <div class="related-grid">
       {demos.map((d) => (
         <a href={`${paths.demos}/${d.id}`} class="related-card">

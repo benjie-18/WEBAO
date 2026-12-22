@@ -41,6 +41,26 @@ import { handleAbandonedFollowups } from "./recovery";
 import { isTestMode, json } from "./util";
 import { KvWriteError } from "./kv";
 
+/**
+ * The site's own 404 page, in the visitor's language. env.ASSETS answers a
+ * missing path with an empty 404 body, which showed as a blank page.
+ */
+async function notFoundPage(request: Request, env: Env, url: URL): Promise<Response> {
+  const fr = url.pathname === "/fr" || url.pathname.startsWith("/fr/");
+  try {
+    const page = await env.ASSETS.fetch(new Request(new URL(fr ? "/fr/404/" : "/404", url)));
+    if (page.ok) {
+      const headers = new Headers(page.headers);
+      headers.delete("etag");
+      headers.set("cache-control", "no-store");
+      return new Response(request.method === "HEAD" ? null : page.body, { status: 404, headers });
+    }
+  } catch (e) {
+    console.error("404 page error", (e as Error)?.message);
+  }
+  return new Response("Not found", { status: 404 });
+}
+
 async function routeApi(req: Request, env: Env): Promise<Response> {
   const url = new URL(req.url);
   const p = url.pathname;
@@ -216,11 +236,16 @@ async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): P
       } catch (e) {
         console.error("kv image error", (e as Error)?.message);
       }
-      return new Response("Not found", { status: 404 });
+      // A missing image stays a bare 404; a missing page gets the 404 page.
+      return /\.[a-z0-9]+$/i.test(url.pathname)
+        ? new Response("Not found", { status: 404 })
+        : notFoundPage(request, env, url);
     }
 
     // Everything else: the static site, served by the assets binding.
-    return env.ASSETS.fetch(request);
+    const asset = await env.ASSETS.fetch(request);
+    if (asset.status !== 404 || (request.method !== "GET" && request.method !== "HEAD")) return asset;
+    return notFoundPage(request, env, url);
 }
 
 export default {

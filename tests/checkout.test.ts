@@ -347,11 +347,11 @@ const CONFLICT_CARTS: Array<{ items: string[]; error: string }> = [
   },
   {
     items: ['launch-month', 'growth-bundle-month'],
-    error: "Growth Bundle isn't available with Launch.",
+    error: 'Growth Bundle already includes Launch.',
   },
   {
     items: ['scale-month', 'growth-engine-month'],
-    error: "Growth Engine isn't available with Scale.",
+    error: 'Growth Engine already includes Scale.',
   },
   {
     items: ['grow-month', 'growth-bundle-month', 'review-month'],
@@ -387,7 +387,7 @@ const CONFLICT_CARTS: Array<{ items: string[]; error: string }> = [
   },
   {
     items: ['launch-month', 'lead-pack-month', 'visibility-pack-month'],
-    error: 'Lead Pack and Visibility Pack both include the Review Generation Engine.',
+    error: "Visibility Pack isn't available with Launch.",
   },
   {
     items: ['launch-month', 'grow-month'],

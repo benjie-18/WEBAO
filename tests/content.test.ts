@@ -158,7 +158,7 @@ test('the bundle and add-on catalogs line up with the dictionaries', () => {
       assert.ok(['I', 'A', 'N'].includes(row[tier]), `${row.key}.${tier}`);
     }
   }
-  for (const key of [...addonIds, 'leadpack', 'vispack']) {
+  for (const key of [...addonIds, 'leadpack']) {
     assert.ok(compatKeys.includes(key), `${key} has a compatibility row`);
   }
 });
@@ -407,12 +407,12 @@ test('the contact form names the field that failed, and the start page controls 
   assert.ok(contactPage.includes('status.focus()'), 'the contact success path moves focus to the confirmation');
 });
 
-test('the hero shows a random live demo and the intro lives only in the archive', () => {
+test('the hero opens on a trade demo and the intro lives only in the archive', () => {
   const home = read('src/components/pages/HomePage.astro');
   assert.ok(home.includes('<HeroPreview locale={locale} />'), 'the hero renders the live demo preview');
   assert.equal(home.includes('hero-stars'), false, 'the hero stars are gone');
   assert.ok(
-    home.includes('<a href={paths.pricing} class="btn btn--on-dark btn--lg">{t.home.finalCta.ctaPrimary}</a>'),
+    home.includes('<a href={paths.preview} class="btn btn--on-dark btn--lg">{t.nav.freeDesigns}</a>'),
     'the final CTA is one normal button',
   );
   assert.equal(home.includes('cta-statement-title'), false, 'the final CTA title is gone');
@@ -432,7 +432,13 @@ test('the hero shows a random live demo and the intro lives only in the archive'
   // The craft collage label is localized, not hardcoded English on the FR page.
   assert.ok(home.includes('aria-label={t.home.craft.collageAlt}'), 'the craft collage label comes from i18n');
   const preview = read('src/components/home/HeroPreview.astro');
-  assert.ok(preview.includes('Math.floor(Math.random() * demos.length)'), 'the preview picks a random demo on every load');
+  assert.equal(preview.includes('Math.random'), false, 'the preview does not pick a random demo');
+  assert.ok(preview.includes('const leadTrades = ["leduc"'), 'the preview opens on a plumber');
+  // <html lang> is "fr-CA": a strict "fr" check showed English demos on /fr/.
+  assert.ok(preview.includes('document.documentElement.lang.startsWith("fr")'), 'the French home shows French demos');
+  // The hero text must paint with the HTML, not after a script or a font.
+  assert.equal(/\.hero-(lead|actions)[^}]*opacity:\s*0/.test(home), false, 'the hero text is never hidden');
+  assert.equal(home.includes('initHeroEntrance'), false, 'the hero does not wait for a script');
   assert.ok(preview.includes('liveDemoIds'), 'the preview draws from the live demos only');
   // Returning home via ClientRouter swaps in a fresh preview; without a
   // page-load re-init its Next/Mobile controls stay dead (live-verified).
@@ -824,7 +830,7 @@ test('the services home and branch pages exist, with the model page treatment', 
     assert.ok(page.includes('serviceSchema={{'), `${path} carries its Service schema`);
   }
   const servicePage = read('src/components/pages/ServicePage.astro');
-  assert.ok(servicePage.includes('<RelatedDemos locale={locale} />'), 'service pages show three demo directions');
+  assert.ok(servicePage.includes('<RelatedDemos locale={locale} ids={demoIds} heading={demosHeading} />'), 'service pages show three demo directions');
   assert.ok(servicePage.includes('t.ctaBand.title'), 'service pages end with the what-next band');
   const related = read('src/components/RelatedDemos.astro');
   assert.ok(related.includes('{d.tone}'), 'related demos show the demo tone');

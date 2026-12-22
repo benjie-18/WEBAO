@@ -57,6 +57,30 @@ export function notifySpec(submission: FormSubmission): { from: string; fromName
       ].join("\n"),
     };
   }
+  // Free preview requests come through the contact form endpoint with
+  // kind=preview (PreviewPage.astro): the two designs are due in 3 to 5 days.
+  if (submission.form === "contact" && f.kind === "preview") {
+    const line = (label: string, value?: string) => ((value || "").trim() ? [`${label}: ${(value || "").trim()}`] : []);
+    return {
+      from: "contact@webao.ca",
+      fromName: "WEBAO Free preview",
+      subject: `[Free preview] ${(f.business || name).trim().slice(0, 120)}`,
+      body: [
+        "New free preview request: 2 designs, due in 3 to 5 days.",
+        "",
+        `Name: ${name}`,
+        ...line("Business", f.business),
+        ...line("Trade and city", f.trade),
+        ...line("Email", email),
+        ...line("Phone", f.phone),
+        ...line("Business phone", f.businessPhone),
+        ...line("Style and colour they built", f.style),
+        ...line("Current website", f.site),
+        ...line("Demo style picked", f.demo),
+        `Page: ${page}`,
+      ].join("\n"),
+    };
+  }
   if (submission.form === "contact") {
     return {
       from: "contact@webao.ca",
