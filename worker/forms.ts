@@ -73,6 +73,8 @@ export function notifySpec(submission: FormSubmission): { from: string; fromName
         ...line("Trade and city", f.trade),
         ...line("Email", email),
         ...line("Phone", f.phone),
+        ...line("Business phone", f.businessPhone),
+        ...line("Style and colour they built", f.style),
         ...line("Current website", f.site),
         ...line("Demo style picked", f.demo),
         `Page: ${page}`,

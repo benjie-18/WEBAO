@@ -36,10 +36,11 @@ const processId = locale === "fr" ? "processus" : "process";
       </p>
 
       <div class="hero-actions" data-hero-actions>
-        <a href={paths.preview} class="btn btn--primary">
-          {t.home.hero.ctaPrimary}
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
-        </a>
+        <form class="hero-try" action={`${paths.preview}/`} method="get">
+          <label for="hero-business">{t.home.hero.tryLabel}</label>
+          <input id="hero-business" name="business" type="text" maxlength="48" placeholder={t.home.hero.tryPlaceholder} autocomplete="organization" />
+          <button type="submit" class="btn btn--primary" data-track="cta" data-track-label="hero-preview">{t.home.hero.ctaPrimary}</button>
+        </form>
         <a href={paths.audit} class="btn btn--ghost">
           {t.home.hero.auditCta}
         </a>
@@ -367,6 +368,13 @@ const processId = locale === "fr" ? "processus" : "process";
   [data-hero-enter="true"] .hero-title .hero-italic::after { transform: scaleX(1); transition: transform var(--dur-5) var(--ease-out-expo) calc(6 * var(--stagger)); }
   .hero-lead { margin-top: 20px; max-width: 46ch; font-size: clamp(1rem, 1.5vw, 1.08rem); }
   .hero-actions { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .hero-actions { align-items: flex-end; }
+  .hero-try { width: min(100%, 500px); display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .hero-try label { grid-column: 1 / -1; font-size: 15px; font-weight: 600; }
+  .hero-try input { min-width: 0; min-height: 52px; padding: 10px 16px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--card-bg); color: var(--ink); font: inherit; font-size: 16px; }
+  .hero-try input:focus-visible { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--focus-ring); }
+  .hero-try .btn { min-height: 52px; }
+  @media (max-width: 460px) { .hero-try { grid-template-columns: 1fr; } .hero-try .btn { justify-content: center; } }
   .hero-promise { width: 100%; font-size: 15px; }
   .hero-note { width: 100%; margin-top: 4px; font-size: 11px; color: var(--muted); letter-spacing: .04em; }
   /* Trust strip under the hero CTAs: same four items as the start page. */

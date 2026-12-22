@@ -42,6 +42,8 @@ interface Props {
   /** Demos shown on the page (default: three featured ones). */
   demoIds?: string[];
   demosHeading?: string;
+  /** Opens the instant preview on this trade. */
+  previewTrade?: string;
 }
 
 const {
@@ -63,6 +65,7 @@ const {
   serviceSchema,
   demoIds,
   demosHeading,
+  previewTrade,
 } = Astro.props as Props;
 
 const paths = localizedPaths[locale];
@@ -70,7 +73,7 @@ const t = useTranslations(locale);
 // Pages that sell a website lead with the free preview; ads, AI and add-on
 // pages keep the order form, since there is no design to preview there.
 const sellsWebsite = /^(web design|conception web|website plan|website redesign|web hosting)/i.test(String(serviceSchema.serviceType ?? ""));
-const cta = sellsWebsite ? { href: paths.preview, label: t.nav.freeDesigns } : { href: paths.start, label: startLabel };
+const cta = sellsWebsite ? { href: previewTrade ? `${paths.preview}/?trade=${previewTrade}` : paths.preview, label: t.nav.freeDesigns } : { href: paths.start, label: startLabel };
 // Service copy names the next step as plain text ("Start on /start/
 // today, or email contact@webao.ca."), on most of the 170 pages. Split
 // copy on the locale's start/pricing/demos paths and the contact email

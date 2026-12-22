@@ -24,6 +24,7 @@ const others = [1, 2, 3].map((n) => trades[(at + n) % trades.length]);
   intro={c.intro}
   answerLine={c.need}
   demoIds={trade.demos}
+  previewTrade={trade.id}
   demosHeading={fr ? "Des démos de votre métier (entreprises fictives)" : "Demos from your trade (fictional businesses)"}
   sections={[
     { heading: fr ? "Ce que votre site doit faire" : "What your site needs to do", items: c.must },
