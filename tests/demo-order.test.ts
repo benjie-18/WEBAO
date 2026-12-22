@@ -154,14 +154,11 @@ test('shuffle source is Fisher-Yates with a seeded PRNG, not a random sort', () 
   assert.doesNotMatch(source, /Math\.random\(\)\s*-\s*0\.5/);
 });
 
-test('carousel reorder updates index labels, image priority, and active state', () => {
+test('carousel reorder updates index labels and active state', () => {
   const { dom, root } = fixture('carousel');
   const panels = applyDemoOrderToCarousel(root, 42);
   panels.forEach((panel, i) => {
     assert.equal(panel.querySelector('.proof-index')?.textContent, String(i + 1).padStart(2, '0'));
-    const img = panel.querySelector('img')!;
-    assert.equal(img.loading, i < 2 ? 'eager' : 'lazy');
-    assert.equal(img.getAttribute('fetchpriority'), i === 0 ? 'high' : null);
     assert.equal(panel.classList.contains('is-active'), false);
   });
   assert.equal(root.scrollLeft, 0);

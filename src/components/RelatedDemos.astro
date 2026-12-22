@@ -29,7 +29,10 @@ const demos = featuredIds
         <a href={`${paths.demos}/${d.id}`} class="related-card">
           <span class="related-thumb">
             <img
-              src={`/carousel/${d.id}.jpg`}
+              src={`/carousel/w/${d.id}-1280.webp`}
+              srcset={`/carousel/w/${d.id}-640.webp 640w, /carousel/w/${d.id}-1280.webp 1280w`}
+              sizes="(max-width: 720px) 90vw, 280px"
+              decoding="async"
               alt={d.name}
               loading="lazy"
               width="1280"
