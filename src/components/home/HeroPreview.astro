@@ -38,12 +38,12 @@ const data = demos.map((d) => ({ id: d.id, name: d.name, tone: d.tone }));
     <span class="hero-preview-tag mono">{t.home.heroPreview.tag}</span>
   </div>
   <div class="hero-preview-frame" data-hero-preview-frame>
-    <iframe
-      data-hero-preview-iframe
-      title={first.name}
-      src={demoPath(first.id)}
-      loading="lazy"
-    ></iframe>
+    <!-- A still of the first demo paints with the page; the live demo loads
+         once the page itself is done, and takes over when its fonts are in,
+         so it never competes with the page or jumps while it settles. -->
+    <img class="hero-preview-still" data-hero-preview-still src={`/proof/hero-${first.id}-${locale}.webp`} alt="" width="774" height="880" decoding="async" />
+    <iframe data-hero-preview-iframe title={first.name} data-src={demoPath(first.id)} class="is-loading"></iframe>
+    <noscript><style>.hero-preview-frame noscript { display: contents; } .hero-preview-still, [data-hero-preview-iframe] { display: none !important; }</style><iframe title={first.name} src={demoPath(first.id)} loading="lazy"></iframe></noscript>
   </div>
   <div class="hero-preview-bar">
     <div class="hero-preview-nav">
@@ -94,6 +94,26 @@ const data = demos.map((d) => ({ id: d.id, name: d.name, tone: d.tone }));
     const frame = root.querySelector("[data-hero-preview-frame]");
     const startBase = buildEl ? (buildEl.getAttribute("href") || "/free-preview").split("?")[0] : "/free-preview";
 
+    // Reveal a demo only once it has loaded and its fonts are ready (same
+    // origin, so they can be asked), or after 4 s on a slow connection.
+    let loadId = 0;
+    function load(src: string) {
+      if (!iframe) return;
+      const id = ++loadId;
+      const reveal = () => {
+        if (id !== loadId) return;
+        iframe.classList.remove("is-loading");
+        root!.querySelector("[data-hero-preview-still]")?.remove();
+      };
+      iframe.classList.add("is-loading");
+      iframe.onload = () => {
+        const fonts = iframe.contentDocument?.fonts;
+        if (fonts) fonts.ready.then(() => requestAnimationFrame(reveal)); else reveal();
+      };
+      window.setTimeout(reveal, 4000);
+      iframe.src = src;
+    }
+
     function pathFor(d: { id: string }) {
       return (lang === "fr" ? "/fr/demos/" : "/demos/") + d.id;
     }
@@ -101,7 +121,7 @@ const data = demos.map((d) => ({ id: d.id, name: d.name, tone: d.tone }));
       idx = (i + demos.length) % demos.length;
       const d = demos[idx];
       if (iframe) {
-        iframe.src = pathFor(d);
+        load(pathFor(d));
         iframe.title = d.name;
       }
       if (nameEl) nameEl.textContent = d.name;
@@ -116,8 +136,14 @@ const data = demos.map((d) => ({ id: d.id, name: d.name, tone: d.tone }));
       });
       show(idx);
     }
-    // The server already rendered demos[0] in the page's own language, so
-    // nothing is swapped on load and the demo is fetched once.
+    // The still already shows demos[0] in the page's own language; fetch the
+    // live one after the page has loaded, or at once if the visitor reaches it.
+    const startFirst = () => { if (iframe && loadId === 0) load(iframe.dataset.src || pathFor(demos[0])); };
+    root.addEventListener("pointerenter", startFirst, { once: true });
+    root.addEventListener("focusin", startFirst, { once: true });
+    const afterLoad = () => window.setTimeout(startFirst, 1200);
+    if (document.readyState === "complete") afterLoad();
+    else window.addEventListener("load", afterLoad, { once: true });
     root.querySelector("[data-hero-preview-prev]")?.addEventListener("click", function () { show(idx - 1); });
     root.querySelector("[data-hero-preview-next]")?.addEventListener("click", function () { show(idx + 1); });
     root.querySelectorAll("[data-hero-preview-width]").forEach(function (b) {
@@ -188,7 +214,9 @@ const data = demos.map((d) => ({ id: d.id, name: d.name, tone: d.tone }));
     padding: 5px 12px;
   }
   .hero-preview-tag { flex: none; font-size: 10px; letter-spacing: .14em; color: var(--accent-text); }
-  .hero-preview-frame { background: var(--paper-2); display: flex; justify-content: center; }
+  .hero-preview-frame { position: relative; overflow: hidden; background: var(--paper-2); display: flex; justify-content: center; }
+  .hero-preview-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .hero-preview-frame iframe.is-loading { visibility: hidden; }
   .hero-preview-frame iframe { width: 100%; height: 440px; border: 0; background: #fff; display: block; }
   .hero-preview-frame.is-mobile iframe { width: 390px; max-width: 100%; border-inline: 1px solid var(--line); }
   .hero-preview-bar {

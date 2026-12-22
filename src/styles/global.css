@@ -1113,6 +1113,12 @@ html.theming *::after {
   transform: none;
   will-change: auto;
 }
+/* The first screen never waits for JavaScript to become visible: reveals are
+   for what the visitor scrolls to. */
+main > section:first-of-type [data-reveal],
+main > .terms-hero [data-reveal],
+[data-pricing2] > section:first-of-type [data-reveal],
+[data-pricing2] .estimator [data-reveal] { opacity: 1; transform: none; transition: none; will-change: auto; }
 [data-reveal="scale"] {
   transform: translateY(12px) scale(.98);
 }

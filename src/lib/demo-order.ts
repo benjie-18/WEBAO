@@ -156,12 +156,6 @@ export function applyDemoOrderToCarousel(track: HTMLElement, seed: number): HTML
   ordered.forEach((panel, i) => {
     const index = panel.querySelector(".proof-index");
     if (index) index.textContent = String(i + 1).padStart(2, "0");
-    const img = panel.querySelector("img");
-    if (img) {
-      img.loading = i < 2 ? "eager" : "lazy";
-      if (i === 0) img.setAttribute("fetchpriority", "high");
-      else img.removeAttribute("fetchpriority");
-    }
     // The fracture motif belongs between panels, never before the first one.
     const fracture = panel.querySelector(".proof-fracture");
     if (i === 0) {
