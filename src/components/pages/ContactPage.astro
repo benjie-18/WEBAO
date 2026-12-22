@@ -91,7 +91,7 @@ const paths = localizedPaths[locale];
           <button type="submit" class="btn btn--primary" style="width:100%; justify-content:center; margin-top:6px;">
             {t.contact.form.submit}
           </button>
-          <div id="form-status" role="status" aria-live="polite" class="form-status mono" hidden></div>
+          <div id="form-status" role="status" aria-live="polite" tabindex="-1" class="form-status mono" hidden></div>
         </form>
       </div>
     </div>
@@ -245,6 +245,10 @@ const paths = localizedPaths[locale];
               const btn = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
               if (btn) { btn.textContent = readyText; btn.disabled = true; }
               form.querySelectorAll('input, textarea').forEach((el) => { (el as HTMLInputElement).disabled = true; });
+              // Disabling the focused submit button drops keyboard
+              // focus to the page body; land it on the confirmation
+              // instead, so the next Tab starts from the message.
+              status.focus();
             } else {
               throw new Error('submit failed');
             }

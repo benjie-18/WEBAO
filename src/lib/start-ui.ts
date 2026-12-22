@@ -223,6 +223,18 @@ export function renderStart(doc: Document): void {
   // button each. The cart drawer already owns [data-remove-key] clicks.
   const list = root.querySelector<HTMLElement>("[data-start-extras-list]");
   const extrasWrap = root.querySelector<HTMLElement>("[data-start-extras]");
+  // The summary list is rebuilt below, which destroys its remove
+  // buttons. Remember where keyboard focus sat in it so the rebuild
+  // can put focus back instead of dropping it to the page body
+  // (same pattern as the cart drawer's re-render).
+  const activeEl = doc.activeElement as HTMLElement | null;
+  const activeRemove =
+    list && activeEl && list.contains(activeEl)
+      ? (activeEl.closest("[data-remove-key]") as HTMLElement | null)
+      : null;
+  const activeRemoveIndex = activeRemove
+    ? [...list!.querySelectorAll("[data-remove-key]")].indexOf(activeRemove)
+    : -1;
   if (extrasWrap) extrasWrap.hidden = cart.length === 0;
   if (list) {
     const removeLabel = label(root, "labelRemove", "Remove {name}");
@@ -310,6 +322,14 @@ export function renderStart(doc: Document): void {
 
   // A non-empty cart clears the "choose something" error.
   if (cart.length > 0) showSelectionError(root, false);
+
+  if (activeRemoveIndex >= 0 && list) {
+    const buttons = [...list.querySelectorAll<HTMLElement>("[data-remove-key]")];
+    const target =
+      buttons[Math.min(activeRemoveIndex, buttons.length - 1)] ??
+      root.querySelector<HTMLElement>('button[type="submit"]');
+    target?.focus();
+  }
 }
 
 /** Switch the plan: one plan at a time, everything on one billing term.
@@ -532,7 +552,24 @@ export function submitStart(doc: Document, form: HTMLFormElement, navigate: Navi
   const cart = getCart(win);
   if (root) showSelectionError(root, cart.length === 0);
   if (!valid || cart.length === 0) {
-    const first = form.querySelector<HTMLElement>(".input-error") ?? root?.querySelector<HTMLElement>('input[name="plan"]');
+    if (valid && cart.length === 0 && root) {
+      // The selection error points at the pickers, but on a phone the
+      // card is collapsed to one line and the website picker can be
+      // closed: focusing a plan radio then lands on a hidden control.
+      // Open the card and the website picker first.
+      root.querySelector(".sel-card")?.classList.add("is-open");
+      root.querySelector("[data-start-summary-toggle]")?.setAttribute("aria-expanded", "true");
+      const open = new Set((root.dataset.openBranches ?? "").split(",").filter(Boolean));
+      open.add("web");
+      root.dataset.openBranches = [...open].join(",");
+      renderStart(doc);
+      showSelectionError(root, true);
+    }
+    const defaultPlan = root?.dataset.defaultPlan;
+    const first =
+      form.querySelector<HTMLElement>(".input-error") ??
+      (defaultPlan ? root?.querySelector<HTMLElement>(`input[name="plan"][value="${defaultPlan}"]`) : null) ??
+      root?.querySelector<HTMLElement>('input[name="plan"]');
     first?.focus();
     return false;
   }

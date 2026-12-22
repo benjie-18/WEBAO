@@ -397,6 +397,14 @@ test('the contact form names the field that failed, and the start page controls 
   const css = read('src/styles/global.css');
   const billingBlock = /\.billing-opt \{[^}]*\}/.exec(css)?.[0] ?? '';
   assert.match(billingBlock, /min-height:\s*44px/, 'the start billing toggle is 44px tall');
+  // On success the contact form disables its submit button and fields;
+  // disabling the focused button drops keyboard focus to the page body,
+  // so focus lands on the confirmation message instead.
+  assert.ok(
+    contactPage.includes('id="form-status" role="status" aria-live="polite" tabindex="-1"'),
+    'the contact confirmation can take focus',
+  );
+  assert.ok(contactPage.includes('status.focus()'), 'the contact success path moves focus to the confirmation');
 });
 
 test('the hero shows a random live demo and the intro lives only in the archive', () => {

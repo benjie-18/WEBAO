@@ -345,6 +345,44 @@ test('removing an add-on from the selection card updates the cart', () => {
   window.close();
 });
 
+test('removing from the summary keeps keyboard focus inside it', () => {
+  const extra: CartItem = { key: 'extrapage-one-time', product: 'extrapage', name: 'Extra Page', priceCents: 1499, interval: 'one-time', type: 'addon' };
+  const { window, doc, click } = fixture({ cart: [planItem('grow', 'Grow', 'month')!, extra] });
+  const removeExtra = doc.querySelector<HTMLElement>('[data-start-extras-list] [data-remove-key="extrapage-one-time"]')!;
+  removeExtra.focus();
+  click(removeExtra);
+  // The re-render destroys the focused button; focus lands on the
+  // remaining remove button instead of dropping to the page body.
+  assert.equal(
+    (doc.activeElement as HTMLElement).dataset.removeKey,
+    'grow-month',
+  );
+  const removeGrow = doc.activeElement as HTMLElement;
+  click(removeGrow);
+  // Nothing left to remove: focus lands on the submit button, not body.
+  assert.equal((doc.activeElement as HTMLElement).getAttribute('type'), 'submit');
+  window.close();
+});
+
+test('an empty-cart submit opens the collapsed selection card before focusing a plan', () => {
+  const { window, doc, fill, submit, choose, click, chip, navigations } = fixture();
+  choose('none');
+  // Close the website picker and collapse the card, as on a phone.
+  click(chip('web'));
+  assert.equal(doc.querySelector<HTMLElement>('[data-branch-picker="web"]')!.hidden, true);
+  fill(details);
+  submit();
+  assert.equal(navigations.length, 0);
+  assert.equal(doc.querySelector<HTMLElement>('[data-start-selection-error]')!.hidden, false);
+  // The picker the error points at is open again, and focus is on a
+  // visible plan radio instead of a hidden one.
+  assert.equal(doc.querySelector<HTMLElement>('[data-branch-picker="web"]')!.hidden, false);
+  assert.equal(doc.querySelector('.sel-card')!.classList.contains('is-open'), true);
+  assert.equal(doc.querySelector('[data-start-summary-toggle]')!.getAttribute('aria-expanded'), 'true');
+  assert.equal((doc.activeElement as HTMLInputElement).value, 'grow');
+  window.close();
+});
+
 test('an empty form shows one error per field and goes nowhere', () => {
   const { window, submit, error, requests, navigations, form } = fixture();
   const event = submit();
