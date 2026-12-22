@@ -59,8 +59,9 @@ const fr = {
     megaBill96: "Loi 96 du Québec",
     megaLaw25: "Loi 25 du Québec",
     startSite: "Démarrer mon site →",
-    stickyCtaPrice: "89,99 $/mois",
-    stickyCta: "Démarrer →",
+    freeDesigns: "2 maquettes gratuites",
+    stickyCtaPrice: "2 maquettes gratuites",
+    stickyCta: "Obtenir →",
     openMenu: "Ouvrir le menu",
     closeMenu: "Fermer le menu",
     homeAria: "Accueil WEBAO",
@@ -73,6 +74,9 @@ const fr = {
   },
 
   footer: {
+    preview: "2 maquettes gratuites",
+    sampleReport: "Exemple de rapport mensuel",
+    trades: "Sites web par métier",
     tagline:
       "Sites web sur mesure, publicité et services IA pour les entreprises partout au Canada. Conçus et suivis par une personne.",
     location: "BASÉ À MONTRÉAL · AU SERVICE DES ENTREPRISES PARTOUT AU CANADA",
@@ -93,12 +97,11 @@ const fr = {
     monthlyPlans: "Forfaits mensuels de site web",
     adsPackages: "Packs publicitaires",
     aiServices: "Services IA",
-    bestAgency: "Meilleure agence de conception de site web au Canada",
+    bestAgency: "Conception de site web au Canada",
     contactTitle: "Contact",
     replyTime: "On répond habituellement en un jour ouvrable.<br />Du lundi au vendredi, de 9 h à 17 h, heure de l’Est.",
     copyright: "© {year} WEBAO · Fait à Montréal.",
     fictionalNote: "Toutes les entreprises présentées en démo sur ce site sont fictives.",
-    admin: "Admin",
   },
 
   intro: {
@@ -131,10 +134,11 @@ const fr = {
       lead: "Un site web sur mesure pour votre entreprise, conçu et entretenu par une vraie personne.",
       leadStrong: "Un seul paiement mensuel.",
       leadRest: "On conçoit, on lance, on héberge et on entretient. Nos services intelligents et nos publicités amènent aussi les clients. Vous gérez votre entreprise.",
-      ctaPrimary: "Démarrer mon site",
+      ctaPrimary: "Obtenir 2 maquettes gratuites",
+      promise: "L'aperçu ne vous plaît pas ? Vous ne payez pas.",
       auditCta: "Auditez le vôtre",
       priceNote: "89,99 $ <span>CAD/mois</span> · Tout inclus",
-      trustStrip: ["0 $ de frais d'installation", "Bilingue EN/FR", "En ligne en 2 à 3 semaines", "Résiliation avec 30 jours de préavis"],
+      trustStrip: ["0 $ de frais d'installation", "Bilingue EN/FR", "En ligne en 2 à 3 semaines", "Minimum de 6 mois, puis au mois"],
     },
     heroPreview: {
       tag: "Démo fictive",
@@ -270,7 +274,7 @@ const fr = {
         },
         {
           q: "Est-ce que je peux partir ? Est-ce que c’est mon site ?",
-          a: "C’est un abonnement mensuel sans contrat à long terme, et votre domaine appartient à votre entreprise. Si vous décidez de partir, on aide à transférer le domaine et vos fichiers de site.",
+          a: "Oui. Il y a un minimum de 6 mois, puis c’est au mois et vous pouvez partir avec un préavis de 30 jours. Les forfaits annuels durent 12 mois. Votre domaine appartient à votre entreprise. Si vous décidez de partir, on aide à transférer le domaine et vos fichiers de site.",
         },
         {
           q: "C’est quoi « rapide » ?",
@@ -290,7 +294,7 @@ const fr = {
         },
         {
           q: "Est-ce que je peux mettre en pause ou changer des choses plus tard ?",
-          a: "Oui. C’est du mois par mois, donc vous pouvez mettre en pause ou annuler en tout temps. Besoin d’une page supplémentaire ou d’une nouvelle fonction plus tard ? On vous fait un devis clair avant de faire le travail. Rien n’est ajouté à votre facture sans votre approbation.",
+          a: "Oui. Vous pouvez modifier votre contenu en tout temps. Pour annuler, donnez un préavis de 30 jours : l’annulation prend effet une fois le minimum de 6 mois terminé, ou à la fin du préavis par la suite. Besoin d’une page supplémentaire ou d’une nouvelle fonction plus tard ? On vous fait un devis clair avant de faire le travail. Rien n’est ajouté à votre facture sans votre approbation.",
         },
         {
           q: "Vous faites seulement des sites pour les métiers ?",
@@ -421,32 +425,18 @@ const fr = {
         avail: "Launch",
         availNote: 17,
       },
-      visibility: {
-        name: "Visibility Pack",
-        price: "C$349.99/mois",
-        priceNote: 16,
-        includesLabel: "Inclus :",
-        includes: ["Moteur de génération d'avis", "Rapport de croissance mensuel"],
-        individualLabel: "Valeur individuelle :",
-        individual: "C$349.99 + C$29.99 = C$379.98/mois",
-        bundleLabel: "Forfait :",
-        bundlePrice: "C$349.99/mois",
-        availLabel: "Disponible sur :",
-        avail: "Launch, Grow",
-        availNote: 17,
-      },
       growth: {
         name: "Growth Bundle",
         price: "C$549.99/mois",
         priceNote: 32,
         includesLabel: "Inclus :",
-        includes: ["Forfait Grow", "Gestion du SEO local", "Moteur de génération d'avis"],
+        includes: ["Forfait Scale (avis, réservation et rapport mensuel inclus)", "Gestion du SEO local", "Appel stratégique mensuel"],
         individualLabel: "Valeur individuelle :",
-        individual: "C$149.99 + C$159.99 + C$349.99 = C$659.97/mois",
+        individual: "C$349.99 + C$159.99 + C$59.99 = C$569.97/mois",
         bundleLabel: "Forfait :",
         bundlePrice: "C$549.99/mois",
         availLabel: "Disponible sur :",
-        avail: "Grow",
+        avail: "Seul",
         availNote: 17,
       },
       engine: {
@@ -460,7 +450,7 @@ const fr = {
         bundleLabel: "Forfait :",
         bundlePrice: "C$899.99/mois",
         availLabel: "Disponible sur :",
-        avail: "Grow",
+        avail: "Seul",
         availNote: 17,
       },
       prev: "Pack précédent",
@@ -504,7 +494,7 @@ const fr = {
       pillAds: "Publicités",
       pillWeb: "Site web",
       pillAi: "Services",
-      planNote: "Sans frais d'installation sur les forfaits site web. Résiliation avec un préavis de 30 jours.",
+      planNote: "Sans frais d'installation sur les forfaits site web. Minimum de 6 mois (12 mois en facturation annuelle), puis au mois avec un préavis de 30 jours.",
       bestValue: "Meilleure valeur",
       saveVsTwo: "Économisez C$299.99/mois par rapport à deux canaux séparés",
       selected: "Sélectionné",
@@ -557,7 +547,7 @@ const fr = {
       popularTag: "Populaire",
       items: {
         localseo: { name: "SEO local / Gestion du profil d'entreprise Google", price: "C$159.99/mois", note: 18, short: "Un travail de référencement local continu, au-delà de la configuration initiale." },
-        review: { name: "Moteur de génération d'avis", price: "C$349.99/mois", note: 19, short: "Des demandes d’avis automatiques après chaque travail." },
+        review: { name: "Moteur de génération d'avis", price: "C$349.99/mois", note: 19, short: "Des demandes d’avis automatiques après chaque travail. Déjà inclus dans Scale à C$349.99/mois." },
         aichat: { name: "Réceptionniste en ligne", price: "C$149.99/mois", note: 20, short: "Une réceptionniste sur votre site web qui répond aux visiteurs et prend des rendez-vous après les heures d'ouverture." },
         booking: { name: "Réservation / Planification en ligne", price: "C$49.99/mois", note: 21, short: "Vos clients réservent en ligne." },
         blog: { name: "Blogue à faire soi-même", price: "C$19.99/mois", note: 22, short: "Une page où vous rédigez et publiez vos propres mises à jour." },
@@ -599,9 +589,6 @@ const fr = {
         admin: "Panneau d'administration avancé",
         quotephoto: "Téléversement de photos pour soumission",
         leadpack: "Lead Pack",
-        vispack: "Visibility Pack",
-        growthbundle: "Growth Bundle",
-        growthengine: "Growth Engine",
         "seo-blog": "Blogue SEO hebdomadaire",
       },
     },
@@ -762,8 +749,8 @@ const fr = {
       submit: "Continuer vers le paiement →",
       submitWithTotal: "Continuer vers le paiement · {total} →",
       hint: "Ces informations servent uniquement à préparer votre commande et à vous envoyer votre reçu.",
-      reassurance: "En ligne en 2 à 3 semaines · Résiliation avec 30 jours de préavis",
-      directionsLink: "Voir d'abord 2 directions de démo gratuites ? →",
+      reassurance: "En ligne en 2 à 3 semaines · Minimum de 6 mois, puis au mois avec un préavis de 30 jours",
+      directionsLink: "Voir 2 maquettes gratuites avant de payer ? →",
       launchRange: "Commencez aujourd'hui → en ligne du {a} au {b}",
     },
     steps: {
@@ -872,6 +859,7 @@ const fr = {
           { label: "Durée initiale", text: "6 mois." },
           { label: "Après la durée initiale", text: "au mois." },
           { label: "Résiliation", text: "préavis de 30 jours. Le préavis peut être donné pendant la durée initiale; la résiliation prend effet au plus tôt à la fin de la durée initiale." },
+          { label: "Promesse d'aperçu", text: "si vous avez payé avant de voir votre aperçu privé et qu'il ne vous plaît pas, dites-le-nous avant la mise en ligne de votre site. Nous annulons le forfait site web, la durée initiale ne s'applique pas et nous remboursons ce que vous avez payé pour le forfait." },
           { label: "Forfaits prépayés annuels", text: "ont une durée initiale de 12 mois, puis se poursuivent au mois." },
           { label: "Options", text: "suivent les mêmes conditions. Les options exigent un forfait de base actif et prennent fin avec le forfait de base." },
           { label: "Page supplémentaire", text: "est un paiement unique et n'est assujettie à aucune durée." },
@@ -994,14 +982,14 @@ const fr = {
       "16": {
         title: "Visibility Pack",
         blocks: [
-          { text: "Pour les entreprises au budget serré." },
-          { text: "Un premier pas facile vers des services marketing récurrents." },
+          { text: "N'est plus vendu. Le forfait Scale inclut ses deux services, le moteur de génération d'avis et le rapport de croissance mensuel, au même prix mensuel." },
+          { text: "Les abonnés actuels gardent leur pack et leur prix." },
         ],
       },
       "17": {
         title: "Admissibilité aux forfaits groupés",
         blocks: [
-          { text: "Le pack Lead est offert sur Launch seulement. Le pack Visibility est offert sur Launch et Grow. Les packs Growth Bundle et Growth Engine sont offerts sur Grow seulement : ils incluent le forfait Grow. Scale inclut déjà le moteur de génération d'avis et le rapport de croissance mensuel, donc les clients Scale ajoutent la gestion du SEO local et la réception en ligne individuellement." },
+          { text: "Le pack Lead est offert sur Launch seulement. Les packs Growth Bundle et Growth Engine incluent le forfait Scale : vous n'achetez pas de forfait site web à part. Le pack Visibility n'est plus vendu : Scale inclut ses deux services au même prix mensuel. Scale inclut déjà le moteur de génération d'avis et le rapport de croissance mensuel, donc les clients Scale ajoutent la gestion du SEO local et la réception en ligne individuellement." },
         ],
       },
       "18": {
@@ -1035,7 +1023,7 @@ const fr = {
               "500 crédits SMS/mois inclus; utilisation supplémentaire facturée à C$0.05/SMS [13]",
             ],
           },
-          { text: "Des demandes d’avis automatiques après chaque travail." },
+          { text: "Des demandes d’avis automatiques après chaque travail. Déjà inclus dans Scale à C$349.99/mois." },
         ],
       },
       "20": {
@@ -1194,15 +1182,15 @@ const fr = {
       "32": {
         title: "Growth Bundle",
         blocks: [
-          { text: "Combine le forfait Grow avec la gestion du SEO local et le moteur de génération d'avis." },
-          { text: "Offert sur Grow seulement : il inclut le forfait Grow, donc il ne peut pas être acheté avec Launch ou Scale." },
+          { text: "Combine le forfait Scale avec la gestion du SEO local et un appel stratégique planifié par mois. Scale inclut déjà le moteur de génération d'avis, la réservation en ligne et le rapport de croissance mensuel." },
+          { text: "Il inclut le forfait Scale, donc il ne s'achète pas avec un forfait Launch, Grow ou Scale." },
         ],
       },
       "33": {
         title: "Growth Engine",
         blocks: [
           { text: "Combine le Growth Bundle avec le test de départ publicitaire : une campagne Meta pendant 90 jours, puis passez à un niveau supérieur ou arrêtez." },
-          { text: "Mensuel seulement : le test de départ publicitaire n'a pas de prix annuel. Offert sur Grow seulement : il inclut le forfait Grow." },
+          { text: "Mensuel seulement : le test de départ publicitaire n'a pas de prix annuel. Il inclut le forfait Scale, par le Growth Bundle." },
         ],
       },
       "34": {

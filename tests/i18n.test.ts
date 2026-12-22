@@ -164,11 +164,11 @@ test('alternate-path helpers cross-link the two locales', () => {
     // first detected 2026-11-27).
     ['/services/web-design-canada', 'fr', '/fr/services/conception-site-web-canada'],
     ['/fr/services/conception-site-web-canada', 'en', '/services/web-design-canada'],
-    ['/services/local-seo-montreal', 'fr', '/fr/services/seo-local-montreal'],
-    ['/fr/services/seo-local-montreal', 'en', '/services/local-seo-montreal'],
+    ['/services/plumber-websites', 'fr', '/fr/services/site-web-plombier'],
+    ['/fr/services/site-web-plombier', 'en', '/services/plumber-websites'],
     ['/services/local-seo-management', 'fr', '/fr/services/gestion-seo-local'],
-    ['/fr/services/services-web-b2b-montreal', 'en', '/services/b2b-web-services-montreal'],
-    ['/services/monthly-website-plans-canada', 'fr', '/fr/services/forfaits-mensuels-site-web-canada'],
+    ['/fr/services/refonte-site-web-canada', 'en', '/services/website-redesign-canada'],
+    ['/free-preview', 'fr', '/fr/apercu-gratuit'],
   ];
   for (const [path, target, expected] of cases) {
     assert.equal(getAlternatePath(path, target), expected, `${path} -> ${target}`);

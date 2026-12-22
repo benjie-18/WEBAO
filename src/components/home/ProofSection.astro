@@ -1,0 +1,142 @@
+---
+// What visitors can check for themselves while there are no client reviews:
+// before/after redesign concepts, our own speed scores and a sample report.
+// Both sides of every comparison are ours, made for fictional businesses, and
+// the label says so. Speed scores come from src/lib/speed-scores.json.
+import { getDemos, localizedPaths, type Locale } from "../../lib/i18n";
+import scores from "../../lib/speed-scores.json";
+interface Props { locale: Locale }
+const { locale } = Astro.props as Props;
+const paths = localizedPaths[locale];
+const fr = locale === "fr";
+const names = new Map(getDemos(locale).map((d) => [d.id, d.name]));
+const c = fr
+  ? {
+      title: "Avant et après",
+      label: "Concepts pour des entreprises fictives, pas des clients. On a conçu les deux versions.",
+      pick: "Choisir un concept", before: "Avant", after: "Après", slide: "Comparer avant et après",
+      open: "Ouvrir la version « après »",
+      items: [
+        ["leduc", "Plombier", "Le numéro d'urgence passe d'une page cachée à la première chose qu'on voit."],
+        ["voltige", "Électricien", "Le formulaire à télécopier disparaît. Les services et l'appel prennent sa place."],
+        ["boise", "Paysagiste", "Fini l'album de 142 photos. Le site suit l'année du jardin, avec un seul bouton pour commencer."],
+      ],
+      speedT: "Notre site, mesuré par Google", speedD: "PageSpeed Insights, mobile, le", speedL: "Voir le rapport",
+      labels: ["Performance", "Accessibilité", "Bonnes pratiques", "SEO"],
+      repT: "Ce que vous recevez chaque mois", repD: "Visites, appels, demandes de soumission et ce qu'on fait ensuite, sur une page. Voyez un exemple avec des données fictives.", repL: "Voir l'exemple de rapport",
+    }
+  : {
+      title: "Before and after",
+      label: "Concepts for fictional businesses, not clients. We made both versions.",
+      pick: "Choose a concept", before: "Before", after: "After", slide: "Compare before and after",
+      open: "Open the after version",
+      items: [
+        ["leduc", "Plumber", "The emergency number moves from a buried page to the first thing you see."],
+        ["voltige", "Electrician", "The fax-back form is gone. Services and a call button take its place."],
+        ["boise", "Landscaper", "No more 142-photo album. The site follows the garden year, with one button to start."],
+      ],
+      speedT: "Our own site, scored by Google", speedD: "PageSpeed Insights, mobile, on", speedL: "See the report",
+      labels: ["Performance", "Accessibility", "Best practices", "SEO"],
+      repT: "What you get every month", repD: "Visits, calls, quote requests and what we do next, on one page. See a sample with made-up data.", repL: "See the sample report",
+    };
+const values = [scores.performance, scores.accessibility, scores.bestPractices, scores.seo];
+const date = new Date(`${scores.measured}T12:00:00Z`).toLocaleDateString(fr ? "fr-CA" : "en-CA", { day: "numeric", month: "long", year: "numeric" });
+---
+
+<section class="section evidence" aria-labelledby="ba-title">
+  <div class="shell">
+    <h2 id="ba-title" class="display ba-title">{c.title}</h2>
+    <p class="ba-label">{c.label}</p>
+
+    <div class="ba-tabs" role="group" aria-label={c.pick}>
+      {c.items.map(([id, trade], i) => (
+        <button type="button" data-ba-tab={id} aria-pressed={i === 0 ? "true" : "false"}>{trade}</button>
+      ))}
+    </div>
+
+    {c.items.map(([id, , change], i) => (
+      <figure class="ba" data-ba={id} hidden={i !== 0} style="--x:50%">
+        <div class="ba-stage">
+          <img src={`/proof/${id}-after-${locale}.webp`} alt={`${c.after} : ${names.get(id)}`} width="960" height="640" loading="lazy" decoding="async" />
+          <img class="ba-old" src={`/proof/${id}-before-${locale}.webp`} alt={`${c.before} : ${names.get(id)}`} width="960" height="640" loading="lazy" decoding="async" />
+          <span class="ba-tag ba-tag--l" aria-hidden="true">{c.before}</span>
+          <span class="ba-tag ba-tag--r" aria-hidden="true">{c.after}</span>
+          <span class="ba-line" aria-hidden="true"></span>
+          <input type="range" min="0" max="100" value="50" aria-label={`${c.slide} : ${names.get(id)}`} data-ba-range />
+        </div>
+        <figcaption>
+          <p>{change}</p>
+          <a href={`${paths.demos}/${id}`}>{c.open}</a>
+        </figcaption>
+      </figure>
+    ))}
+
+    <div class:list={["ev-row", !scores.show && "ev-row--one"]}>
+      {scores.show && (
+        <div class="ev-speed">
+          <h3>{c.speedT}</h3>
+          <dl>{values.map((v, i) => (<div><dt>{c.labels[i]}</dt><dd>{v}</dd></div>))}</dl>
+          <p>{c.speedD} {date}. <a href={scores.report} rel="noopener" target="_blank">{c.speedL}</a></p>
+        </div>
+      )}
+      <div class="ev-report">
+        <h3>{c.repT}</h3>
+        <p>{c.repD}</p>
+        <a class="btn btn--ghost" href={paths.sampleReport}>{c.repL}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initBeforeAfter() {
+    document.querySelectorAll<HTMLInputElement>("[data-ba-range]").forEach((range) => {
+      if (range.dataset.bound) return;
+      range.dataset.bound = "1";
+      const fig = range.closest<HTMLElement>("[data-ba]");
+      range.addEventListener("input", () => fig?.style.setProperty("--x", `${range.value}%`));
+    });
+    const tabs = document.querySelectorAll<HTMLButtonElement>("[data-ba-tab]");
+    tabs.forEach((tab) => {
+      if (tab.dataset.bound) return;
+      tab.dataset.bound = "1";
+      tab.addEventListener("click", () => {
+        tabs.forEach((x) => x.setAttribute("aria-pressed", String(x === tab)));
+        document.querySelectorAll<HTMLElement>("[data-ba]").forEach((f) => { f.hidden = f.dataset.ba !== tab.dataset.baTab; });
+      });
+    });
+  }
+  initBeforeAfter();
+  document.addEventListener("astro:page-load", initBeforeAfter);
+</script>
+
+<style>
+  .ba-title { font-size: clamp(2.2rem, 5vw, 4.2rem); line-height: .95; }
+  .ba-label { margin-top: 12px; font-size: 15px; color: var(--muted); max-width: 60ch; }
+  .ba-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .ba-tabs button { min-height: 44px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }
+  .ba-tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .ba { margin: 20px 0 0; }
+  .ba[hidden] { display: none; }
+  .ba-stage { position: relative; aspect-ratio: 3 / 2; border-radius: 16px; overflow: hidden; border: 1px solid var(--line-strong); }
+  .ba-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .ba-old { clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+  .ba-line { position: absolute; top: 0; bottom: 0; left: var(--x); width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); pointer-events: none; }
+  .ba-line::after { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center / 24px no-repeat; box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
+  .ba-tag { position: absolute; top: 12px; padding: 5px 11px; border-radius: 99px; background: rgba(10, 15, 28, .86); color: #fff; font-size: 13px; font-weight: 600; pointer-events: none; z-index: 1; }
+  .ba-tag--l { left: 12px; }
+  .ba-tag--r { right: 12px; }
+  .ba-stage input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+  .ba-stage:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .ba figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; margin-top: 12px; font-size: 15px; line-height: 1.5; }
+  .ba figcaption p { max-width: 60ch; }
+  .ba a, .ev-speed a { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
+  .ev-row { margin-top: 48px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; border-top: 1px solid var(--line); padding-top: 32px; }
+  .ev-row--one { grid-template-columns: 1fr; }
+  .ev-row h3 { font-size: 1.25rem; }
+  .ev-row p { margin: 10px 0 16px; font-size: 15px; line-height: 1.55; color: var(--ink-3); max-width: 58ch; }
+  .ev-speed dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0 0; }
+  .ev-speed dt { font-size: 13px; color: var(--muted); }
+  .ev-speed dd { margin: 0; font-size: 2.2rem; font-weight: 700; line-height: 1.1; }
+  @media (max-width: 760px) { .ev-row { grid-template-columns: 1fr; } .ev-speed dl { grid-template-columns: 1fr 1fr; } }
+</style>

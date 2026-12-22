@@ -36,12 +36,9 @@ function monthlyOnly(): Set<string> {
 }
 
 test("rule tables match the compatibility matrix", () => {
-  // Row keys are the add-on ids, except the bundles (leadpack/vispack/growthbundle/growthengine).
+  // Row keys are the add-on ids, except the bundles (leadpack).
   const rowToProduct: Record<string, string> = {
     leadpack: "lead-pack",
-    vispack: "visibility-pack",
-    growthbundle: "growth-bundle",
-    growthengine: "growth-engine",
   };
   for (const row of compatibility) {
     const product = rowToProduct[row.key] ?? row.key;
@@ -184,12 +181,17 @@ test("not-available add-ons and bundles conflict", () => {
   assert.equal(findConflicts([plan("scale"), bundle("lead-pack")])[0]?.kind, "not-available");
   assert.equal(findConflicts([plan("grow"), bundle("lead-pack")])[0]?.kind, "not-available");
   assert.equal(findConflicts([plan("scale"), bundle("visibility-pack")])[0]?.kind, "not-available");
-  // The Growth bundles include the Grow plan, so they cannot be bought
-  // with Launch or Scale.
-  assert.equal(findConflicts([plan("launch"), bundle("growth-bundle")])[0]?.kind, "not-available");
-  assert.equal(findConflicts([plan("scale"), bundle("growth-bundle")])[0]?.kind, "not-available");
-  assert.equal(findConflicts([plan("launch"), bundle("growth-engine")])[0]?.kind, "not-available");
-  assert.equal(findConflicts([plan("scale"), bundle("growth-engine")])[0]?.kind, "not-available");
+  // Retired 2026-12-22: an old cart that still holds it is asked to drop it.
+  for (const id of ["launch", "grow"]) {
+    assert.deepEqual(findConflicts([plan(id), bundle("visibility-pack")])[0]?.fix, { remove: ["visibility-pack"] });
+  }
+  // The Growth bundles include the Scale plan, so any plan in the cart is
+  // replaced instead of charged twice.
+  for (const id of ["launch", "grow", "scale"]) {
+    for (const b of ["growth-bundle", "growth-engine"]) {
+      assert.deepEqual(findConflicts([plan(id), bundle(b)])[0]?.fix, { remove: [id] }, `${id} + ${b}`);
+    }
+  }
   assert.deepEqual(findConflicts([plan("grow"), item("admin")]), []);
 });
 
@@ -203,7 +205,7 @@ test("bundles conflict with their own components and with each other", () => {
     ["bundle-overlap"],
   );
   assert.deepEqual(findConflicts([bundle("lead-pack"), item("blog")]), []);
-  // Growth Bundle: the Grow plan itself is a component.
+  // Growth Bundle: the website plan itself is a component.
   assert.equal(findConflicts([bundle("growth-bundle"), plan("grow")])[0]?.kind, "bundle-component");
   assert.equal(findConflicts([bundle("growth-bundle"), item("localseo")])[0]?.kind, "bundle-component");
   assert.equal(findConflicts([bundle("growth-bundle"), item("review")])[0]?.kind, "bundle-component");
@@ -229,6 +231,29 @@ test("bundles conflict with their own components and with each other", () => {
     findConflicts([bundle("growth-engine"), bundle("growth-bundle")]).map((c) => c.kind),
     ["bundle-component", "bundle-overlap"],
   );
+});
+
+test("no bundle costs more than buying the same things another way", () => {
+  // What the customer ends up with, with bundles and plan contents unfolded.
+  const contents = (ids: string[]): Set<string> => {
+    const out = new Set<string>();
+    const walk = (id: string) => {
+      if (out.has(id)) return;
+      out.add(id);
+      for (const x of INCLUDED_IN_PLAN[id] ?? []) walk(x);
+      for (const x of BUNDLE_COMPONENTS[id] ?? []) walk(x);
+    };
+    ids.forEach(walk);
+    return out;
+  };
+  const cost = (ids: string[]) => ids.reduce((sum, id) => sum + MONTHLY_PRICE_CENTS[id], 0);
+  const offers: string[][] = [["launch", "lead-pack"], ["growth-bundle"], ["growth-engine"]];
+  for (const offer of offers) {
+    // Rebuild the offer from the Scale plan plus single add-ons.
+    const have = contents(["scale"]);
+    const rest = [...contents(offer)].filter((x) => !have.has(x) && !["launch", "grow", "growth-bundle", "lead-pack", "growth-engine"].includes(x));
+    assert.ok(cost(offer) < cost(["scale", ...rest]), `${offer.join(" + ")} costs more than Scale + ${rest.join(" + ")}`);
+  }
 });
 
 test("one Ads option and one AI Pack at a time", () => {

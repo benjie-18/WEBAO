@@ -4,7 +4,7 @@ export const locales = ["en", "fr"] as const;
 export type Locale = typeof locales[number];
 export const defaultLocale: Locale = "en";
 
-export type PageKey = "home" | "pricing" | "contact" | "demos" | "notfound" | "start" | "terms" | "refunds" | "sources" | "support" | "privacy" | "portal" | "services" | "serviceWebsites" | "serviceAds" | "serviceAi" | "serviceDesign" | "servicePlans" | "serviceHosting" | "serviceMontreal" | "guideCost" | "guideBill96" | "guideLaw25" | "guideIndex" | "guideSeo" | "guideAdsChannels" | "guideAiReceptionist" | "guidePrepare" | "guideQuoteRequests" | "guideRedesign" | "audit";
+export type PageKey = "home" | "pricing" | "contact" | "demos" | "notfound" | "start" | "terms" | "refunds" | "sources" | "support" | "privacy" | "portal" | "services" | "serviceWebsites" | "serviceAds" | "serviceAi" | "serviceDesign" | "servicePlans" | "serviceHosting" | "serviceMontreal" | "guideCost" | "guideBill96" | "guideLaw25" | "guideIndex" | "guideSeo" | "guideAdsChannels" | "guideAiReceptionist" | "guidePrepare" | "guideQuoteRequests" | "guideRedesign" | "audit" | "preview" | "sampleReport";
 
 export const localizedPaths: Record<Locale, Record<PageKey, string>> = {
   en: {
@@ -15,6 +15,8 @@ export const localizedPaths: Record<Locale, Record<PageKey, string>> = {
     notfound: "/404",
     start: "/start",
     audit: "/audit",
+    preview: "/free-preview",
+    sampleReport: "/sample-report",
     terms: "/terms",
     privacy: "/privacy",
     refunds: "/refunds",
@@ -48,6 +50,8 @@ export const localizedPaths: Record<Locale, Record<PageKey, string>> = {
     notfound: "/fr/404",
     start: "/fr/commencer",
     audit: "/fr/eval",
+    preview: "/fr/apercu-gratuit",
+    sampleReport: "/fr/exemple-rapport",
     terms: "/fr/conditions",
     privacy: "/fr/confidentialite",
     refunds: "/fr/remboursements",

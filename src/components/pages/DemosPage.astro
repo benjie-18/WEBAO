@@ -506,7 +506,7 @@ const families = styleFamilies;
             data-add-label={t.demos.shortlistAdd.replace("{name}", d.name)}
             data-remove-label={t.demos.shortlistRemove.replace("{name}", d.name)}
           >☆</button>
-          <a class="demo-build" data-demo-build href={`${paths.start}?demo=${d.id}`}>{t.demos.quickLookBuildShort}</a>
+          <a class="demo-build" data-demo-build href={`${paths.preview}?demo=${d.id}`}>{t.demos.quickLookBuildShort}</a>
         </div>
         </div>
       ))}
@@ -534,7 +534,7 @@ const families = styleFamilies;
       <p class="mono" style="margin-top:8px; color: rgba(248,245,239,.6); font-size:12px;">{t.demos.ctaDesc}</p>
     </div>
     <div class="cluster">
-      <a href={paths.start} class="btn btn--on-dark">{t.demos.ctaPrimary}</a>
+      <a href={paths.preview} class="btn btn--on-dark">{t.nav.freeDesigns}</a>
       <a href={paths.pricing} class="btn btn--ghost-on-dark">{t.demos.ctaSecondary}</a>
     </div>
   </div>

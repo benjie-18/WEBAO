@@ -1,0 +1,63 @@
+---
+// One trade landing page, built from src/lib/trades.ts on the shared
+// ServicePage layout.
+import ServicePage from "./ServicePage.astro";
+import { trades, tradePath } from "../../lib/trades";
+import { localizedPaths, type Locale } from "../../lib/i18n";
+interface Props { locale: Locale; trade: string }
+const { locale, trade: id } = Astro.props as Props;
+const trade = trades.find((t) => t.id === id)!;
+const c = trade.copy[locale];
+const fr = locale === "fr";
+const p = localizedPaths[locale];
+const at = trades.indexOf(trade);
+const others = [1, 2, 3].map((n) => trades[(at + n) % trades.length]);
+---
+
+<ServicePage
+  locale={locale}
+  pageKey={"services"}
+  title={c.title}
+  description={c.description}
+  eyebrow={fr ? "Sites web par métier" : "Websites by trade"}
+  heading={c.heading}
+  intro={c.intro}
+  answerLine={c.need}
+  demoIds={trade.demos}
+  demosHeading={fr ? "Des démos de votre métier (entreprises fictives)" : "Demos from your trade (fictional businesses)"}
+  sections={[
+    { heading: fr ? "Ce que votre site doit faire" : "What your site needs to do", items: c.must },
+    { heading: fr ? "Pages par lesquelles commencer" : "Pages to start with", items: c.pages },
+    { heading: fr ? "Photos à nous envoyer" : "Photos to send us", body: c.photos },
+    {
+      heading: fr ? "Prix et engagement" : "Price and commitment",
+      body: fr
+        ? "Launch : 89,99 $/mois pour 1 à 5 pages. Grow : 149,99 $/mois pour 5 à 10 pages. Scale : 349,99 $/mois pour jusqu'à 20 pages. Domaine, hébergement, français et anglais et mises à jour inclus. Aucuns frais d'installation. Minimum de 6 mois, puis au mois avec un préavis de 30 jours."
+        : "Launch: C$89.99/mo for 1 to 5 pages. Grow: C$149.99/mo for 5 to 10 pages. Scale: C$349.99/mo for up to 20 pages. Domain, hosting, English and French, and updates are included. No setup fee. 6-month minimum, then month to month with 30 days notice.",
+      link: { href: `${p.pricing}/`, label: fr ? "Comparer les forfaits" : "Compare plans" },
+    },
+  ]}
+  faqs={[
+    ...c.faqs,
+    fr
+      ? { q: "Que se passe-t-il si les maquettes ne me plaisent pas ?", a: "Vous ne payez pas. Les deux maquettes sont gratuites, sans carte de crédit, et vous décidez ensuite." }
+      : { q: "What if I don't like the designs?", a: "You don't pay. The two designs are free, no card needed, and you decide after you see them." },
+    fr
+      ? { q: "Combien de temps faut-il ?", a: "Vos deux maquettes arrivent en 3 à 5 jours. La plupart des sites sont en ligne 2 à 3 semaines après la réception de vos photos et de vos informations." }
+      : { q: "How long does it take?", a: "Your two designs arrive in 3 to 5 days. Most sites launch 2 to 3 weeks after we have your photos and details." },
+  ]}
+  faqHeading="Questions"
+  siblingsHeading={fr ? "Autres métiers" : "Other trades"}
+  siblings={others.map((o) => ({ href: tradePath(o, locale), label: o.copy[locale].name, note: o.copy[locale].need }))}
+  startLabel=""
+  emailLabel={fr ? "Écrire à contact@webao.ca" : "Email contact@webao.ca"}
+  serviceSchema={{
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: c.heading,
+    description: c.description,
+    provider: { "@type": "Organization", name: "WEBAO", url: "https://webao.ca" },
+    areaServed: { "@type": "Country", name: "Canada" },
+    serviceType: "Web design",
+  }}
+/>

@@ -1,8 +1,10 @@
 ---
 // Hero preview: the hero's right column is a live, interactive demo site
 // in a browser frame — not the old outline stars. Shows one real catalog
-// demo, picked at random on every page load, from the live demos only
-// (each a fictional design direction, never a client). Prev/next cycles
+// demo from the live demos only (each a fictional design direction, never
+// a client). Trades lead, because they are most of our visitors: the
+// frame opens on the first trade demo and Next walks the other trades
+// before the rest of the catalog. Prev/next cycles
 // through all live demos; Desktop/Mobile switches the frame width; EN/FR
 // switches the demo's own locale route (both exist). Without JS the first
 // live demo still loads in the frame; the controls just don't work. The
@@ -17,7 +19,13 @@ const { locale } = Astro.props as Props;
 const t = useTranslations(locale);
 const paths = localizedPaths[locale];
 const all = getDemos(locale);
-const demos = all.filter((d) => liveDemoIds.has(d.id));
+const live = all.filter((d) => liveDemoIds.has(d.id));
+const leadTrades = ["leduc", "toit-fils", "voltige", "21-degres", "boise", "chantier-brut"];
+const rank = (id: string, category: string) => {
+  const lead = leadTrades.indexOf(id);
+  return lead >= 0 ? lead : category === "Trades" ? 50 : 99;
+};
+const demos = live.slice().sort((a, b) => rank(a.id, a.category) - rank(b.id, b.category));
 const first = demos[0];
 const demoPath = (id: string) => `${paths.demos}/${id}`;
 const data = demos.map((d) => ({ id: d.id, name: d.name, tone: d.tone }));
@@ -56,7 +64,7 @@ const data = demos.map((d) => ({ id: d.id, name: d.name, tone: d.tone }));
         <button type="button" data-hero-preview-lang="fr" aria-pressed={locale === "fr"}>FR</button>
       </div>
     </div>
-    <a class="hero-preview-build" data-hero-preview-build href={`${paths.start}?demo=${first.id}`}>{t.demos.quickLookBuild}</a>
+    <a class="hero-preview-build" data-hero-preview-build href={`${paths.preview}?demo=${first.id}`}>{t.demos.quickLookBuild}</a>
   </div>
 </div>
 
@@ -77,14 +85,14 @@ const data = demos.map((d) => ({ id: d.id, name: d.name, tone: d.tone }));
     try { demos = JSON.parse(dataEl ? dataEl.textContent || "[]" : "[]"); } catch (e) { demos = []; }
     if (!demos.length) return;
     let idx = 0;
-    let lang = document.documentElement.lang === "fr" ? "fr" : "en";
+    let lang = document.documentElement.lang.startsWith("fr") ? "fr" : "en";
     const iframe = root.querySelector("[data-hero-preview-iframe]") as HTMLIFrameElement | null;
     const nameEl = root.querySelector("[data-hero-preview-name]");
     const toneEl = root.querySelector("[data-hero-preview-tone]");
     const urlEl = root.querySelector("[data-hero-preview-url]");
     const buildEl = root.querySelector("[data-hero-preview-build]");
     const frame = root.querySelector("[data-hero-preview-frame]");
-    const startBase = buildEl ? (buildEl.getAttribute("href") || "/start").split("?")[0] : "/start";
+    const startBase = buildEl ? (buildEl.getAttribute("href") || "/free-preview").split("?")[0] : "/free-preview";
 
     function pathFor(d: { id: string }) {
       return (lang === "fr" ? "/fr/demos/" : "/demos/") + d.id;
@@ -108,9 +116,8 @@ const data = demos.map((d) => ({ id: d.id, name: d.name, tone: d.tone }));
       });
       show(idx);
     }
-    // A different demo on every load: the server renders the first live
-    // demo (the no-JS fallback); with JS the frame swaps to a random one.
-    show(Math.floor(Math.random() * demos.length));
+    // The server already rendered demos[0] in the page's own language, so
+    // nothing is swapped on load and the demo is fetched once.
     root.querySelector("[data-hero-preview-prev]")?.addEventListener("click", function () { show(idx - 1); });
     root.querySelector("[data-hero-preview-next]")?.addEventListener("click", function () { show(idx + 1); });
     root.querySelectorAll("[data-hero-preview-width]").forEach(function (b) {

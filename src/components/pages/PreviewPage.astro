@@ -1,0 +1,262 @@
+---
+// Free preview request (/free-preview, /fr/apercu-gratuit): the main CTA of
+// the site. No card and no cart: it posts to the contact form endpoint with
+// kind=preview, so the request lands in the inbox and the admin Forms tab.
+import { getDemos, localizedPaths, type Locale } from "../../lib/i18n";
+import { liveDemoIds } from "../../lib/demos";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props as Props;
+const paths = localizedPaths[locale];
+const copy = {
+  en: {
+    eyebrow: "Free preview · No card needed",
+    title: "Get 2 free designs for your business.",
+    lead: "Tell us what you do. We design two homepages for your business and send you a private link. Pick one, ask for something else, or walk away.",
+    promiseTitle: "Don't like the preview? You don't pay.",
+    promise: "The two designs are free and there is nothing to cancel. You only pay if you decide to go ahead.",
+    stepsTitle: "What happens next",
+    steps: [
+      ["We reply within one business day", "A person reads your request and asks for a few photos if we need them."],
+      ["You get two designs in 3 to 5 days", "Made for your trade, your city and your services."],
+      ["You decide", "Like one? Choose a plan and we finish the site. Most launch in 2 to 3 weeks."],
+    ],
+    priceNote: "Plans start at C$89.99/mo with no setup fee and a 6-month minimum.",
+    priceLink: "See pricing",
+    formTitle: "Where should we send them?",
+    name: "Your name",
+    business: "Business name",
+    trade: "What you do and where",
+    tradePh: "Plumber in Laval",
+    contact: "Email or phone",
+    contactPh: "you@yourbusiness.ca or 514 555-0123",
+    site: "Current website (optional)",
+    sitePh: "yourbusiness.ca",
+    style: "Demo style you picked:",
+    submit: "Get my 2 free designs",
+    privacy: "We only use this to make your designs and reply to you. No mailing list.",
+    errRequired: "Please fill this in.",
+    errContact: "Enter a valid email or phone number.",
+    errSummary: "Please check the highlighted fields.",
+    success: "Got it. We'll reply within one business day, and your two designs follow in 3 to 5 days.",
+    fail: "Could not send right now. Email us at contact@webao.ca and we'll take it from there.",
+    sent: "Request sent",
+    message: "Free preview request (2 designs).",
+  },
+  fr: {
+    eyebrow: "Aperçu gratuit · Sans carte de crédit",
+    title: "Obtenez 2 maquettes gratuites pour votre entreprise.",
+    lead: "Dites-nous ce que vous faites. On conçoit deux pages d'accueil pour votre entreprise et on vous envoie un lien privé. Choisissez-en une, demandez autre chose ou arrêtez-vous là.",
+    promiseTitle: "L'aperçu ne vous plaît pas ? Vous ne payez pas.",
+    promise: "Les deux maquettes sont gratuites et il n'y a rien à annuler. Vous payez seulement si vous décidez d'aller de l'avant.",
+    stepsTitle: "La suite",
+    steps: [
+      ["On répond en un jour ouvrable", "Une vraie personne lit votre demande et vous demande quelques photos au besoin."],
+      ["Deux maquettes en 3 à 5 jours", "Conçues pour votre métier, votre ville et vos services."],
+      ["Vous décidez", "L'une d'elles vous plaît ? Choisissez un forfait et on termine le site. La plupart sont en ligne en 2 à 3 semaines."],
+    ],
+    priceNote: "Forfaits à partir de 89,99 $/mois, sans frais d'installation, minimum de 6 mois.",
+    priceLink: "Voir les tarifs",
+    formTitle: "Où peut-on vous les envoyer ?",
+    name: "Votre nom",
+    business: "Nom de l'entreprise",
+    trade: "Votre métier et votre ville",
+    tradePh: "Plombier à Laval",
+    contact: "Courriel ou téléphone",
+    contactPh: "vous@votreentreprise.ca ou 514 555-0123",
+    site: "Site web actuel (facultatif)",
+    sitePh: "votreentreprise.ca",
+    style: "Style de démo choisi :",
+    submit: "Obtenir mes 2 maquettes",
+    privacy: "Vos infos servent seulement à créer vos maquettes et à vous répondre. Pas d'infolettre.",
+    errRequired: "Veuillez remplir ce champ.",
+    errContact: "Entrez un courriel ou un numéro de téléphone valide.",
+    errSummary: "Veuillez vérifier les champs surlignés.",
+    success: "C'est reçu. On vous répond en un jour ouvrable, et vos deux maquettes suivent en 3 à 5 jours.",
+    fail: "Envoi impossible pour le moment. Écrivez-nous à contact@webao.ca et on s'en occupe.",
+    sent: "Demande envoyée",
+    message: "Demande d'aperçu gratuit (2 maquettes).",
+  },
+}[locale];
+const demoNames = Object.fromEntries(getDemos(locale).filter((d) => liveDemoIds.has(d.id)).map((d) => [d.id, d.name]));
+const fields = [
+  { id: "name", label: copy.name, ph: "", ac: "name", req: true },
+  { id: "business", label: copy.business, ph: "", ac: "organization", req: true },
+  { id: "trade", label: copy.trade, ph: copy.tradePh, ac: "off", req: true },
+  { id: "contact", label: copy.contact, ph: copy.contactPh, ac: "email", req: true },
+  { id: "site", label: copy.site, ph: copy.sitePh, ac: "url", req: false },
+];
+---
+
+<section class="section grain preview-page">
+  <div class="shell preview-grid">
+    <div>
+      <div class="eyebrow">{copy.eyebrow}</div>
+      <h1 class="display preview-title">{copy.title}</h1>
+      <p class="prose" style="margin-top:16px;">{copy.lead}</p>
+      <div class="preview-promise">
+        <strong>{copy.promiseTitle}</strong>
+        <p>{copy.promise}</p>
+      </div>
+      <h2 class="preview-h2">{copy.stepsTitle}</h2>
+      <ol class="preview-steps">
+        {copy.steps.map(([title, body]) => (<li><strong>{title}</strong><span>{body}</span></li>))}
+      </ol>
+      <p class="preview-price">{copy.priceNote} <a href={paths.pricing}>{copy.priceLink}</a></p>
+    </div>
+
+    <form
+      class="preview-form"
+      id="preview-form"
+      novalidate
+      data-err-required={copy.errRequired}
+      data-err-contact={copy.errContact}
+      data-err-summary={copy.errSummary}
+      data-success={copy.success}
+      data-fail={copy.fail}
+      data-sent={copy.sent}
+      data-message={copy.message}
+      data-demos={JSON.stringify(demoNames)}
+    >
+      <h2>{copy.formTitle}</h2>
+      {fields.map((f) => (
+        <div class="pf">
+          <label for={`pf-${f.id}`}>{f.label}</label>
+          <input id={`pf-${f.id}`} name={f.id} type="text" placeholder={f.ph || undefined} autocomplete={f.ac as any} required={f.req} />
+          <span class="pf-err" id={`pf-err-${f.id}`} hidden></span>
+        </div>
+      ))}
+      <p class="pf-style" data-style-row hidden>{copy.style} <strong data-style-name></strong></p>
+      <button type="submit" class="btn btn--primary">{copy.submit}</button>
+      <p class="pf-note">{copy.privacy}</p>
+      <div id="preview-status" class="pf-status" role="status" aria-live="polite" tabindex="-1" hidden></div>
+    </form>
+  </div>
+</section>
+
+<script>
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const isPhone = (v: string) => /^[+\d\s().-]+$/.test(v) && v.replace(/\D/g, "").length >= 10;
+
+  function initPreviewForm() {
+    const form = document.getElementById("preview-form") as HTMLFormElement | null;
+    if (!form || form.dataset.bound) return;
+    form.dataset.bound = "1";
+    const d = form.dataset;
+    const status = document.getElementById("preview-status") as HTMLElement;
+    const btn = form.querySelector("button[type=submit]") as HTMLButtonElement;
+    const input = (n: string) => form.querySelector(`[name="${n}"]`) as HTMLInputElement;
+
+    const demos = JSON.parse(d.demos || "{}") as Record<string, string>;
+    const demo = new URLSearchParams(location.search).get("demo") || "";
+    const demoName = Object.hasOwn(demos, demo) ? demos[demo] : "";
+    if (demoName) {
+      (form.querySelector("[data-style-name]") as HTMLElement).textContent = demoName;
+      (form.querySelector("[data-style-row]") as HTMLElement).hidden = false;
+    }
+
+    const problem = (n: string) => {
+      const v = input(n).value.trim();
+      if (!v) return d.errRequired || "";
+      if (n === "contact" && !EMAIL_RE.test(v) && !isPhone(v)) return d.errContact || "";
+      return "";
+    };
+    const mark = (n: string, msg: string) => {
+      const el = input(n);
+      const err = document.getElementById(`pf-err-${n}`) as HTMLElement;
+      err.textContent = msg;
+      err.hidden = !msg;
+      el.setAttribute("aria-invalid", msg ? "true" : "false");
+      if (msg) el.setAttribute("aria-describedby", err.id);
+      else el.removeAttribute("aria-describedby");
+    };
+    const say = (msg: string, ok: boolean) => {
+      status.textContent = msg;
+      status.hidden = false;
+      status.classList.toggle("is-ok", ok);
+    };
+    const required = ["name", "business", "trade", "contact"];
+    required.forEach((n) => input(n).addEventListener("input", () => {
+      if (input(n).getAttribute("aria-invalid") === "true" && !problem(n)) mark(n, "");
+    }));
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (d.sending === "1") return;
+      required.forEach((n) => mark(n, problem(n)));
+      const first = required.find((n) => problem(n));
+      if (first) {
+        say(d.errSummary || "", false);
+        input(first).focus();
+        return;
+      }
+      d.sending = "1";
+      btn.disabled = true;
+      const contact = input("contact").value.trim();
+      const email = EMAIL_RE.test(contact) ? contact : "";
+      const fields: Record<string, string> = {
+        kind: "preview",
+        name: input("name").value.trim(),
+        business: input("business").value.trim(),
+        trade: input("trade").value.trim(),
+        site: input("site").value.trim(),
+        demo: demoName,
+        message: d.message || "",
+        page: location.pathname,
+      };
+      if (email) fields.email = email;
+      else fields.phone = contact;
+      try {
+        const res = await fetch("/api/forms/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          keepalive: true,
+          body: JSON.stringify({ form: "contact", fields }),
+        });
+        const body = await res.json();
+        if (!body?.ok) throw new Error("submit failed");
+        form.querySelectorAll("input").forEach((el) => { el.disabled = true; });
+        btn.textContent = d.sent || "";
+        say(d.success || "", true);
+        status.focus();
+      } catch {
+        d.sending = "0";
+        btn.disabled = false;
+        say(d.fail || "", false);
+      }
+    });
+  }
+  initPreviewForm();
+  document.addEventListener("astro:page-load", initPreviewForm);
+</script>
+
+<style>
+  .preview-page { padding-block: clamp(28px, 5vw, 64px); }
+  .preview-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: start; }
+  .preview-title { font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: .95; margin-top: 12px; text-wrap: balance; }
+  .preview-promise { margin-top: 24px; padding: 16px 18px; border: 1px solid var(--accent-text); border-radius: 14px; background: var(--card-bg); }
+  .preview-promise strong { font-size: 1.05rem; }
+  .preview-promise p { margin-top: 6px; font-size: 14.5px; line-height: 1.55; color: var(--ink-3); }
+  .preview-h2 { margin-top: 28px; font-size: 1.1rem; }
+  .preview-steps { margin: 12px 0 0; padding-left: 1.3em; display: grid; gap: 12px; font-size: 15px; line-height: 1.5; }
+  .preview-steps span { display: block; color: var(--muted); font-size: 14.5px; }
+  .preview-price { margin-top: 24px; font-size: 14.5px; color: var(--muted); }
+  .preview-price a { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; min-height: 44px; align-items: center; }
+  .preview-form { background: var(--card-bg); border: 1px solid var(--line); border-radius: 18px; padding: clamp(18px, 3vw, 28px); box-shadow: var(--shadow-md); display: grid; gap: 16px; }
+  .preview-form h2 { font-size: 1.35rem; line-height: 1.15; }
+  .pf { display: grid; gap: 6px; }
+  .pf label { font-size: 14px; font-weight: 600; }
+  .pf input { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper-3); color: var(--ink); font-size: 16px; }
+  .pf input:focus-visible { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--focus-ring); }
+  .pf input[aria-invalid="true"] { border-color: #c0392b; }
+  .pf-err { font-size: 13px; color: #c0392b; }
+  :global([data-theme="dark"]) .pf-err { color: #ff8f80; }
+  .pf-style { font-size: 14px; }
+  .preview-form .btn { width: 100%; justify-content: center; min-height: 52px; }
+  .pf-note { font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .pf-status { padding: 12px 14px; border-radius: 10px; border: 1px solid #c0392b; font-size: 14.5px; line-height: 1.5; }
+  .pf-status.is-ok { border-color: var(--accent-text); }
+  @media (max-width: 900px) { .preview-grid { grid-template-columns: 1fr; } }
+</style>

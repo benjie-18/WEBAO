@@ -16,6 +16,8 @@ const pagesByLocale: Record<Locale, { key: keyof typeof localizedPaths.en; chang
     { key: "demos", changefreq: "weekly", priority: "0.9" },
     { key: "start", changefreq: "monthly", priority: "0.9" },
     { key: "audit", changefreq: "monthly", priority: "0.7" },
+    { key: "preview", changefreq: "monthly", priority: "0.9" },
+    { key: "sampleReport", changefreq: "monthly", priority: "0.5" },
     { key: "terms", changefreq: "monthly", priority: "0.5" },
     { key: "refunds", changefreq: "yearly", priority: "0.3" },
     { key: "privacy", changefreq: "yearly", priority: "0.3" },
@@ -46,6 +48,8 @@ const pagesByLocale: Record<Locale, { key: keyof typeof localizedPaths.en; chang
     { key: "demos", changefreq: "weekly", priority: "0.9" },
     { key: "start", changefreq: "monthly", priority: "0.9" },
     { key: "audit", changefreq: "monthly", priority: "0.7" },
+    { key: "preview", changefreq: "monthly", priority: "0.9" },
+    { key: "sampleReport", changefreq: "monthly", priority: "0.5" },
     { key: "terms", changefreq: "monthly", priority: "0.5" },
     { key: "refunds", changefreq: "yearly", priority: "0.3" },
     { key: "privacy", changefreq: "yearly", priority: "0.3" },
@@ -95,7 +99,7 @@ const extraPages: { path: string; changefreq: string; priority: string; alternat
       { hreflang: "x-default", href: "https://webao.ca/sources" },
     ],
   },
-  // Ranking pages (77 EN/FR pairs): generated from the shared pairs table
+  // Ranking pages (EN/FR pairs): generated from the shared pairs table
   // so the sitemap and the page hreflang/language switcher can never drift
   // apart again. Entry order and alternate order match the old hand-written
   // list exactly (EN entry then FR entry, alternates en, fr, x-default).

@@ -1,3 +1,9 @@
+/* Self-hosted fonts (see public/fonts). Latin covers English and French. */
+@font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url("/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+
 /* WEBAO Design System
    Premium editorial + studio system.
    Tokens, reset, typography, layout, components, motion.
@@ -886,8 +892,8 @@ html.theming *::after {
 }
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.2fr .7fr .7fr .7fr .7fr;
-  gap: 40px;
+  grid-template-columns: 1.2fr repeat(5, .7fr);
+  gap: 32px;
 }
 .footer-brand p {
   margin-top: 12px;
@@ -1357,3 +1363,11 @@ html.theming *::after {
    consuming paint/composite time while the visitor scrolls elsewhere. */
 .grain[data-anim-paused]::before { animation-play-state: paused; }
 .marquee[data-anim-paused] .marquee-track { animation-play-state: paused; }
+
+/* The header button keeps its label on one line on small laptops and tablets;
+   the links around it give up some spacing instead. */
+.site-header .nav .cta, .site-header .nav-mega-trigger { white-space: nowrap; }
+@media (min-width: 861px) and (max-width: 1020px) {
+  .site-header .nav { gap: 0; }
+  .site-header .nav > a:not(.cta), .site-header .nav-mega-trigger { padding-inline: 6px; }
+}

@@ -29,7 +29,7 @@ const isFr = locale === "fr";
       hreflang={isEn ? "fr" : "en"}
     >
       <span class="lang-flag" aria-hidden="true">
-        <img src={isEn ? "/qc-flag.png" : "/us-flag.png"} alt="" width="20" height="20" loading="eager" decoding="async" class:list={["flag-img", isEn ? "flag-qc" : "flag-us"]} />
+        <img src={isEn ? "/qc-flag.png" : "/ca-flag.svg"} alt="" width="20" height="20" loading="eager" decoding="async" class:list={["flag-img", isEn ? "flag-qc" : "flag-ca"]} />
       </span>
     </a>
   )}
@@ -43,7 +43,7 @@ const isFr = locale === "fr";
     hreflang="en"
   >
     <span class="lang-flag" aria-hidden="true">
-      <img src="/us-flag.png" alt="" width="20" height="20" loading="eager" decoding="async" class="flag-img flag-us" />
+      <img src="/ca-flag.svg" alt="" width="20" height="20" loading="eager" decoding="async" class="flag-img flag-ca" />
     </span>
     <span class="lang-label">EN</span>
   </a>
@@ -119,10 +119,9 @@ const isFr = locale === "fr";
     object-fit: cover;
     border-radius: 999px;
   }
-  /* Normalize visual size: US flag has more transparent padding (0.855 vs 0.949) */
-  .flag-us {
-    transform: scale(1.11);
-    transform-origin: center;
+  /* Normalize visual size: the Canadian SVG fills its box, the Quebec PNG has padding */
+  .flag-ca {
+    transform: none;
   }
   .flag-qc {
     transform: scale(1.02);

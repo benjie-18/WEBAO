@@ -1,0 +1,107 @@
+---
+// Sample Monthly Growth Report. Every figure is made up for a fictional demo
+// business and labelled as such. The sections mirror terms note 11 (what the
+// report covers): change one, change the other.
+import { localizedPaths, useTranslations, type Locale } from "../../lib/i18n";
+interface Props { locale: Locale }
+const { locale } = Astro.props as Props;
+const fr = locale === "fr";
+const paths = localizedPaths[locale];
+const t = useTranslations(locale);
+const c = fr
+  ? {
+      tag: "Exemple · entreprise et données fictives",
+      title: "Votre site, le mois dernier, sur une page.",
+      lead: "Voici le format du rapport de croissance mensuel. Il est inclus dans Scale et offert en option à 29,99 $/mois sur les autres forfaits.",
+      biz: "Plomberie Leduc", month: "Novembre 2026", vs: "par rapport à octobre",
+      sum: "Un bon mois : 7 demandes de soumission de plus qu'en octobre. La page « Chauffe-eau » en a amené 11 sur 23.",
+      kpis: [["Visites", "612", "+14 %"], ["Appels (clics)", "48", "+9"], ["Demandes de soumission", "23", "+7"], ["Nouveaux avis Google", "6", "+2"]],
+      srcT: "D'où viennent les visiteurs", src: [["Recherche Google", 58], ["Profil Google", 21], ["Direct", 13], ["Facebook et autres", 8]],
+      pageT: "Pages qui amènent des demandes", pages: [["Chauffe-eau", "11"], ["Urgence 24 h", "7"], ["Débouchage", "3"], ["Accueil", "2"]],
+      nextT: "Ce qu'on fait en décembre", next: ["Ajouter une page « Tuyaux gelés » avant les grands froids.", "Mettre le numéro d'urgence plus haut sur mobile.", "Demander un avis après chaque travail terminé."],
+      foot: "Cet exemple montre le format, pas des résultats promis. Vos chiffres dépendent de votre marché, de votre site et de votre saison.",
+      pr: "Voir les tarifs",
+    }
+  : {
+      tag: "Sample · fictional business and data",
+      title: "Your website last month, on one page.",
+      lead: "This is the format of the Monthly Growth Report. It's included in Scale, and a C$29.99/mo add-on on the other plans.",
+      biz: "Plomberie Leduc", month: "November 2026", vs: "compared with October",
+      sum: "A good month: 7 more quote requests than October. The water heater page brought in 11 of the 23.",
+      kpis: [["Visits", "612", "+14%"], ["Calls (taps)", "48", "+9"], ["Quote requests", "23", "+7"], ["New Google reviews", "6", "+2"]],
+      srcT: "Where visitors came from", src: [["Google Search", 58], ["Google profile", 21], ["Direct", 13], ["Facebook and other", 8]],
+      pageT: "Pages that brought requests", pages: [["Water heaters", "11"], ["24-hour emergency", "7"], ["Drain cleaning", "3"], ["Home", "2"]],
+      nextT: "What we're doing in December", next: ["Add a frozen pipes page before the deep cold.", "Move the emergency number higher on phones.", "Ask for a review after every finished job."],
+      foot: "This sample shows the format, not promised results. Your numbers depend on your market, your site and your season.",
+      pr: "See pricing",
+    };
+---
+
+<section class="section">
+  <div class="shell sr-shell">
+    <p class="sr-tag">{c.tag}</p>
+    <h1 class="display sr-title">{c.title}</h1>
+    <p class="prose" style="margin-top:14px;">{c.lead}</p>
+
+    <article class="sr-sheet">
+      <header class="sr-head"><strong>{c.biz}</strong><span>{c.month}</span></header>
+      <p class="sr-sum">{c.sum}</p>
+      <dl class="sr-kpis">
+        {c.kpis.map(([label, value, delta]) => (
+          <div><dt>{label}</dt><dd>{value}</dd><span>{delta}</span></div>
+        ))}
+      </dl>
+      <p class="sr-vs">{c.vs}</p>
+      <div class="sr-cols">
+        <section>
+          <h2>{c.srcT}</h2>
+          <ul class="sr-bars">
+            {(c.src as [string, number][]).map(([label, pct]) => (
+              <li><span>{label}</span><b>{pct}{fr ? " %" : "%"}</b><i aria-hidden="true"><em style={`width:${pct}%`}></em></i></li>
+            ))}
+          </ul>
+        </section>
+        <section>
+          <h2>{c.pageT}</h2>
+          <ul class="sr-pages">{c.pages.map(([label, n]) => (<li><span>{label}</span><b>{n}</b></li>))}</ul>
+        </section>
+      </div>
+      <section>
+        <h2>{c.nextT}</h2>
+        <ul class="sr-next">{c.next.map((n) => (<li>{n}</li>))}</ul>
+      </section>
+    </article>
+
+    <p class="sr-foot">{c.foot}</p>
+    <div class="cluster" style="margin-top:20px;">
+      <a class="btn btn--primary" href={paths.preview}>{t.nav.freeDesigns}</a>
+      <a class="btn btn--ghost" href={paths.pricing}>{c.pr}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .sr-shell { max-width: 860px; }
+  .sr-tag { display: inline-block; font-size: 13px; font-weight: 600; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 99px; }
+  .sr-title { font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: .95; margin-top: 14px; text-wrap: balance; }
+  .sr-sheet { margin-top: 32px; background: var(--card-bg); border: 1px solid var(--line); border-radius: 18px; padding: clamp(18px, 4vw, 36px); box-shadow: var(--shadow-md); display: grid; gap: 24px; }
+  .sr-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); font-size: 1.05rem; }
+  .sr-head span, .sr-vs, .sr-foot { color: var(--muted); }
+  .sr-sum { font-size: 1.12rem; line-height: 1.5; max-width: 56ch; }
+  .sr-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin: 0; }
+  .sr-kpis div { display: flex; flex-direction: column; }
+  .sr-kpis dt { font-size: 13.5px; color: var(--muted); line-height: 1.3; }
+  .sr-kpis dd { margin: 4px 0 0; font-size: 2.1rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+  .sr-kpis span { font-size: 14px; font-weight: 600; color: var(--ink-3); }
+  .sr-vs { margin-top: -14px; font-size: 13px; }
+  .sr-cols { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; }
+  .sr-sheet h2 { font-size: 1rem; }
+  .sr-sheet ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 12px; font-size: 14.5px; }
+  .sr-bars li { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+  .sr-bars i { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--paper-2); overflow: hidden; }
+  .sr-bars em { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+  .sr-pages li { display: flex; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .sr-sheet .sr-next { list-style: disc; padding-left: 1.2em; gap: 8px; line-height: 1.5; }
+  .sr-foot { margin-top: 16px; font-size: 14px; line-height: 1.5; }
+  @media (max-width: 640px) { .sr-kpis { grid-template-columns: 1fr 1fr; } .sr-cols { grid-template-columns: 1fr; gap: 24px; } }
+</style>

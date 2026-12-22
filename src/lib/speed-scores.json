@@ -1,0 +1,10 @@
+{
+  "show": false,
+  "note": "Google PageSpeed Insights, mobile, https://webao.ca/. Real measurements only: re-run the test, copy the four scores, set the date and the report link, then set show to true.",
+  "measured": "2026-12-22",
+  "report": "https://pagespeed.web.dev/analysis/https-webao-ca/2i1hl7pvtfayclehkftuca?form_factor=mobile",
+  "performance": 78,
+  "accessibility": 97,
+  "bestPractices": 96,
+  "seo": 100
+}

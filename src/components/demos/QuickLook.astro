@@ -3,7 +3,7 @@
 // leaving the catalog. Desktop/Mobile width toggle, Prev/Next through the
 // currently visible live demos (in the page's own shuffled order, so it
 // follows the visitor's filters), and a "Build my site like this" link
-// that carries ?demo=<slug> into /start (the #23 mechanism). Only live
+// that carries ?demo=<slug> into the free preview page (the #23 mechanism). Only live
 // demos get a trigger: a demo with no published page has nothing to
 // preview. Every visible demo is live, so the catalog has no
 // unpublished-demo fallback.
@@ -40,8 +40,8 @@ const paths = localizedPaths[locale];
         <button type="button" data-quicklook-width="desktop" aria-pressed="true">{t.demos.quickLookDesktop}</button>
         <button type="button" data-quicklook-width="mobile" aria-pressed="false">{t.demos.quickLookMobile}</button>
       </div>
-      <a class="btn btn--ghost quicklook-open" data-quicklook-open-link href={paths.start}>{t.demos.quickLookOpenFull}</a>
-      <a class="btn btn--primary quicklook-build" data-quicklook-build href={paths.start}>{t.demos.quickLookBuild}</a>
+      <a class="btn btn--ghost quicklook-open" data-quicklook-open-link href={paths.preview}>{t.demos.quickLookOpenFull}</a>
+      <a class="btn btn--primary quicklook-build" data-quicklook-build href={paths.preview}>{t.demos.quickLookBuild}</a>
     </div>
   </div>
 </div>
@@ -66,7 +66,7 @@ const paths = localizedPaths[locale];
     const buildLink = modal.querySelector("[data-quicklook-build]") as HTMLAnchorElement | null;
     const openLink = modal.querySelector("[data-quicklook-open-link]") as HTMLAnchorElement | null;
     const closeBtn = modal.querySelector(".quicklook-close") as HTMLButtonElement | null;
-    const startHref = buildLink?.getAttribute("href") || "/start";
+    const startHref = buildLink?.getAttribute("href") || "/free-preview";
     const buildLabel = buildLink?.textContent || "";
     const buildShort = modal.dataset.buildShort || buildLabel;
     let currentId = "";

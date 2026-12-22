@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { localizedPaths, type Locale, type PageKey } from "../../lib/i18n";
+import { localizedPaths, useTranslations, type Locale, type PageKey } from "../../lib/i18n";
 
 export interface GuideSubsection {
   heading: string;
@@ -70,6 +70,7 @@ const {
 } = Astro.props as Props;
 
 const paths = localizedPaths[locale];
+const t = useTranslations(locale);
 const startPath = paths.start;
 // Guide copy tells the reader "Go to /start ..." as plain text. Split a
 // string on the locale's start path so the path renders as a link instead;
@@ -104,7 +105,7 @@ const faqSchema = faqs && {
       <p class="prose" style="margin-top:14px; max-width: 62ch;">{intro}</p>
       {answerLine && <p class="prose" style="margin-top:12px; max-width: 62ch;"><strong>{answerLine}</strong></p>}
       <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:24px;">
-        <a href={paths.start} class="btn btn--primary">{startLabel}</a>
+        <a href={paths.preview} class="btn btn--primary">{t.nav.freeDesigns}</a>
         <a href="mailto:contact@webao.ca" class="btn btn--ghost">{emailLabel}</a>
       </div>
 
@@ -179,7 +180,7 @@ const faqSchema = faqs && {
         ))}
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:28px;">
-        <a href={paths.start} class="btn btn--primary">{startLabel}</a>
+        <a href={paths.preview} class="btn btn--primary">{t.nav.freeDesigns}</a>
         <a href="mailto:contact@webao.ca" class="btn btn--ghost">{emailLabel}</a>
       </div>
     </div>
