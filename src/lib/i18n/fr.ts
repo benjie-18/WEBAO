@@ -136,7 +136,7 @@ const fr = {
       leadRest: "On conçoit, on lance, on héberge et on entretient. Nos services intelligents et nos publicités amènent aussi les clients. Vous gérez votre entreprise.",
       ctaPrimary: "Voir mon site",
       tryLabel: "Voyez votre site tout de suite, gratuitement",
-      tryPlaceholder: "Le nom de votre entreprise",
+      tryPlaceholder: "Votre site web ou votre nom d'entreprise",
       promise: "L'aperçu ne vous plaît pas ? Vous ne payez pas.",
       auditCta: "Auditez le vôtre",
       priceNote: "89,99 $ <span>CAD/mois</span> · Tout inclus",

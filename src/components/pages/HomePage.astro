@@ -38,7 +38,7 @@ const processId = locale === "fr" ? "processus" : "process";
       <div class="hero-actions" data-hero-actions>
         <form class="hero-try" action={`${paths.preview}/`} method="get">
           <label for="hero-business">{t.home.hero.tryLabel}</label>
-          <input id="hero-business" name="business" type="text" maxlength="48" placeholder={t.home.hero.tryPlaceholder} autocomplete="organization" />
+          <input id="hero-business" name="business" type="text" maxlength="200" placeholder={t.home.hero.tryPlaceholder} autocomplete="organization" />
           <button type="submit" class="btn btn--primary" data-track="cta" data-track-label="hero-preview">{t.home.hero.ctaPrimary}</button>
         </form>
         <a href={paths.audit} class="btn btn--ghost">

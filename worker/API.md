@@ -10,6 +10,22 @@ with an appropriate HTTP status (400 validation, 401 auth, 403 origin, 404 unkno
 Admin `GET`s additionally accept requests with no origin headers — the Bearer token
 is the authentication there.
 
+## Website import for the free preview (public)
+
+`worker/site-import.ts` fetches; `src/lib/site-import.ts` and
+`src/lib/site-assets.ts` read the result in the browser. No KV reads or
+writes. Limit: 20 calls per minute per IP (`IMPORT_LIMIT` binding). Tickets
+are signed with a key derived from `INTERNAL_CRON_SECRET`.
+
+- `POST /api/preview/site` `{ url }` → `{ ok, url, html, ticket }`, or an error
+  with `code`: `address`, `social`, `limit`, `unreachable`. Facebook and
+  Instagram are refused: they block this and forbid automated collection.
+- `POST /api/preview/more` `{ ticket, urls }` → `{ ok, pages }`, up to 5 pages or
+  stylesheets on hosts the home page uses.
+- `GET /api/preview/image?t=&u=` → one image from those hosts, 8 MB at most.
+
+A link to `/free-preview/?site=their-address.ca` starts the import on arrival.
+
 ## Tracking (public)
 
 Session id (`sid`) is generated client-side (uuid, stored in `localStorage`).

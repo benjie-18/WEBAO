@@ -15,6 +15,7 @@ import {password} from "./password";
 import { handlePageview, handleClick, handleHeartbeat } from "./track";
 import { handleFormSubmit } from "./forms";
 import { handleAudit, handleAuditFull, handleAuditGet, handleAuditReport } from "./audit";
+import { handlePreviewImage, handlePreviewMore, handlePreviewSite } from "./site-import";
 import { handleGo, handleLeadRegister, handleLeadReply } from "./leads";
 import { handleAdmin } from "./admin";
 import { handleCheckoutSession } from "./checkout";
@@ -75,6 +76,9 @@ async function routeApi(req: Request, env: Env): Promise<Response> {
   if (p === "/api/audit/report" && req.method === "POST") return handleAuditReport(req, env);
   if (p.startsWith("/api/audit/") && p.endsWith("/full") && req.method === "POST") return handleAuditFull(req, env, p);
   if (p.startsWith("/api/audit/") && req.method === "GET") return handleAuditGet(req, env, p);
+  if (p === "/api/preview/site" && req.method === "POST") return handlePreviewSite(req, env);
+  if (p === "/api/preview/more" && req.method === "POST") return handlePreviewMore(req, env);
+  if (p === "/api/preview/image" && req.method === "GET") return handlePreviewImage(req, env, url);
   if (p === "/api/checkout/check" && req.method === "POST") return checkoutCheck(req,env);
   if (p === "/api/checkout/session" && req.method === "POST"){
     if(await sessionViaAdmin(req,env))return json({ok:false,error:"Exit client view before checkout"},403)

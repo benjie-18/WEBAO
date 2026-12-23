@@ -20,6 +20,16 @@
       "destination_address": "webao.ca@gmail.com"
     }
   ],
+  "ratelimits": [
+    {
+      "name": "IMPORT_LIMIT",
+      "namespace_id": "4101",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    }
+  ],
   "triggers": {
     "crons": [
       "*/10 * * * *"
@@ -33,6 +43,16 @@
   "env": {
     "test": {
       "name": "webao-test",
+      "ratelimits": [
+        {
+          "name": "IMPORT_LIMIT",
+          "namespace_id": "4102",
+          "simple": {
+            "limit": 20,
+            "period": 60
+          }
+        }
+      ],
       "triggers": {
         "crons": []
       },

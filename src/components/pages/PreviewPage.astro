@@ -1,6 +1,7 @@
 ---
 // Free preview (/free-preview, /fr/apercu-gratuit): the main CTA of the site.
-// Step 1 draws the visitor's own site as they type (instant, nothing sent).
+// Step 1 rebuilds their current site from its address (site-assets.ts), or
+// draws one as they type. Links can carry ?site=their-address to start it.
 // Step 2 asks for the two real designs. It posts to the contact form endpoint
 // with kind=preview, so it lands in the inbox and the admin Forms tab.
 import { getDemos, localizedPaths, type Locale } from "../../lib/i18n";
@@ -15,7 +16,14 @@ const paths = localizedPaths[locale];
 const copy = {
   en: {
     title: "See your website before you pay for it.",
-    lead: "Type your business name and watch it appear. No email needed.",
+    lead: "Give us your current website. We'll rebuild it here with your logo, photos and services, in seconds. No email needed.",
+    address: "Your current website", addressPh: "yourbusiness.ca", go: "Rebuild my site", again: "Try another",
+    or: "No website? Fill this in and watch it appear.", edit: "Change anything here.",
+    steps_: { open: "Opening {host}", read: "Reading your pages", logo: "Found your logo", photo: "Checking your photos", photos: "{n} photos worth showing", services: "{n} services", phone: "Your phone number", licence: "Your licence number", colors: "Your colours", build: "Building your new site" },
+    kitFrom: "Taken from {host}", kitCover: "Tap a photo to make it the cover.", kitNone: "Your own logo and photos", kitNoneNote: "They stay on your device.",
+    addLogo: "Add logo", addPhotos: "Add photos", cover: "Use photo {n} as the cover",
+    thin: "We couldn't find photos we can use on {host}. Add a few of your own.",
+    importErr: { address: "That doesn't look like a website address. Try yourbusiness.ca.", social: "Facebook and Instagram don't let other sites read their pages. Save your logo and a few photos from yours, then add them under the preview.", unreachable: "We couldn't open that website. Check the address, or fill in the details below.", limit: "That's a lot of tries. Wait a minute, then try again." },
     business: "Business name", businessPh: "Your business name",
     trade: "What you do", city: "City", cityPh: "Laval", phone: "Business phone (optional)", phonePh: "514 555-0123",
     color: "Your colour", custom: "Pick another colour",
@@ -23,6 +31,7 @@ const copy = {
     device: "Screen size", desktop: "Computer", mobile: "Phone", full: "Enlarge", close: "Close",
     frame: "Preview of your website",
     honest: "This is an instant draft with sample photos. A person makes your real designs, with your photos and your words.",
+    honestOwn: "This is an instant draft, put together from your current site. A person makes your real designs.",
     next: "Like where this is going?",
     formTitle: "Get 2 real designs, free",
     formLead: "We start from the version you made here and send you two homepages in 3 to 5 days. No card needed.",
@@ -41,7 +50,14 @@ const copy = {
   },
   fr: {
     title: "Voyez votre site web avant de le payer.",
-    lead: "Entrez le nom de votre entreprise et regardez-le apparaître. Aucun courriel requis.",
+    lead: "Donnez-nous votre site actuel. On le refait ici avec votre logo, vos photos et vos services, en quelques secondes. Aucun courriel requis.",
+    address: "Votre site web actuel", addressPh: "votreentreprise.ca", go: "Refaire mon site", again: "Essayer un autre",
+    or: "Pas de site web ? Remplissez ceci et regardez-le apparaître.", edit: "Modifiez ce que vous voulez ici.",
+    steps_: { open: "Ouverture de {host}", read: "Lecture de vos pages", logo: "Votre logo, trouvé", photo: "Vérification de vos photos", photos: "{n} belles photos", services: "{n} services", phone: "Votre numéro de téléphone", licence: "Votre numéro de licence", colors: "Vos couleurs", build: "Construction de votre nouveau site" },
+    kitFrom: "Tiré de {host}", kitCover: "Touchez une photo pour la mettre en couverture.", kitNone: "Votre logo et vos photos", kitNoneNote: "Ils restent sur votre appareil.",
+    addLogo: "Ajouter un logo", addPhotos: "Ajouter des photos", cover: "Mettre la photo {n} en couverture",
+    thin: "On n'a pas trouvé de photos utilisables sur {host}. Ajoutez-en quelques-unes.",
+    importErr: { address: "Ça ne ressemble pas à une adresse web. Essayez votreentreprise.ca.", social: "Facebook et Instagram ne laissent pas les autres sites lire leurs pages. Enregistrez votre logo et quelques photos, puis ajoutez-les sous l'aperçu.", unreachable: "Impossible d'ouvrir ce site. Vérifiez l'adresse, ou remplissez les champs ci-dessous.", limit: "Ça fait beaucoup d'essais. Attendez une minute, puis réessayez." },
     business: "Nom de l'entreprise", businessPh: "Le nom de votre entreprise",
     trade: "Votre métier", city: "Ville", cityPh: "Laval", phone: "Téléphone de l'entreprise (facultatif)", phonePh: "514 555-0123",
     color: "Votre couleur", custom: "Choisir une autre couleur",
@@ -49,6 +65,7 @@ const copy = {
     device: "Taille d'écran", desktop: "Ordinateur", mobile: "Téléphone", full: "Agrandir", close: "Fermer",
     frame: "Aperçu de votre site web",
     honest: "Ceci est un brouillon instantané avec des photos d'exemple. Une vraie personne conçoit vos maquettes, avec vos photos et vos mots.",
+    honestOwn: "Ceci est un brouillon instantané, monté à partir de votre site actuel. Une vraie personne conçoit vos maquettes.",
     next: "Ça vous plaît ?",
     formTitle: "Obtenez 2 vraies maquettes gratuites",
     formLead: "On part de la version que vous avez faite ici et on vous envoie deux pages d'accueil en 3 à 5 jours. Sans carte de crédit.",
@@ -77,11 +94,20 @@ const claimFields = [
 ];
 ---
 
-<section class="section grain pb" data-preview-builder data-lang={locale} data-colors={JSON.stringify(tradeColors)} data-demo-trades={JSON.stringify(demoTrade)}>
+<section class="section grain pb" data-preview-builder data-lang={locale} data-colors={JSON.stringify(tradeColors)} data-demo-trades={JSON.stringify(demoTrade)} data-copy={JSON.stringify({ steps: copy.steps_, err: copy.importErr, from: copy.kitFrom, coverNote: copy.kitCover, cover: copy.cover, thin: copy.thin, none: copy.kitNone, noneNote: copy.kitNoneNote })}>
   <div class="shell pb-shell">
     <div class="pb-side">
       <h1 class="display pb-title">{copy.title}</h1>
       <p class="pb-lead">{copy.lead}</p>
+      <form class="pb-import" data-import novalidate>
+        <label for="pf-address">{copy.address}</label>
+        <div>
+          <input id="pf-address" type="text" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="300" placeholder={copy.addressPh} autocomplete="url" aria-describedby="pf-import-msg" />
+          <button type="submit" class="btn btn--primary" data-track="cta" data-track-label="preview-import" data-first={copy.go} data-again={copy.again}>{copy.go}</button>
+        </div>
+        <p class="pf-err" id="pf-import-msg" role="alert" hidden></p>
+      </form>
+      <p class="pb-or" data-or data-edit={copy.edit}>{copy.or}</p>
       <form class="pb-fields" data-build novalidate>
         <div class="pf pb-wide">
           <label for="pf-business">{copy.business}</label>
@@ -104,7 +130,7 @@ const claimFields = [
         </div>
         <fieldset class="pb-wide pb-colors">
           <legend>{copy.color}</legend>
-          <div>
+          <div data-swatches>
             {swatches.map((hex) => (<button type="button" data-color={hex} style={`--c:${hex}`} aria-label={hex} aria-pressed="false"></button>))}
             <label class="pb-custom" title={copy.custom}><span class="sr-only">{copy.custom}</span><input type="color" name="color" value={swatches[0]} /></label>
           </div>
@@ -123,9 +149,19 @@ const claimFields = [
         </div>
         <button type="button" class="pb-full" data-full data-open={copy.full} data-close={copy.close} aria-pressed="false">{copy.full}</button>
       </div>
-      <div class="pb-view" data-view><iframe src="/preview-frame/" title={copy.frame} data-frame tabindex="-1"></iframe></div>
+      <div class="pb-view" data-view><iframe src="/preview-frame/" title={copy.frame} data-frame tabindex="-1"></iframe>
+        <div class="pb-load" data-load hidden aria-live="polite"><ol data-steps></ol><div class="pb-pile" data-pile aria-hidden="true"></div></div>
+      </div>
+      <div class="pb-kit" data-kit>
+        <p><strong data-kit-title>{copy.kitNone}</strong> <span data-kit-note>{copy.kitNoneNote}</span></p>
+        <div class="pb-thumbs" data-thumbs hidden></div>
+        <div class="pb-add">
+          <label class="pb-file">{copy.addLogo}<input type="file" accept="image/*" data-add-logo /></label>
+          <label class="pb-file">{copy.addPhotos}<input type="file" accept="image/*" multiple data-add-photos /></label>
+        </div>
+      </div>
     </div>
-    <p class="pb-honest">{copy.honest}</p>
+    <p class="pb-honest" data-honest data-own={copy.honestOwn} data-sample={copy.honest}>{copy.honest}</p>
   </div>
 </section>
 
@@ -168,10 +204,12 @@ const claimFields = [
 </section>
 
 <script>
+  import { addedLogo, addedPhotos, importSite, looksLikeAddress, SiteImportError, type Logo, type Photo, type SiteKit } from "../../lib/site-assets";
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const isPhone = (v: string) => /^[+\d\s().-]+$/.test(v) && v.replace(/\D/g, "").length >= 10;
-  const KEY = "webao.preview.v1";
-  type State = { business: string; trade: string; city: string; phone: string; color: string; style: string };
+  const KEY = "webao.preview.v2";
+  type Words = Pick<NonNullable<SiteKit["facts"]>, "host" | "url" | "lang" | "headline" | "intro" | "about" | "services" | "licence" | "address" | "email" | "hours" | "quotes">;
+  type State = { business: string; trade: string; city: string; phone: string; color: string; style: string; words?: Words; logo?: Logo | null; photos?: Photo[]; colors?: string[] };
 
   function initPreview() {
     const root = document.querySelector<HTMLElement>("[data-preview-builder]");
@@ -197,17 +235,26 @@ const claimFields = [
     const asked = query.get("trade") || demoTrades[demo] || "";
     const trade = Object.hasOwn(colors, asked) ? asked : Object.hasOwn(colors, String(saved.trade)) ? String(saved.trade) : "plumbers";
     const sameTrade = trade === saved.trade;
+    // ?site= starts an import straight away, and so does typing an address
+    // in the homepage's business name box.
+    const typed = String(query.get("business") || "").trim();
+    const askedSite = String(query.get("site") || (looksLikeAddress(typed) ? typed : "")).slice(0, 300);
     const state: State = {
-      business: String(query.get("business") || saved.business || "").slice(0, 48),
+      business: String((askedSite ? "" : typed) || saved.business || "").slice(0, 48),
       trade,
       city: String(saved.city || ""),
       phone: String(saved.phone || ""),
       color: sameTrade && /^#[0-9a-f]{6}$/i.test(String(saved.color)) ? String(saved.color) : colors[trade],
       style: ["direct", "photo", "warm"].includes(String(saved.style)) ? String(saved.style) : trade === "restaurants" ? "warm" : "direct",
     };
-    // The name came from the homepage form: keep it out of the address bar.
-    if (query.has("business")) {
+    // A new name or a new address is a new site: leave the last import behind.
+    if (!askedSite && (!typed || typed === saved.business) && saved.words) {
+      Object.assign(state, { words: saved.words, logo: saved.logo, photos: Array.isArray(saved.photos) ? saved.photos : [], colors: saved.colors });
+    }
+    // Both can name a business: keep them out of the address bar.
+    if (query.has("business") || query.has("site")) {
       query.delete("business");
+      query.delete("site");
       history.replaceState(history.state, "", location.pathname + (query.size ? `?${query}` : ""));
     }
     let pickedColor = sameTrade && state.color !== colors[trade];
@@ -217,12 +264,56 @@ const claimFields = [
     }
 
     // ── Drawing ───────────────────────────────────────────────────────────
+    const words = JSON.parse(root.dataset.copy || "{}");
+    const fill = (t: string, v: Record<string, unknown>) => t.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
+    const el = <T extends HTMLElement>(q: string) => root.querySelector<T>(q)!;
+    let arrive = false;
     const paint = () => {
-      frame.contentWindow?.postMessage({ type: "webao-preview", data: { ...state, lang: root.dataset.lang } }, location.origin);
+      const { words: w, logo, photos, colors: _, ...rest } = state;
+      frame.contentWindow?.postMessage({ type: "webao-preview", data: { ...rest, lang: w?.lang || root.dataset.lang, site: { ...w, logo, photos }, arrive } }, location.origin);
+      arrive = false;
       root.querySelectorAll<HTMLElement>("[data-style-tab]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.styleTab === state.style)));
       root.querySelectorAll<HTMLElement>("[data-color]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.color === state.color)));
       custom.value = state.color;
-      try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch { /* not saved */ }
+      const honest = el("[data-honest]");
+      honest.textContent = (state.words && state.photos?.length ? honest.dataset.own : honest.dataset.sample) || "";
+      // Files picked on this device can't outlive the page, so they aren't saved.
+      const lasting = (src?: string) => !!src && !src.startsWith("blob:");
+      try { sessionStorage.setItem(KEY, JSON.stringify({ ...state, logo: lasting(logo?.src) ? logo : null, photos: photos?.filter((p) => lasting(p.src)) })); } catch { /* not saved */ }
+    };
+    // What we have of theirs: thumbnails under the preview, first one is the cover.
+    const drawKit = () => {
+      const thumbs = el("[data-thumbs]"), list = state.photos || [];
+      thumbs.hidden = !list.length;
+      thumbs.replaceChildren(...list.map((p, i) => {
+        const b = document.createElement("button"), img = document.createElement("img");
+        b.type = "button";
+        b.setAttribute("aria-label", fill(words.cover, { n: i + 1 }));
+        b.setAttribute("aria-pressed", String(i === 0));
+        img.src = p.src; img.alt = "";
+        b.append(img);
+        b.addEventListener("click", () => {
+          state.photos = [p, ...list.filter((x) => x !== p)];
+          drawKit();
+          el<HTMLButtonElement>("[data-thumbs] button")?.focus({ preventScroll: true });
+          paint();
+        });
+        return b;
+      }));
+      const host = state.words?.host;
+      el("[data-kit-title]").textContent = host ? fill(words.from, { host }) : words.none;
+      el("[data-kit-note]").textContent = list.length > 1 ? words.coverNote : host && !list.length ? fill(words.thin, { host }) : host ? "" : words.noneNote;
+      const or = el("[data-or]");
+      if (host) or.textContent = or.dataset.edit || "";
+      // Their own colours lead the swatches.
+      const box = el("[data-swatches]");
+      box.querySelectorAll("[data-theirs]").forEach((x) => x.remove());
+      [...(state.colors || [])].reverse().forEach((hex) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.dataset.color = hex; b.dataset.theirs = ""; b.style.setProperty("--c", hex); b.setAttribute("aria-label", hex);
+        b.addEventListener("click", () => setColor(hex));
+        box.prepend(b);
+      });
     };
     const onReady = (e: MessageEvent) => {
       if (!root.isConnected) { window.removeEventListener("message", onReady); return; }
@@ -298,7 +389,113 @@ const claimFields = [
     full.addEventListener("click", () => setFull(!stage.classList.contains("is-full")));
     root.addEventListener("keydown", (e) => { if (e.key === "Escape" && stage.classList.contains("is-full")) setFull(false); });
     document.addEventListener("astro:before-swap", () => { document.body.style.overflow = ""; }, { once: true });
+
+    // ── Rebuilding their current site ─────────────────────────────────────
+    const address = field("address"), msg = document.getElementById("pf-import-msg") as HTMLElement;
+    const importForm = el<HTMLFormElement>("[data-import]"), go = importForm.querySelector("button")!;
+    const loader = el("[data-load]"), steps = el("[data-steps]"), pile = el("[data-pile]");
+    const tell = (text: string) => { msg.textContent = text; msg.hidden = !text; address.setAttribute("aria-invalid", text ? "true" : "false"); };
+    const step = (text: string, key = "") => {
+      let li = key ? steps.querySelector<HTMLElement>(`[data-k="${key}"]`) : null;
+      if (!li) { li = document.createElement("li"); if (key) li.dataset.k = key; steps.append(li); }
+      li.textContent = text;
+    };
+    const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+    const rebuild = async (raw: string) => {
+      if (loader.dataset.busy) return;
+      const asked = raw.trim();
+      address.value = asked;
+      if (!looksLikeAddress(asked)) { tell(words.err.address); address.focus(); return; }
+      tell("");
+      loader.dataset.busy = "1";
+      go.disabled = true;
+      steps.replaceChildren(); pile.replaceChildren();
+      loader.hidden = false;
+      const host = asked.replace(/^https?:\/\/(www\.)?/i, "").split("/")[0].toLowerCase();
+      step(fill(words.steps.open, { host }));
+      if (innerWidth < 961) stage.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      const t0 = Date.now();
+      try {
+        const kit = await importSite(asked, root.dataset.lang === "fr" ? "fr" : "en", (name, x) => {
+          if (name === "open") step(words.steps.read);
+          if (name === "read" && x.facts) {
+            const f = x.facts;
+            if (f.services.length > 2) step(fill(words.steps.services, { n: f.services.length }));
+            if (f.phone) step(words.steps.phone);
+            if (f.licence) step(words.steps.licence);
+            if (f.photos.length) step(words.steps.photo, "photos");
+          }
+          if (name === "logo") step(words.steps.logo);
+          if (name === "photo" && x.src) {
+            if ((x.count || 0) > 1) step(fill(words.steps.photos, { n: x.count }), "photos");
+            const img = document.createElement("img");
+            img.src = x.src; img.alt = "";
+            pile.append(img);
+          }
+          if (name === "colors" && x.colors?.length) step(words.steps.colors);
+        });
+        if (!root.isConnected) return;
+        const f = kit.facts!;
+        step(words.steps.build);
+        // Long enough to read the last line, never a fake wait on a slow site.
+        await pause(Math.max(500, 1800 - (Date.now() - t0)));
+        const { url, lang, headline, intro, about, services, licence, address: street, email, hours, quotes } = f;
+        Object.assign(state, {
+          business: f.name || state.business, trade: Object.hasOwn(colors, f.trade) ? f.trade : "other", city: f.city, phone: f.phone,
+          words: { host: f.host, url, lang, headline, intro, about, services, licence, address: street, email, hours, quotes },
+          logo: kit.logo, photos: kit.photos, colors: kit.colors,
+          color: kit.colors[0] || colors[f.trade] || state.color,
+        });
+        pickedColor = kit.colors.length > 0;
+        const lead = kit.photos[0];
+        state.style = state.trade === "restaurants" ? "warm" : lead && lead.w >= 1400 && lead.w / lead.h >= 1.25 ? "photo" : "direct";
+        texts.forEach((n) => { field(n).value = state[n]; });
+        select.value = state.trade;
+        mark("business", "");
+        if (isPhone(state.phone) && !contactTouched) field("contact").value = state.phone;
+        field("site").value = f.host;
+        go.textContent = go.dataset.again || "";
+        arrive = true;
+        drawKit();
+        paint();
+      } catch (e) {
+        const code = e instanceof SiteImportError ? e.code : "unreachable";
+        tell(words.err[code]);
+        // The address still helps whoever makes the real designs.
+        if (code !== "address") field("site").value = asked;
+        if (innerWidth < 961) msg.scrollIntoView({ block: "center" });
+      } finally {
+        delete loader.dataset.busy;
+        loader.hidden = true;
+        go.disabled = false;
+      }
+    };
+    importForm.addEventListener("submit", (e) => { e.preventDefault(); address.blur(); void rebuild(address.value); });
+
+    el<HTMLInputElement>("[data-add-photos]").addEventListener("change", async (e) => {
+      const input = e.target as HTMLInputElement;
+      const fresh = await addedPhotos([...(input.files || [])]);
+      input.value = "";
+      if (!fresh.length) return;
+      const had = state.photos?.length;
+      state.photos = [...fresh, ...(state.photos || [])].slice(0, 14);
+      if (!had && state.style === "direct" && fresh[0].w >= 1400 && fresh[0].w > fresh[0].h) state.style = "photo";
+      arrive = true;
+      drawKit(); paint();
+    });
+    el<HTMLInputElement>("[data-add-logo]").addEventListener("change", async (e) => {
+      const input = e.target as HTMLInputElement, file = input.files?.[0];
+      const got = file ? await addedLogo(file) : null;
+      input.value = "";
+      if (!got) return;
+      state.logo = got.logo;
+      if (got.color && !pickedColor) { state.color = got.color; state.colors = [got.color]; pickedColor = true; }
+      drawKit(); paint();
+    });
+    if (state.words) { address.value = state.words.host; field("site").value = state.words.host; go.textContent = go.dataset.again || ""; }
+    drawKit();
     paint();
+    if (askedSite) void rebuild(askedSite);
 
     // ── Asking for the real designs ───────────────────────────────────────
     const status = document.getElementById("preview-status") as HTMLElement;
@@ -349,7 +546,7 @@ const claimFields = [
         trade: [select.selectedOptions[0]?.textContent, state.city].filter(Boolean).join(", "),
         businessPhone: state.phone,
         style: `${state.style}, ${state.color}`,
-        site: field("site").value.trim(),
+        site: field("site").value.trim() || state.words?.url || "",
         demo: demoName,
         message: d.message || "",
         page: location.pathname,
@@ -385,6 +582,16 @@ const claimFields = [
   .pb-shell { display: grid; grid-template-columns: minmax(280px, 350px) minmax(0, 1fr); gap: 20px clamp(24px, 4vw, 52px); align-items: start; }
   .pb-title { font-size: clamp(2.3rem, 4.2vw, 3.5rem); line-height: .97; text-wrap: balance; }
   .pb-lead { margin-top: 12px; font-size: 16px; line-height: 1.5; color: var(--ink-3); max-width: 52ch; }
+  .pb-import { margin-top: 20px; }
+  .pb-import label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .pb-import > div { display: grid; gap: 8px; }
+  .pb-import input { width: 100%; min-width: 0; min-height: 54px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper-3); color: var(--ink); font: inherit; font-size: 17px; }
+  .pb-import input:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+  .pb-import .btn { min-height: 52px; justify-content: center; }
+  .pb-import .btn:disabled { opacity: .6; cursor: progress; }
+  .pb-import .pf-err { margin-top: 8px; font-size: 14px; line-height: 1.45; }
+  .pb-or { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line-strong); font-size: 14.5px; color: var(--ink-3); }
+  .pb-or + .pb-fields { margin-top: 14px; }
   .pb-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; margin-top: 22px; }
   .pb-wide { grid-column: 1 / -1; }
   .pf { display: grid; gap: 6px; min-width: 0; align-content: start; }
@@ -396,15 +603,15 @@ const claimFields = [
   :global([data-theme="dark"]) .pf-err { color: #ff8f80; }
   .pb-colors { border: 0; margin: 0; padding: 0; min-width: 0; }
   .pb-colors div { display: flex; flex-wrap: wrap; gap: 2px; margin: 4px 0 0 -6px; }
-  .pb-colors button, .pb-custom { position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
-  .pb-colors button::before, .pb-custom::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--c); border: 1px solid rgb(128 128 128 / .5); }
+  .pb-colors :global(button), .pb-custom { position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .pb-colors :global(button)::before, .pb-custom::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--c); border: 1px solid rgb(128 128 128 / .5); }
   .pb-custom::before { background: conic-gradient(#e33, #ec3, #3b5, #3bd, #54e, #e3a, #e33); }
-  .pb-colors button[aria-pressed="true"]::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; border: 2px solid var(--ink); }
+  .pb-colors :global(button[aria-pressed="true"])::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; border: 2px solid var(--ink); }
   .pb-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-  .pb-colors button:focus-visible, .pb-custom:focus-within { outline: 3px solid var(--focus-ring); border-radius: 50%; }
+  .pb-colors :global(button:focus-visible), .pb-custom:focus-within { outline: 3px solid var(--focus-ring); border-radius: 50%; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-  .pb-stage { display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: 16px; overflow: hidden; background: var(--card-bg); box-shadow: var(--shadow-lg); }
+  .pb-stage { scroll-margin-top: 76px; display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: 16px; overflow: hidden; background: var(--card-bg); box-shadow: var(--shadow-lg); }
   .pb-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px; border-bottom: 1px solid var(--line); }
   .pb-seg { display: flex; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; }
   .pb-device { margin-left: auto; }
@@ -414,6 +621,34 @@ const claimFields = [
   .pb-full { text-decoration: underline; text-underline-offset: 3px; padding-inline: 8px; }
   .pb-view { position: relative; height: min(640px, 74vh); overflow: hidden; background: var(--paper-2); }
   .pb-view iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fff; }
+  .pb-load { position: absolute; inset: 0; display: grid; align-content: end; padding: clamp(20px, 4vw, 44px); background: #0b1020; color: #fff; overflow: hidden; }
+  .pb-load[hidden] { display: none; }
+  .pb-load ol { list-style: none; margin: 0; padding: 0; position: relative; z-index: 1; font-size: clamp(1.15rem, 2.2vw, 1.7rem); line-height: 1.42; font-weight: 600; text-shadow: 0 1px 12px #0b1020; }
+  .pb-load :global(li) { opacity: .55; }
+  .pb-load :global(li:last-child) { opacity: 1; }
+  .pb-pile { position: absolute; inset: 0 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px; }
+  .pb-pile :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+  .pb-load::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #0b1020 22%, rgb(11 16 32 / .25) 75%); }
+  .pb-kit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 12px; border-top: 1px solid var(--line); font-size: 14px; }
+  .pb-kit p { flex: 1 1 200px; line-height: 1.4; }
+  .pb-kit p span { color: var(--muted); }
+  .pb-thumbs { order: 3; flex: 1 0 100%; display: flex; gap: 6px; overflow-x: auto; padding: 4px; min-width: 0; }
+  .pb-thumbs[hidden] { display: none; }
+  .pb-thumbs :global(button) { flex: none; width: 88px; height: 62px; padding: 0; border: 0; border-radius: 6px; overflow: hidden; cursor: pointer; background: var(--paper-2); }
+  .pb-thumbs :global(button[aria-pressed="true"]), .pb-thumbs :global(button:focus-visible) { outline: 3px solid var(--ink); outline-offset: 1px; }
+  .pb-thumbs :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pb-add { display: flex; gap: 8px; }
+  .pb-file { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 10px; font-weight: 600; cursor: pointer; overflow: hidden; }
+  .pb-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+  .pb-file:hover { background: var(--paper-2); }
+  .pb-file:focus-within { outline: 3px solid var(--focus-ring); }
+  .pb-stage.is-full .pb-kit { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pb-load :global(li) { animation: pb-in .35s ease-out both; }
+    .pb-pile :global(img) { animation: pb-pic .6s cubic-bezier(.16,.8,.24,1) both; }
+    @keyframes pb-in { from { transform: translateY(12px); opacity: 0; } }
+    @keyframes pb-pic { from { transform: scale(1.12); opacity: 0; } }
+  }
   .pb-stage.is-full { position: fixed; inset: 0; z-index: 10000; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; color: var(--ink); border: 0; border-radius: 0; }
   .pb-stage.is-full .pb-view { height: auto; flex: 1; }
   .pb-honest { grid-column: 2; font-size: 14px; line-height: 1.5; color: var(--muted); max-width: 70ch; }
