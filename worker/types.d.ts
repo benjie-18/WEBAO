@@ -70,6 +70,8 @@ interface Env {
   WEBAO_KV: KVNamespace;
   ASSETS: Fetcher;
   EMAIL?: SendEmailBinding;
+  /** Per-visitor limit on site imports (no KV writes). */
+  IMPORT_LIMIT?: { limit(options: { key: string }): Promise<{ success: boolean }> };
   /**
    * Comma-separated extra allowed origins (local/preview hosts). Declared
    * here so Env shares a property with OriginEnv (util.ts) and the

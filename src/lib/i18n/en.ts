@@ -133,7 +133,7 @@ const en = {
       leadRest: "We design, launch, host and maintain it. Smart services and ads can bring the customers in too. You run your business.",
       ctaPrimary: "See my website",
       tryLabel: "See your website right now, free",
-      tryPlaceholder: "Your business name",
+      tryPlaceholder: "Your website or business name",
       promise: "Don't like the preview? You don't pay.",
       auditCta: "Audit yours now",
       priceNote: "$89.99 <span>CAD/month</span> · All-inclusive",
