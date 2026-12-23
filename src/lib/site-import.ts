@@ -472,10 +472,10 @@ function findLogos(home: Page, name: string): string[] {
     const toHome = link != null && abs(link, url).replace(/\/$/, "").split("/").length <= 4;
     let s = 0;
     if (/logo/i.test(says)) s += 3;
-    // Their own name on the file beats another brand's "logo-something.png".
-    if (s && mine.some((w) => plain(`${fileOf(src)} ${img.getAttribute("alt") || ""}`).includes(w))) s += 4;
     if (inTop) s += 2;
     if (toHome) s += 1.5;
+    // Their own name on the file beats another brand's "logo-something.png".
+    if (s && mine.some((w) => plain(`${fileOf(src)} ${img.getAttribute("alt") || ""}`).includes(w))) s += 4;
     if (img.closest("footer")) s -= 1.5;
     if (/partner|client|certif|association|rbq|apchq|cmmtq|cnesst|iko|\bgaf\b|\bcaa\b|\bbbb\b|google|facebook|flag|drapeau/i.test(says)) s -= 3;
     if (s >= 3) add(src, s - i * 0.02);

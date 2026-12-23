@@ -55,9 +55,9 @@ export function publicUrl(raw: unknown): URL | null {
 }
 
 /** fetch() that checks every redirect hop, not just the first address. */
-async function fetchPublic(start: URL, accept: string, allowed?: (host: string) => boolean): Promise<{ res: Response; url: URL }> {
+async function fetchPublic(start: URL, accept: string, allowed?: (host: string) => boolean, ms = TIMEOUT_MS): Promise<{ res: Response; url: URL }> {
   let url = start;
-  const signal = AbortSignal.timeout(TIMEOUT_MS);
+  const signal = AbortSignal.timeout(ms);
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     if (OWN.test(url.hostname) || SOCIAL.test(url.hostname) || (allowed && !allowed(url.hostname))) throw new ImportError("blocked");
     const res = await fetch(url.toString(), {
@@ -195,10 +195,13 @@ export async function handlePreviewSite(req: Request, env: Env): Promise<Respons
     if (!url.hostname.startsWith("www.") && url.hostname.split(".").length === 2) tries.push(new URL(url.toString().replace("://", "://www.")));
     tries.push(new URL(url.toString().replace(/^https:/, "http:")));
   }
-  let social = false;
+  let social = false, hung = false;
   for (const attempt of tries) {
+    // Some old sites hang on https and answer at once on http, so after a
+    // timeout only the http address is worth a try.
+    if (hung && attempt.protocol === "https:") continue;
     try {
-      const { res, url: final } = await fetchPublic(attempt, "text/html,application/xhtml+xml");
+      const { res, url: final } = await fetchPublic(attempt, "text/html,application/xhtml+xml", undefined, attempt === tries.at(-1) ? TIMEOUT_MS : 5000);
       const type = res.headers.get("content-type") || "";
       if (!res.ok || !/html/i.test(type)) {
         await res.body?.cancel();
@@ -209,8 +212,7 @@ export async function handlePreviewSite(req: Request, env: Env): Promise<Respons
       return json({ ok: true, url: final.toString(), html, ticket });
     } catch (e) {
       if ((e as Error).message === "blocked") social = true;
-      // A site that hangs will hang again: answer now instead of trying twice more.
-      if ((e as Error).name === "TimeoutError") break;
+      if ((e as Error).name === "TimeoutError") hung = true;
     }
   }
   // The domain only forwards to a Facebook page: common, and worth saying.
