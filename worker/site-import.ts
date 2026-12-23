@@ -209,6 +209,8 @@ export async function handlePreviewSite(req: Request, env: Env): Promise<Respons
       return json({ ok: true, url: final.toString(), html, ticket });
     } catch (e) {
       if ((e as Error).message === "blocked") social = true;
+      // A site that hangs will hang again: answer now instead of trying twice more.
+      if ((e as Error).name === "TimeoutError") break;
     }
   }
   // The domain only forwards to a Facebook page: common, and worth saying.

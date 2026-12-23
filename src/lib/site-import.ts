@@ -462,7 +462,7 @@ function findLogos(home: Page, name: string): string[] {
   const { doc, url } = home;
   const out: [string, number][] = [];
   const add = (u: string, s: number) => { if (u) out.push([u, s]); };
-  const mine = plain(`${name} ${hostOf(url).split(".")[0]}`).split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !/^(les|the|inc|and)$/.test(w));
+  const mine = plain(`${name} ${hostOf(url).split(".")[0]}`).split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !/^(les|the|inc|and|plomberie|plumbing|toitures?|roofing|couvreurs?|couvertures?|electrique|electric|renovations?|construction|services?|groupe|group|restaurant|coiffure|salon|entreprises?|company)$/.test(w));
   const top = doc.querySelector("header, [class*='header' i], [id*='header' i], nav");
   doc.querySelectorAll("img").forEach((img, i) => {
     const src = bestSource(img, url);
@@ -472,7 +472,8 @@ function findLogos(home: Page, name: string): string[] {
     const toHome = link != null && abs(link, url).replace(/\/$/, "").split("/").length <= 4;
     let s = 0;
     if (/logo/i.test(says)) s += 3;
-    if (s && mine.some((w) => plain(fileOf(src)).includes(w))) s += 1.5;
+    // Their own name on the file beats another brand's "logo-something.png".
+    if (s && mine.some((w) => plain(`${fileOf(src)} ${img.getAttribute("alt") || ""}`).includes(w))) s += 4;
     if (inTop) s += 2;
     if (toHome) s += 1.5;
     if (img.closest("footer")) s -= 1.5;

@@ -58,6 +58,11 @@ test('structured data: hours and signed reviews', () => {
   assert.equal(f.city, 'Brossard');
 });
 
+test('the logo is theirs, not a partner brand on the same page', () => {
+  const f = readSite([page('https://plomberiegdm.com/', '<title>Plomberie GDM</title><header><a href="/"><img src="/logo-siphonart.png"></a><a href="/"><img src="/PLOMBERIE-GDM_ROUGE.png"></a></header>')], [], 'fr');
+  assert.equal(f.logos[0], 'https://plomberiegdm.com/PLOMBERIE-GDM_ROUGE.png');
+});
+
 test('helpers', () => {
   assert.equal(formatPhone('+1 (514) 555-0123 ext. 4'), '514 555-0123');
   assert.equal(formatPhone('123-4567'), '');
