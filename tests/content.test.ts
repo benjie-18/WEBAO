@@ -223,7 +223,7 @@ test('the terms search message templates sit before the search script', () => {
   const termsPage = read('src/components/pages/TermsPage.astro');
   const scriptAt = termsPage.indexOf('<script data-astro-rerun>');
   assert.ok(scriptAt > 0, 'the terms page has a rerun search script');
-  for (const attr of ['data-search-msg-count', 'data-search-msg-count-pl', 'data-search-msg-announced', 'data-search-msg-none']) {
+  for (const attr of ['data-search-msg-count', 'data-search-msg-count-pl', 'data-search-msg-announced', 'data-search-msg-announced-one', 'data-search-msg-none']) {
     const at = termsPage.indexOf(attr);
     assert.ok(at > 0, `${attr} template exists`);
     assert.ok(at < scriptAt, `${attr} template sits before the search script`);
@@ -1560,7 +1560,7 @@ test('the terms search clear button stays hidden until there is text to clear', 
   // attribute on input and on clear.
   const page = read('src/components/pages/TermsPage.astro');
   assert.match(page, /\.search-clear\[hidden\]\s*\{[^}]*display:\s*none/, 'a hidden clear button is not rendered');
-  assert.match(page, /clearBtn\.hidden = true/, 'clearing the search hides the button again');
+  assert.match(page, /clearBtn\.hidden = input\.value\.length === 0/, 'the button shows whenever the field holds text');
 });
 
 test('the terms search shortcut survives client-side navigation', () => {
@@ -1582,6 +1582,27 @@ test('the terms search shortcut survives client-side navigation', () => {
     assert.ok(at > 0, `${selector} rule exists`);
     assert.match(page.slice(at, page.indexOf('}', at)), /min-height:\s*44px/, `${selector} is 44px tall`);
   }
+});
+
+test('the terms search folds apostrophe and dash variants', () => {
+  // The notes mix curly and straight apostrophes, but norm() folded only
+  // accents: on webao.ca/fr/conditions, "s'occupe" (straight, what a
+  // keyboard types) found nothing while "s\u2019occupe" found note 15
+  // (live-verified 2026-12-23). Both norm() copies (frontmatter and
+  // runtime script) now fold apostrophe and dash variants, and the
+  // highlight pattern marks either form. The announcement also gains a
+  // singular form ("1 r\u00e9sultats trouv\u00e9s" was announced for one match),
+  // a compositionend search covers IME/dead-key input, and the input
+  // text is 16px so iOS Safari does not zoom the page on focus.
+  const page = read('src/components/pages/TermsPage.astro');
+  const folds = page.split(".replace(/[\\u2018\\u2019\\u02bc`\\u00b4]/g").length - 1;
+  assert.equal(folds, 2, 'both norm() copies fold apostrophe variants');
+  assert.ok(page.includes('return "[\'\\u2018\\u2019]"'), 'highlight marks either apostrophe form');
+  assert.ok(page.includes('return "[-\\u2013\\u2014]"'), 'highlight marks either dash form');
+  assert.match(page, /total === 1 \? msgAnnouncedOne\.textContent/, 'one match announces in the singular');
+  assert.match(page, /addEventListener\("compositionend"/, 'composition input still searches');
+  const input = page.slice(page.indexOf('.search-field input {'));
+  assert.match(input.slice(0, input.indexOf('}')), /font-size:\s*1rem/, 'input text is 16px');
 });
 
 test('the demos catalog controls survive navigation and clear every filter', () => {

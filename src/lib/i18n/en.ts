@@ -831,6 +831,7 @@ const en = {
       results: "{n} match",
       resultsPlural: "{n} matches",
       announced: "{n} matches found",
+      announcedSingular: "{n} match found",
       announcedNone: "No matches found",
     },
     sections: {

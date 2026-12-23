@@ -837,6 +837,7 @@ const fr = {
       results: "{n} résultat",
       resultsPlural: "{n} résultats",
       announced: "{n} résultats trouvés",
+      announcedSingular: "{n} résultat trouvé",
       announcedNone: "Aucun résultat trouvé",
     },
     sections: {

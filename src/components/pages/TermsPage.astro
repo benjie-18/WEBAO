@@ -19,6 +19,8 @@ function norm(s: string) {
   return s
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\u2018\u2019\u02bc`\u00b4]/g, "'")
+    .replace(/[\u2013\u2014]/g, "-")
     .toLowerCase();
 }
 
@@ -276,7 +278,7 @@ const search = terms.search;
     border: 1px solid var(--line-strong);
     background: var(--card-bg);
     color: var(--ink);
-    font-size: 0.95rem;
+    font-size: 1rem;
   }
   /* The browser's own search cancel button would sit next to our clear
      button (two x's while typing); hide it, our button owns clearing. */
@@ -291,7 +293,7 @@ const search = terms.search;
     border-color: var(--accent);
   }
   .search-field input::placeholder {
-    color: var(--muted-2);
+    color: var(--muted);
   }
   .search-clear {
     position: absolute;
@@ -628,6 +630,7 @@ const search = terms.search;
 <span hidden data-search-msg-count>{search.results}</span>
 <span hidden data-search-msg-count-pl>{search.resultsPlural}</span>
 <span hidden data-search-msg-announced>{search.announced}</span>
+<span hidden data-search-msg-announced-one>{search.announcedSingular}</span>
 <span hidden data-search-msg-none>{search.announcedNone}</span>
 
 <script data-astro-rerun>
@@ -648,6 +651,7 @@ const search = terms.search;
     var msgCount = document.querySelector("[data-search-msg-count]");
     var msgCountPl = document.querySelector("[data-search-msg-count-pl]");
     var msgAnnounced = document.querySelector("[data-search-msg-announced]");
+    var msgAnnouncedOne = document.querySelector("[data-search-msg-announced-one]");
     var msgNone = document.querySelector("[data-search-msg-none]");
     if (!input || !clearBtn || !prevBtn || !nextBtn) return;
 
@@ -659,6 +663,10 @@ const search = terms.search;
       return token
         .split("")
         .map(function (ch) {
+          if (ch === "'" || ch === "\u2018" || ch === "\u2019")
+            return "['\u2018\u2019]";
+          if (ch === "-" || ch === "\u2013" || ch === "\u2014")
+            return "[-\u2013\u2014]";
           var lower = ch.toLowerCase();
           for (var k in ACCENTS) {
             if (ACCENTS[k].indexOf(lower) !== -1)
@@ -669,7 +677,12 @@ const search = terms.search;
         .join("");
     }
     function norm(s) {
-      return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      return s
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[\u2018\u2019\u02bc`\u00b4]/g, "'")
+        .replace(/[\u2013\u2014]/g, "-")
+        .toLowerCase();
     }
     function esc(s) {
       return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -776,7 +789,7 @@ const search = terms.search;
       var tokens = parseQuery(q);
       if (tokens.length === 0) {
         countEl.textContent = "";
-        clearBtn.hidden = true;
+        clearBtn.hidden = input.value.length === 0;
         emptyEl.hidden = true;
         for (var s = 0; s < sections.length; s++) sections[s].hidden = false;
         for (var t = 0; t < tocLinks.length; t++) tocLinks[t].parentElement.hidden = false;
@@ -840,7 +853,11 @@ const search = terms.search;
       emptyEl.hidden = matched !== 0;
       if (total > 0) setCurrent(0);
       else updateNav();
-      announce(total === 0 ? msgNone.textContent : fmt(msgAnnounced.textContent, total));
+      announce(
+        total === 0
+          ? msgNone.textContent
+          : fmt(total === 1 ? msgAnnouncedOne.textContent : msgAnnounced.textContent, total)
+      );
     }
 
     var inputTimer = 0;
@@ -848,6 +865,10 @@ const search = terms.search;
       if (e.isComposing) return;
       if (inputTimer) clearTimeout(inputTimer);
       // Debounce: wait for a typing pause before filtering 29 notes.
+      inputTimer = setTimeout(runSearch, 120);
+    });
+    input.addEventListener("compositionend", function () {
+      if (inputTimer) clearTimeout(inputTimer);
       inputTimer = setTimeout(runSearch, 120);
     });
     clearBtn.addEventListener("click", function () {
