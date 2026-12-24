@@ -1341,6 +1341,7 @@ const en = {
       errorFallback: "Could not send right now. Email us directly at support@webao.ca.",
     },
     info: {
+      title: "How support works",
       changes: {
         title: "Changes, included",
         desc: "Hours, services, prices, photos, promos. Small updates are included in your plan.",

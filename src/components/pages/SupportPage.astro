@@ -30,6 +30,14 @@ const addonPriceCents: Record<string, { cents: number; interval: "month" | "one-
     }),
   );
 const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
+// FAQ answers name the support address as plain text ("email
+// support@webao.ca"); render that mention as a mailto link, like the
+// service pages linkify the address they name, so it is tappable
+// instead of copy-and-paste only.
+const linkifyEmail = (text: string) =>
+  text.split("support@webao.ca").flatMap((part, i, parts) =>
+    i < parts.length - 1 ? [part, "support@webao.ca"] : [part],
+  );
 ---
 
 <section class="contact-hero grain">
@@ -124,7 +132,7 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
           <button type="submit" class="btn btn--primary" style="width:100%; justify-content:center; margin-top:6px;">
             {s.form.submit}
           </button>
-          <div id="support-form-status" role="status" aria-live="polite" class="form-status mono" hidden></div>
+          <div id="support-form-status" role="status" aria-live="polite" tabindex="-1" class="form-status mono" hidden></div>
         </form>
       </div>
     </div>
@@ -134,6 +142,7 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
 <!-- How support works -->
 <section class="section section--tight grain" style="background: var(--paper-2); border-top:1px solid var(--line);">
   <div class="shell">
+    <h2 class="visually-hidden">{s.info.title}</h2>
     <div class="info-grid" data-reveal>
       <div class="info-card">
         <h3>{s.info.changes.title}</h3>
@@ -219,7 +228,7 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
       {s.faq.items.map(item => (
         <div class="info-card">
           <h3>{item.q}</h3>
-          <p>{item.a}</p>
+          <p>{linkifyEmail(item.a).map(part => part === "support@webao.ca" ? <a href="mailto:support@webao.ca">{part}</a> : part)}</p>
         </div>
       ))}
     </div>
@@ -341,6 +350,11 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
               const btn = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
               if (btn) { btn.textContent = readyText; btn.disabled = true; }
               form.querySelectorAll('input, textarea, select').forEach((el) => { (el as HTMLInputElement).disabled = true; });
+              // Disabling the focused submit button drops keyboard
+              // focus to the page body; land it on the confirmation
+              // instead, like the contact form does, so the next Tab
+              // starts from the message.
+              status.focus();
             } else {
               throw new Error('submit failed');
             }
@@ -420,6 +434,7 @@ const categoryIds = ["billing", "changes", "addons", "issue", "other"] as const;
   .info-card { background: var(--card-bg); border:1px solid var(--line); border-radius:16px; padding:18px; box-shadow: var(--shadow-sm); }
   .info-card h3 { font-size:14.5px; letter-spacing:-0.02em; font-weight:750; }
   .info-card p { margin-top:8px; font-size:13px; color: var(--muted); line-height:1.5; }
+  .info-card p a { color: var(--accent-text); font-weight:600; text-decoration: underline; text-underline-offset:3px; }
   .info-card ul { list-style:none; padding:0; margin-top:10px; display:grid; gap:6px; font-size:13px; line-height:1.5; color: var(--ink-3); }
   .addon-list { margin-top:22px; border:1px solid var(--line); border-radius:16px; background: var(--card-bg); box-shadow: var(--shadow-sm); overflow:hidden; }
   .addon-row { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 18px; border-top:1px solid var(--line); }

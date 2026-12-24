@@ -1347,6 +1347,7 @@ const fr = {
       errorFallback: "Envoi impossible pour le moment. Écrivez-nous directement à support@webao.ca.",
     },
     info: {
+      title: "Comment fonctionne le soutien",
       changes: {
         title: "Modifications incluses",
         desc: "Heures, services, prix, photos, promos : les petites modifications sont incluses dans votre forfait.",

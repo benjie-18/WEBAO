@@ -312,6 +312,22 @@ test('the support add-ons add to the cart instead of linking away', () => {
   // the row carries the touch target, the box stays 16px.
   assert.match(supportPage, /\.check-row input \{[^}]*min-height:16px/, 'the consent checkbox resets the field min-height');
   assert.match(supportPage, /min-height:44px; margin-top:2px/, 'the new-client link is 44px tall');
+  // 2026-12-24: a successful send disables the focused submit button,
+  // which drops keyboard focus to the page body; the confirmation takes
+  // focus instead, like the contact form since 2026-12-22.
+  assert.ok(supportPage.includes('id="support-form-status" role="status" aria-live="polite" tabindex="-1"'), 'the support status can take focus');
+  assert.ok(supportPage.includes('status.focus()'), 'the support success lands focus on the confirmation');
+  // The three "how support works" cards are h3s with no h2 above them,
+  // so heading navigation jumps from the form h2 straight to card h3s.
+  assert.ok(supportPage.includes('<h2 class="visually-hidden">{s.info.title}</h2>'), 'the info cards sit under an h2');
+  assert.notEqual(en.support.info.title.trim(), '', 'the info heading exists in English');
+  assert.notEqual(fr.support.info.title.trim(), '', 'the info heading exists in French');
+  assert.notEqual(en.support.info.title, fr.support.info.title, 'the info heading is translated');
+  // The FAQ names support@webao.ca as plain text; it renders as a
+  // mailto link instead of copy-and-paste only.
+  assert.ok(supportPage.includes('linkifyEmail(item.a)'), 'the support FAQ linkifies the address it names');
+  assert.match(en.support.faq.items[0].a, /support@webao\.ca/, 'the English FAQ names the support address');
+  assert.match(fr.support.faq.items[0].a, /support@webao\.ca/, 'the French FAQ names the support address');
 });
 
 test('the contact form marks the fields that failed, like the start page', () => {
