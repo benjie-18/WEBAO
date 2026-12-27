@@ -82,7 +82,7 @@ const itemListSchema = JSON.stringify({
       <div style="margin-top: 44px; display:grid; gap: 16px;">
         {guides.map((guide) => (
           <div class="info-card">
-            <h2><a href={guide.href} style="color: inherit; text-decoration: underline; text-underline-offset:3px;">{guide.label}</a></h2>
+            <h2><a href={guide.href} style="color: inherit; text-decoration: underline; text-underline-offset:3px; display:flex; align-items:center; min-height:44px;">{guide.label}</a></h2>
             <p>{guide.note}</p>
           </div>
         ))}

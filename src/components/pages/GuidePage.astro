@@ -83,7 +83,7 @@ const startLinkParts = (text: string) => {
 };
 const startLinkStyle =
   "color: var(--accent-text); font-weight:600; text-decoration: underline; text-underline-offset:3px;";
-const faqSchema = faqs && {
+const faqSchema = faqs && faqs.length > 0 && faqHeading && {
   "@context": "https://schema.org",
   "@type": "FAQPage",
   mainEntity: faqs.map((item) => ({
@@ -100,12 +100,13 @@ const faqSchema = faqs && {
 
   <section class="section">
     <div class="shell" style="max-width: 860px;">
-      <div class="eyebrow">{eyebrow}</div>
+      <div class="eyebrow"><a href={paths.guideIndex} style="color: inherit; text-decoration: underline; text-underline-offset:3px;">{eyebrow}</a></div>
       <h1 class="display" style="font-size: clamp(2.2rem, 5vw, 3.8rem); line-height:.95; margin-top:12px;">{heading}</h1>
       <p class="prose" style="margin-top:14px; max-width: 62ch;">{intro}</p>
       {answerLine && <p class="prose" style="margin-top:12px; max-width: 62ch;"><strong>{answerLine}</strong></p>}
       <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:24px;">
         <a href={paths.preview} class="btn btn--primary">{t.nav.freeDesigns}</a>
+        <a href={startPath} class="btn btn--ghost">{startLabel}</a>
         <a href="mailto:contact@webao.ca" class="btn btn--ghost">{emailLabel}</a>
       </div>
 
@@ -174,13 +175,14 @@ const faqSchema = faqs && {
       <div style="margin-top: 20px; display:grid; gap: 16px;">
         {siblings.map((sibling) => (
           <div class="info-card">
-            <h3><a href={sibling.href} style="color: inherit; text-decoration: underline; text-underline-offset:3px;">{sibling.label}</a></h3>
+            <h3><a href={sibling.href} style="color: inherit; text-decoration: underline; text-underline-offset:3px; display:flex; align-items:center; min-height:44px;">{sibling.label}</a></h3>
             <p>{sibling.note}</p>
           </div>
         ))}
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:28px;">
         <a href={paths.preview} class="btn btn--primary">{t.nav.freeDesigns}</a>
+        <a href={startPath} class="btn btn--ghost">{startLabel}</a>
         <a href="mailto:contact@webao.ca" class="btn btn--ghost">{emailLabel}</a>
       </div>
     </div>
@@ -191,7 +193,6 @@ const faqSchema = faqs && {
     .info-card h2 { font-size:1.15rem; letter-spacing:-0.01em; margin:0 0 10px; }
     .info-card h3 { font-size:14.5px; letter-spacing:-0.02em; font-weight:750; margin:0; }
     .info-card p { margin-top:8px; font-size:14px; color: var(--muted); line-height:1.6; }
-    .info-card p strong { color: var(--ink); }
     .info-card ul { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:6px; font-size:14px; line-height:1.6; color: var(--ink-3); }
     .info-card ul li::before { content: "· "; color: var(--accent-text); font-weight:700; }
     .faq-grid { display:grid; gap: 16px; }

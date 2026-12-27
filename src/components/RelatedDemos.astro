@@ -3,7 +3,7 @@
 // plus a mid-page audit link, so the pages show what WEBAO builds instead
 // of only describing it. Demos are fictional design directions, never
 // clients. Screenshots use the carousel JPGs with the same onerror text
-// fallback as DemoCarousel (only 19 of 47 demos have screenshots).
+// fallback as DemoCarousel if a screenshot fails to load.
 import { getDemos, localizedPaths, useTranslations, type Locale } from "../lib/i18n";
 
 interface Props {
@@ -33,7 +33,7 @@ const demos = featuredIds
               srcset={`/carousel/w/${d.id}-640.webp 640w, /carousel/w/${d.id}-1280.webp 1280w`}
               sizes="(max-width: 720px) 90vw, 280px"
               decoding="async"
-              alt={d.name}
+              alt={t.home.proof.imgAlt.replace("{name}", d.name)}
               loading="lazy"
               width="1280"
               height="800"

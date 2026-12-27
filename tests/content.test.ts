@@ -777,6 +777,10 @@ test('the service pages link the paths and email named in their copy', () => {
   assert.ok(component.includes('`${paths.start}/`'), 'ServicePage linkifies the locale start path');
   assert.ok(component.includes('`${paths.pricing}/`'), 'ServicePage linkifies the locale pricing path');
   assert.ok(component.includes('`${paths.demos}/`'), 'ServicePage linkifies the locale demos path');
+  // The touchup FAQs name the free audit as plain text ("Get the free
+  // audit at /audit/", FR /fr/eval/), live-verified unlinked while the
+  // email beside it was a mailto. The audit path linkifies too.
+  assert.ok(component.includes('`${paths.audit}/`'), 'ServicePage linkifies the locale audit path');
   assert.ok(component.includes('"contact@webao.ca"'), 'ServicePage linkifies the contact email');
   for (const expr of ['linkify(intro)', 'linkify(answerLine)', 'linkify(section.body)', 'linkify(item)', 'linkify(item.a)', 'linkify(sibling.note)']) {
     assert.ok(component.includes(expr), `ServicePage linkifies ${expr}`);
@@ -784,6 +788,10 @@ test('the service pages link the paths and email named in their copy', () => {
   assert.ok(component.includes('min-height:44px'), 'standalone service links meet the 44px touch target');
   const related = read('src/components/RelatedDemos.astro');
   assert.match(related, /\.related-audit a \{[^}]*min-height: 44px/, 'the related-demos audit link meets the 44px touch target');
+  // The thumbnail alt was the bare demo name, which the card text below
+  // already announces; it now uses the carousel's descriptive alt
+  // ("{name} homepage" / "Page d'accueil de {name}").
+  assert.ok(related.includes('alt={t.home.proof.imgAlt.replace("{name}", d.name)}'), 'related demo thumbnails carry the descriptive alt');
 });
 
 test('the start summary never overlaps the page below it', () => {
@@ -1002,8 +1010,8 @@ test('the guide pages use the pricing SEO term, the Ads Packages name, and the f
 
 test('the guide pages link the start page and use the plural of "frais"', () => {
   // Every guide's "How to start" copy says "Go to /start ..." / "Allez à
-  // /fr/commencer ..." as plain text, while the page's only start links
-  // were the two buttons. GuidePage now renders the start path as a link
+  // /fr/commencer ..." as plain text. GuidePage now renders the start
+  // path as a link
   // in section bodies, items, subsection bodies and FAQ answers. And
   // "frais" is plural-only in French, so "Aucun frais" is wrong where the
   // guides used it; the site's own pricing copy says "Aucuns frais".
@@ -1064,6 +1072,31 @@ test('the FR law guides link the French versions of their sources', () => {
     assert.equal(page.includes('cfib-fcei.ca/en/'), false, 'no English FCEI link left in the FR guides');
     assert.equal(page.includes('koumbit.org/en/'), false, 'no English Koumbit link left in the FR guides');
   }
+});
+
+test('guide pages render the start CTA and use the Smart Follow-up name', () => {
+  // Every guide passes a required startLabel, but GuidePage never rendered
+  // it, so the pages had no Start button next to the preview and email
+  // buttons. The eyebrow was plain text instead of a link back to the
+  // guide index, and the sibling/index card links were under the 44px
+  // touch target. The AI guide also used the old "AI Follow-up" /
+  // "suivi IA" name; pricing calls the service Smart Follow-up /
+  // Suivi intelligent.
+  const component = read('src/components/pages/GuidePage.astro');
+  assert.equal(component.split('{startLabel}').length - 1, 2, 'GuidePage renders the start CTA in both button rows');
+  assert.ok(component.includes('href={paths.guideIndex}'), 'the Guides eyebrow links to the guide index');
+  assert.ok(component.includes('min-height:44px'), 'sibling card links meet the 44px touch target');
+  assert.ok(component.includes('faqs.length > 0 && faqHeading'), 'FAQ schema needs visible FAQs');
+  for (const index of ['src/pages/guides/index.astro', 'src/pages/fr/guides/index.astro']) {
+    assert.ok(read(index).includes('min-height:44px'), `${index} card links meet the 44px touch target`);
+  }
+  const enAi = read('src/pages/guides/ai-receptionist-small-business/index.astro');
+  assert.ok(enAi.includes('heading: "Smart Follow-up"'), 'EN AI guide uses the Smart Follow-up name');
+  assert.equal(enAi.includes('AI Follow-up'), false, 'no stale AI Follow-up name in the EN guide');
+  const frAi = read('src/pages/fr/guides/receptionniste-ia-pme/index.astro');
+  assert.ok(frAi.includes('heading: "Suivi intelligent"'), 'FR AI guide uses the Suivi intelligent name');
+  assert.equal(frAi.includes('suivi IA'), false, 'no stale suivi IA name in the FR guide');
+  assert.equal(frAi.includes('Suivi IA'), false, 'no stale Suivi IA name in the FR guide');
 });
 
 test('the ads guide upgrade price matches the pricing page and the catalog', () => {
