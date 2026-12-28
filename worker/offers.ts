@@ -138,7 +138,7 @@ export async function manage(req: Request, env: Env, url: URL) {
             s.payment_status !== "paid" ||
             s.customer !== c.stripeCustomerId ||
             (s.customer_details?.email || s.customer_email || "").trim().toLowerCase() !== c.email ||
-            (s.metadata?.client && s.metadata.client !== c.id)
+            (typeof s.metadata?.client === "string" && s.metadata.client.startsWith("cl_") && s.metadata.client !== c.id)
           )
             continue;
           if (s.subscription)
@@ -168,7 +168,7 @@ export async function manage(req: Request, env: Env, url: URL) {
         if (
           s.payment_status !== "paid" ||
           (s.customer_details?.email || s.customer_email || "").trim().toLowerCase() !== c.email ||
-          (s.metadata?.client && s.metadata.client !== id) ||
+          (typeof s.metadata?.client === "string" && s.metadata.client.startsWith("cl_") && s.metadata.client !== id) ||
           (s.customer && c.stripeCustomerId && s.customer !== c.stripeCustomerId)
         )
           return err("Payment or owner mismatch", 409);

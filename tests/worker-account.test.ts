@@ -228,6 +228,37 @@ test("signed delayed checkout, duplicate events, receipts, independent subscript
   assert.equal((await first(env, "SELECT mail FROM orders WHERE id='cs_2'")).mail, "sent");
 });
 
+test("founding payment link slug in metadata.client does not block first purchase", async (t) => {
+  const { env, kv, call } = fixture(t);
+  const created = Math.floor(Date.now() / 1000);
+  const event = {
+    id: "evt_slug",
+    created,
+    type: "checkout.session.completed",
+    data: {
+      object: {
+        id: "cs_slug",
+        customer_email: email,
+        customer: "cus_slug",
+        payment_status: "paid",
+        subscription: "sub_slug",
+        amount_total: 5999,
+        currency: "cad",
+        metadata: { items: "grow-month", client: "lart-du-naturel", plan: "founding" },
+      },
+    },
+  };
+  const signature = createHmac("sha256", "testing")
+    .update(created + "." + JSON.stringify(event))
+    .digest("hex");
+  const r = await call("/api/stripe/webhook", event, {
+    "stripe-signature": "t=" + created + ",v1=" + signature,
+  });
+  assert.ok(r.ok, await r.text());
+  const c = (await findClientByEmail(kv, email))!;
+  assert.ok(c);
+  assert.equal((await dashboard(env, c)).history.length, 1);
+});
 test("manual client creation, exact lookup, ads access, revocation and paused recommendations", async (t) => {
   const { env, kv, call } = fixture(t);
   const admin = { authorization: "Bearer " + (await issueToken(kv, "203.0.113.9")) };

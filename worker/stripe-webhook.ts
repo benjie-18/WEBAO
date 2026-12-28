@@ -190,7 +190,11 @@ async function onCheckoutCompleted(
     if(!email&&existing)email=existing.email
     if(!EMAIL_RE.test(email))throw Error("Missing purchase email")
     if(existing && email && existing.email!==email)throw Error("Customer email needs review")
-    if(metadata.client && metadata.client!==existing?.id)throw Error("Offer account mismatch")
+    // Founding payment links stamp a slug (e.g. lart-du-naturel) in
+    // metadata.client; only a real cl_ client id (private offers) is an
+    // account assertion. A slug is informational and must not block a
+    // first purchase with no existing client.
+    if(typeof metadata.client==="string" && metadata.client.startsWith("cl_") && metadata.client!==existing?.id)throw Error("Offer account mismatch")
     const identity=await first(env,"INSERT INTO identities VALUES(?,?) ON CONFLICT(email) DO UPDATE SET email=excluded.email RETURNING client",email,existing?.id||"cl_"+randomHex(12))
     id=identity.client as string
     if(existing&&existing.id!==id)throw Error("Identity needs review")
