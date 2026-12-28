@@ -138,7 +138,8 @@ const isFr = locale === "fr";
   .lang-switcher--mobile .lang-option {
     flex: 1;
     justify-content: center;
-    padding: 10px;
+    /* 22px flag + 2x11px padding = the site's 44px touch target. */
+    padding: 11px 10px;
     font-size: 12px;
   }
   .lang-switcher--mobile .lang-flag {

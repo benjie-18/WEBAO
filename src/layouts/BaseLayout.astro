@@ -590,7 +590,7 @@ const showStickyCta = stickyCtaProp && pageKey !== "start" && pageKey !== "prici
           </div>
         </div>
         <div class="footer-bottom">
-          <span set:html={t.footer.copyright.replace("{year}", String(new Date().getFullYear()))}></span>
+          <span set:html={t.footer.copyright.replace("{year}", `<span data-copyright-year>${new Date().getFullYear()}</span>`)}></span>
           <span style="display:flex; gap:16px; align-items:center;">
             <span>{t.footer.fictionalNote}</span>
           </span>
@@ -648,6 +648,11 @@ const showStickyCta = stickyCtaProp && pageKey !== "start" && pageKey !== "prici
       }
 
       function initLayout() {
+        // The footer year is baked in at build time; a static site that
+        // is not rebuilt over New Year would keep showing the old year.
+        const yearEl = document.querySelector('[data-copyright-year]');
+        if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
         // Mobile menu setup & reset
         const toggle = document.querySelector('.menu-toggle');
         const panel = document.getElementById('mobile-panel');
@@ -707,7 +712,13 @@ const showStickyCta = stickyCtaProp && pageKey !== "start" && pageKey !== "prici
           };
           mega.addEventListener('mouseenter', openSoon);
           mega.addEventListener('mouseleave', closeSoon);
-          megaTrigger.addEventListener('focus', openSoon);
+          // Escape returns focus to the trigger; that focus must not
+          // reopen the panel it just closed.
+          let suppressFocusOpen = false;
+          megaTrigger.addEventListener('focus', () => {
+            if (suppressFocusOpen) { suppressFocusOpen = false; return; }
+            openSoon();
+          });
           mega.addEventListener('focusout', (e: FocusEvent) => {
             if (!mega.contains(e.relatedTarget as Node | null)) closeSoon();
           });
@@ -721,7 +732,9 @@ const showStickyCta = stickyCtaProp && pageKey !== "start" && pageKey !== "prici
           });
           const onMegaKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape' && mega.classList.contains('is-open')) {
+              window.clearTimeout(megaHoverTimer);
               setMega(false);
+              suppressFocusOpen = true;
               megaTrigger.focus();
             }
           };
@@ -916,17 +929,23 @@ const showStickyCta = stickyCtaProp && pageKey !== "start" && pageKey !== "prici
           });
         }
 
-        // Smooth anchor offset for sticky header
+        // Smooth anchor offset for sticky header. Focus moves to the
+        // target too: preventDefault cancels the browser's own focus
+        // jump, so without this the skip link scrolled the page but
+        // left keyboard focus on the link, and the next Tab went back
+        // into the header the visitor had just asked to skip.
         document.querySelectorAll('a[href^="#"]').forEach(a => {
           a.addEventListener('click', (e) => {
             const id = a.getAttribute('href');
             if (!id || id === '#') return;
-            const target = document.querySelector(id);
+            const target = document.getElementById(id.slice(1));
             if (target) {
               e.preventDefault();
               const top = target.getBoundingClientRect().top + window.scrollY - 72;
               window.scrollTo({ top, behavior: prefersReduced ? 'auto' : 'smooth' });
               history.pushState(null, '', id);
+              if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+              target.focus({ preventScroll: true });
             }
           });
         });

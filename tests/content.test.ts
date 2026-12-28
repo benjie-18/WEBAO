@@ -1274,6 +1274,31 @@ test('the current page is marked in the header and mobile nav, and the menu butt
   assert.equal(css.includes('.footer-col h4'), false, 'no .footer-col h4 rule remains');
 });
 
+test('the skip link moves focus, mega-menu Escape stays closed, the footer year stays current', () => {
+  // The anchor handler preventDefaulted every in-page link and only
+  // scrolled: the skip link left keyboard focus on itself, so the next
+  // Tab went back into the header. It now focuses the target (adding
+  // tabindex="-1" when needed) and looks it up by id, not by selector.
+  // Mega-menu Escape returned focus to the trigger, whose focus handler
+  // reopened the panel 120ms later; that one focus is now suppressed.
+  // The footer year was baked in at build time, so a static site not
+  // rebuilt over New Year would show the old year; the client updates
+  // it, with the build-time value as the no-JS fallback. The mobile
+  // language options were 42px tall, under the 44px touch target.
+  const layout = read('src/layouts/BaseLayout.astro');
+  assert.ok(layout.includes("document.getElementById(id.slice(1))"), 'anchors resolve by id');
+  assert.ok(layout.includes("target.focus({ preventScroll: true })"), 'anchor clicks move focus to the target');
+  assert.ok(layout.includes("target.setAttribute('tabindex', '-1')"), 'non-focusable targets become focusable');
+  assert.ok(layout.includes('let suppressFocusOpen = false'), 'the Escape focus return is suppressed once');
+  assert.ok(layout.includes('suppressFocusOpen = true'), 'Escape arms the suppression before focusing');
+  assert.ok(layout.includes('data-copyright-year'), 'the footer year carries its update hook');
+  assert.ok(layout.includes("querySelector('[data-copyright-year]')"), 'the client refreshes the footer year');
+  const css = read('src/styles/global.css');
+  assert.ok(css.includes('#main:focus { outline: none; }'), 'no outline box around the whole page');
+  const switcher = read('src/components/ui/LanguageSwitcher.astro');
+  assert.ok(switcher.includes('padding: 11px 10px'), 'mobile language options meet the 44px target');
+});
+
 test('the portal names what is still missing after a partial save, and shows the real ads budget floor', () => {
   // A partial onboarding save used to answer a bare "Saved.", so a client
   // could walk away thinking the build would start, while the "Still

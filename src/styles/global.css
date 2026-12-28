@@ -1244,6 +1244,7 @@ main > .terms-hero [data-reveal],
   z-index: 100;
 }
 .skip-link:focus { left: 12px; }
+#main:focus { outline: none; }
 
 /* --- Utilities --- */
 .cluster { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
