@@ -322,14 +322,14 @@ const supportHref = fr ? "/fr/soutien" : "/support";
           <p class="prose" style="font-size:14px; margin:0 0 16px;">{copy.formIntro}</p>
           <form data-portal-form style="display:grid; gap:14px;">
             <label style="display:grid; gap:6px; font-size:14px; font-weight:600;">{copy.fields.businessName}
-              <input type="text" data-f="businessName" style="padding:11px 12px; border-radius:10px; border:1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size:15px;" />
+              <input type="text" data-f="businessName" autocomplete="organization" style="padding:11px 12px; border-radius:10px; border:1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size:15px;" />
             </label>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
               <label style="display:grid; gap:6px; font-size:14px; font-weight:600;">{copy.fields.contactName}
-                <input type="text" data-f="contactName" style="padding:11px 12px; border-radius:10px; border:1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size:15px;" />
+                <input type="text" data-f="contactName" autocomplete="name" style="padding:11px 12px; border-radius:10px; border:1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size:15px;" />
               </label>
               <label style="display:grid; gap:6px; font-size:14px; font-weight:600;">{copy.fields.phone}
-                <input type="tel" data-f="phone" style="padding:11px 12px; border-radius:10px; border:1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size:15px;" />
+                <input type="tel" data-f="phone" autocomplete="tel" style="padding:11px 12px; border-radius:10px; border:1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size:15px;" />
               </label>
             </div>
             <label style="display:grid; gap:6px; font-size:14px; font-weight:600;">{copy.fields.services}
@@ -362,7 +362,7 @@ const supportHref = fr ? "/fr/soutien" : "/support";
               </label>
               <label style="display:grid; gap:6px; font-size:14px; font-weight:600;">
                 <span data-portal-domain-label>{copy.fields.domainValueNew}</span>
-                <input type="text" data-f="domainValue" placeholder="example.ca" style="padding:11px 12px; border-radius:10px; border:1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size:15px;" />
+                <input type="text" data-f="domainValue" placeholder="example.ca" spellcheck="false" style="padding:11px 12px; border-radius:10px; border:1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size:15px;" />
               </label>
             </fieldset>
             <fieldset style="border:0; padding:0; margin:0;">
@@ -419,15 +419,15 @@ const supportHref = fr ? "/fr/soutien" : "/support";
                 <input data-ads-f="monthlyBudget" type="number" min="0" step="50" style="padding:11px 12px; border-radius:10px; border:1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size:15px;" />
               </label>
               <label style="display:grid; gap:6px; font-size:14px; font-weight:600;">{copy.adsWebsite}
-                <input data-ads-f="websiteUrl" type="text" style="padding:11px 12px; border-radius:10px; border:1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size:15px;" />
+                <input data-ads-f="websiteUrl" type="text" autocomplete="url" spellcheck="false" style="padding:11px 12px; border-radius:10px; border:1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size:15px;" />
               </label>
             </div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
               <label style="display:grid; gap:6px; font-size:14px; font-weight:600;">{copy.adsLeadEmail}
-                <input data-ads-f="leadEmail" type="email" style="padding:11px 12px; border-radius:10px; border:1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size:15px;" />
+                <input data-ads-f="leadEmail" type="email" autocomplete="email" spellcheck="false" style="padding:11px 12px; border-radius:10px; border:1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size:15px;" />
               </label>
               <label style="display:grid; gap:6px; font-size:14px; font-weight:600;">{copy.adsLeadPhone}
-                <input data-ads-f="leadPhone" type="tel" style="padding:11px 12px; border-radius:10px; border:1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size:15px;" />
+                <input data-ads-f="leadPhone" type="tel" autocomplete="tel" style="padding:11px 12px; border-radius:10px; border:1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size:15px;" />
               </label>
             </div>
             <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
@@ -895,12 +895,32 @@ const supportHref = fr ? "/fr/soutien" : "/support";
         when.textContent = " · " + new Date(lead.at).toLocaleDateString(document.documentElement.lang || undefined);
         head.appendChild(when);
         card.appendChild(head);
-        var bits = [lead.phone, lead.email, lead.service].filter(Boolean).join(" · ");
-        if (bits) {
+        if (lead.phone || lead.email || lead.service) {
+          // Tappable contact details: the lead email tells the client to
+          // reply fast, but the portal card printed the phone and email
+          // as plain text to copy by hand.
           var d = document.createElement("p");
           d.className = "prose";
           d.style.cssText = "font-size:14px; margin:4px 0 0;";
-          d.textContent = bits;
+          var bit = function (node) {
+            if (d.childNodes.length) d.appendChild(document.createTextNode(" · "));
+            d.appendChild(node);
+          };
+          if (lead.phone) {
+            var tel = document.createElement("a");
+            tel.href = "tel:" + lead.phone.replace(/[^0-9+]/g, "");
+            tel.textContent = lead.phone;
+            bit(tel);
+          }
+          if (lead.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) {
+            var mail = document.createElement("a");
+            mail.href = "mailto:" + lead.email;
+            mail.textContent = lead.email;
+            bit(mail);
+          } else if (lead.email) {
+            bit(document.createTextNode(lead.email));
+          }
+          if (lead.service) bit(document.createTextNode(lead.service));
           card.appendChild(d);
         }
         if (lead.message) {
@@ -941,12 +961,21 @@ const supportHref = fr ? "/fr/soutien" : "/support";
       var btn = ev.target.closest("button[data-lead]");
       if (!btn) return;
       btn.disabled = true;
+      var leadId = btn.getAttribute("data-lead");
       api("/api/portal/ads-lead-outcome", {
         method: "POST",
-        body: JSON.stringify({ leadId: btn.getAttribute("data-lead"), outcome: btn.getAttribute("data-outcome") || null }),
+        // The clear button carries data-outcome="": the old `|| null`
+        // turned that into null, which the server rejects, so clearing
+        // an outcome from the portal never worked.
+        body: JSON.stringify({ leadId: leadId, outcome: btn.getAttribute("data-outcome") }),
       }).then(function (r) {
-        if (r.data.ok && r.data.leads) renderAdsLeads(r.data.leads);
-        else btn.disabled = false;
+        if (r.data.ok && r.data.leads) {
+          renderAdsLeads(r.data.leads);
+          // The clicked button was replaced by the re-render; move focus
+          // to its replacement instead of dropping it on the page body.
+          var next = root.querySelector('button[data-lead="' + leadId + '"]');
+          if (next) next.focus();
+        } else btn.disabled = false;
       });
     });
 

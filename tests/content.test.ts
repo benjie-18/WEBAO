@@ -1382,6 +1382,28 @@ test('the portal reloads the full record after saves, guards access emails, and 
   assert.ok(portal.includes('.ac-link{') && portal.includes('min-height:44px;box-sizing:border-box'), 'link buttons meet the 44px touch target');
 });
 
+test('the portal can clear a lead outcome, lead contact details are tappable, and forms autofill', () => {
+  // The clear button carries data-outcome="", but the click handler sent
+  // `getAttribute("data-outcome") || null`, turning "" into null, which
+  // the server rejects (only "booked", "not-fit" and "" are accepted):
+  // clearing an outcome from the portal never worked. The lead card also
+  // printed the phone and email as plain text, and the outcome re-render
+  // dropped keyboard focus on the page body. The onboarding and ads
+  // fields had no autocomplete, so browsers could not autofill them.
+  const portal = read('src/components/pages/PortalPage.astro');
+  assert.ok(!portal.includes('getAttribute("data-outcome") || null'), 'the clear outcome is not turned into null');
+  assert.ok(portal.includes('outcome: btn.getAttribute("data-outcome")'), 'the outcome is sent as carried by the button');
+  assert.ok(portal.includes('tel.href = "tel:" + lead.phone.replace(/[^0-9+]/g, "");'), 'the lead phone is a tel: link');
+  assert.ok(portal.includes('mail.href = "mailto:" + lead.email;'), 'the lead email is a mailto: link');
+  assert.ok(portal.includes('if (next) next.focus();'), 'focus moves to the replacement outcome button');
+  assert.ok(portal.includes('data-f="businessName" autocomplete="organization"'), 'business name autofills');
+  assert.ok(portal.includes('data-f="contactName" autocomplete="name"'), 'contact name autofills');
+  assert.ok(portal.includes('data-f="phone" autocomplete="tel"'), 'phone autofills');
+  assert.ok(portal.includes('data-ads-f="leadEmail" type="email" autocomplete="email"'), 'lead email autofills');
+  assert.ok(portal.includes('data-ads-f="leadPhone" type="tel" autocomplete="tel"'), 'lead phone autofills');
+  assert.ok(portal.includes('data-ads-f="websiteUrl" type="text" autocomplete="url"'), 'website autofills');
+});
+
 test('the homepage timeline agrees with the FAQ: two to three weeks, not one week', () => {
   // The process heading once said "about a week" while the FAQ and the
   // service pages said "2 to 3 weeks", and the scrub readout counted
