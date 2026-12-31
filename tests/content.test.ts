@@ -1430,6 +1430,26 @@ test('the homepage timeline agrees with the FAQ: two to three weeks, not one wee
   assert.ok(!home.includes('Math.round(progress * 7)'), 'no 7-day readout math remains');
 });
 
+test('the homepage carousel localizes demo categories and the proof labels punctuate per locale', () => {
+  // The carousel printed the raw English category, so the FR homepage
+  // showed TRADES / HOSPITALITY / LANDSCAPING under every demo while the
+  // catalog already had French labels for each category. The proof
+  // section's alt and slider labels hardcoded the French spaced colon,
+  // so English screen readers heard "After : Plomberie Leduc".
+  const carousel = read('src/components/home/DemoCarousel.astro');
+  assert.ok(
+    carousel.includes('((t.demos.categories as any)[d.category] ?? d.category)'),
+    'carousel category comes from the localized labels',
+  );
+  assert.equal(carousel.includes('<span>{d.category}</span>'), false, 'no raw English category left');
+  assert.equal(fr.demos.categories.Trades, 'Métiers', 'the FR label the carousel now shows');
+  const proof = read('src/components/home/ProofSection.astro');
+  assert.ok(proof.includes('const colon = fr ? " : " : ": ";'), 'colon spacing follows the locale');
+  assert.equal(proof.includes('${c.after} : '), false, 'no hardcoded spaced colon in the after alt');
+  const preview = read('src/components/home/HeroPreview.astro');
+  assert.ok(preview.includes('fetchpriority="high"'), 'the hero still paints at high priority');
+});
+
 test('the homepage FAQ states the Launch page range and the FR copy uses the plural of "frais"', () => {
   // The $89.99/mo answer once said "a custom 1-page site" while the
   // pricing page says Launch is 1 to 5 pages; the FAQ understated the

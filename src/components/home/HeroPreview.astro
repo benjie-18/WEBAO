@@ -41,7 +41,7 @@ const data = demos.map((d) => ({ id: d.id, name: d.name, tone: d.tone }));
     <!-- A still of the first demo paints with the page; the live demo loads
          once the page itself is done, and takes over when its fonts are in,
          so it never competes with the page or jumps while it settles. -->
-    <img class="hero-preview-still" data-hero-preview-still src={`/proof/hero-${first.id}-${locale}.webp`} alt="" width="774" height="880" decoding="async" />
+    <img class="hero-preview-still" data-hero-preview-still src={`/proof/hero-${first.id}-${locale}.webp`} alt="" width="774" height="880" decoding="async" fetchpriority="high" />
     <iframe data-hero-preview-iframe title={first.name} data-src={demoPath(first.id)} class="is-loading"></iframe>
     <noscript><style>.hero-preview-frame noscript { display: contents; } .hero-preview-still, [data-hero-preview-iframe] { display: none !important; }</style><iframe title={first.name} src={demoPath(first.id)} loading="lazy"></iframe></noscript>
   </div>

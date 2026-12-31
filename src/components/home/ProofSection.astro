@@ -39,6 +39,7 @@ const c = fr
       labels: ["Performance", "Accessibility", "Best practices", "SEO"],
       repT: "What you get every month", repD: "Visits, calls, quote requests and what we do next, on one page. See a sample with made-up data.", repL: "See the sample report",
     };
+const colon = fr ? " : " : ": ";
 const values = [scores.performance, scores.accessibility, scores.bestPractices, scores.seo];
 const date = new Date(`${scores.measured}T12:00:00Z`).toLocaleDateString(fr ? "fr-CA" : "en-CA", { day: "numeric", month: "long", year: "numeric" });
 ---
@@ -57,12 +58,12 @@ const date = new Date(`${scores.measured}T12:00:00Z`).toLocaleDateString(fr ? "f
     {c.items.map(([id, , change], i) => (
       <figure class="ba" data-ba={id} hidden={i !== 0} style="--x:50%">
         <div class="ba-stage">
-          <img src={`/proof/${id}-after-${locale}.webp`} alt={`${c.after} : ${names.get(id)}`} width="960" height="640" loading="lazy" decoding="async" />
-          <img class="ba-old" src={`/proof/${id}-before-${locale}.webp`} alt={`${c.before} : ${names.get(id)}`} width="960" height="640" loading="lazy" decoding="async" />
+          <img src={`/proof/${id}-after-${locale}.webp`} alt={`${c.after}${colon}${names.get(id)}`} width="960" height="640" loading="lazy" decoding="async" />
+          <img class="ba-old" src={`/proof/${id}-before-${locale}.webp`} alt={`${c.before}${colon}${names.get(id)}`} width="960" height="640" loading="lazy" decoding="async" />
           <span class="ba-tag ba-tag--l" aria-hidden="true">{c.before}</span>
           <span class="ba-tag ba-tag--r" aria-hidden="true">{c.after}</span>
           <span class="ba-line" aria-hidden="true"></span>
-          <input type="range" min="0" max="100" value="50" aria-label={`${c.slide} : ${names.get(id)}`} data-ba-range />
+          <input type="range" min="0" max="100" value="50" aria-label={`${c.slide}${colon}${names.get(id)}`} data-ba-range />
         </div>
         <figcaption>
           <p>{change}</p>

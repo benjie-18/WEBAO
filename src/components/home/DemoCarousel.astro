@@ -89,7 +89,7 @@ const total = String(demos.length).padStart(2, "0");
             <div class="proof-meta">
               <span class="proof-index mono" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
               <h3 class="proof-name">{d.name}</h3>
-              <p class="proof-tags mono"><span>{d.category}</span><span aria-hidden="true"> · </span><span>{d.tone}</span></p>
+              <p class="proof-tags mono"><span>{((t.demos.categories as any)[d.category] ?? d.category)}</span><span aria-hidden="true"> · </span><span>{d.tone}</span></p>
             </div>
           </article>
         ))}
