@@ -174,6 +174,20 @@ async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): P
       return handleGo(request, env, url);
     }
 
+    // Personalized checkout link for Karaté Saint-Jean ($60/mo custom offer).
+    if (
+      url.pathname === "/karate-saint-jean" &&
+      (request.method === "GET" || request.method === "HEAD")
+    ) {
+      return new Response(null, {
+        status: 302,
+        headers: {
+          location: "https://buy.stripe.com/00wbJ1f6D26B0Jy9pVg3602",
+          "cache-control": "private, no-store",
+        },
+      });
+    }
+
     // Audit results: /audits/<id> (and /fr/audits/<id>) is not a
     // prerendered page (the site is a static build), so serve the static
     // results shell at /audits/ (or the French shell at /fr/audits/)

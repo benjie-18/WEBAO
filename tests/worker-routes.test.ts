@@ -24,6 +24,17 @@ test('the old subdomain redirects permanently to the canonical domain', async ()
   assert.equal(response.headers.get('location'), 'https://webao.ca/pricing?utm=x');
 });
 
+test('the Karaté Saint-Jean link redirects to its custom checkout', async () => {
+  const memory = memoryKV();
+  const response = await call(
+    new Request('https://webao.ca/karate-saint-jean'),
+    envOf(memory.kv, { ASSETS: assetsReturning(200) }),
+  );
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get('location'), 'https://buy.stripe.com/00wbJ1f6D26B0Jy9pVg3602');
+  assert.equal(response.headers.get('cache-control'), 'private, no-store');
+});
+
 test('API calls reach the right handler and unknown routes are a JSON 404', async () => {
   const memory = memoryKV();
   const env = envOf(memory.kv, { ASSETS: assetsReturning(200) });
