@@ -57,6 +57,17 @@ test('the Impera Cleaning link redirects to its custom checkout', async () => {
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
 });
 
+test('the MaxiPro Clean link redirects to its custom checkout', async () => {
+  const memory = memoryKV();
+  const response = await call(
+    new Request('https://webao.ca/maxipro-clean'),
+    envOf(memory.kv, { ASSETS: assetsReturning(200) }),
+  );
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get('location'), 'https://buy.stripe.com/eVqeVd0bJdPjak8cC7g3605');
+  assert.equal(response.headers.get('cache-control'), 'private, no-store');
+});
+
 test('API calls reach the right handler and unknown routes are a JSON 404', async () => {
   const memory = memoryKV();
   const env = envOf(memory.kv, { ASSETS: assetsReturning(200) });

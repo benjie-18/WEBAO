@@ -216,6 +216,20 @@ async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): P
       });
     }
 
+    // Personalized checkout link for MaxiPro Clean ($60/mo custom offer).
+    if (
+      url.pathname === "/maxipro-clean" &&
+      (request.method === "GET" || request.method === "HEAD")
+    ) {
+      return new Response(null, {
+        status: 302,
+        headers: {
+          location: "https://buy.stripe.com/eVqeVd0bJdPjak8cC7g3605",
+          "cache-control": "private, no-store",
+        },
+      });
+    }
+
     // Audit results: /audits/<id> (and /fr/audits/<id>) is not a
     // prerendered page (the site is a static build), so serve the static
     // results shell at /audits/ (or the French shell at /fr/audits/)
