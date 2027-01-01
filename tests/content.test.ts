@@ -629,6 +629,22 @@ test('the footer Ads anchor opens the Ads tab, the estimator announces and stays
   assert.ok(compare.includes('aria-hidden="true">×</span>'), 'the not-included mark is the multiplication sign');
 });
 
+test('the estimator price follows the billing term and tab arrows move from the focused tab', () => {
+  // On yearly billing the estimator CTA showed the yearly price while
+  // the result price line above it kept showing the monthly price.
+  const estimator = read('src/components/pricing/PlanEstimator.astro');
+  assert.ok(estimator.includes('priceEl.textContent = priceText(r);'), 'the result price is term-aware');
+  assert.ok(estimator.includes('window.localStorage.getItem("webao_billing_v1") === "year"'), 'the persisted term drives the price');
+  assert.ok(estimator.includes('window.addEventListener("webao:billing-change"'), 'a term switch re-prices the result');
+  assert.ok(estimator.includes('return yearly && r.annual ? r.annual : r.monthly;'), 'monthly-only picks stay monthly');
+  // All three service tabs are tabbable, so focus can sit on an
+  // unselected tab; arrows based on the selected tab skipped a
+  // service, and Home/End did nothing when their panel was open.
+  const page = read('src/components/pages/PricingPage2.astro');
+  assert.ok(page.includes('event.target.closest("[data-service-pill]")'), 'arrows start from the focused tab');
+  assert.ok(page.includes('if (next !== current) show(next);'), 'Home/End still move focus when the panel is already open');
+});
+
 test('the Ads Starter trial is always visible in the Ads card', () => {
   // The trial vanished whenever yearly billing was active or the
   // channel was not Meta: the card hid it on both. It is a separate

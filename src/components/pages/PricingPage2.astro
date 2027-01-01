@@ -283,7 +283,15 @@ const termsPath = locale === "fr" ? "/fr/conditions" : "/terms";
     if (chooser) {
       chooser.addEventListener("keydown", function (event) {
         var order = ["ads", "web", "ai"];
-        var idx = order.indexOf(current);
+        // Arrows move from the focused tab, not the selected one: all
+        // three tabs are tabbable, so focus can sit on an unselected
+        // tab, and basing the move on `current` skipped a service.
+        var focused = event.target && event.target.closest
+          ? event.target.closest("[data-service-pill]")
+          : null;
+        var from = focused ? focused.getAttribute("data-service-pill") : current;
+        var idx = order.indexOf(from);
+        if (idx < 0) idx = order.indexOf(current);
         var next = null;
         if (event.key === "ArrowRight") next = order[(idx + 1) % order.length];
         if (event.key === "ArrowLeft") next = order[(idx + order.length - 1) % order.length];
@@ -291,9 +299,9 @@ const termsPath = locale === "fr" ? "/fr/conditions" : "/terms";
         if (event.key === "End") next = order[order.length - 1];
         if (!next) return;
         event.preventDefault();
-        if (!show(next)) return;
         var pill = root.querySelector('[data-service-pill="' + next + '"]');
         if (pill) pill.focus();
+        if (next !== current) show(next);
       });
     }
   }

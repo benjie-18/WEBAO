@@ -253,6 +253,18 @@ const def = recs.launch;
         var input = root.querySelector('input[name="' + name + '"]:checked');
         return input ? input.value : null;
       };
+      // The result price follows the billing term, like the CTA label
+      // cart-ui rewrites: on yearly billing the price line used to keep
+      // showing the monthly price above a yearly CTA. Monthly-only
+      // recommendations carry no annual label and stay monthly.
+      var lastRec = null;
+      var priceText = function (r) {
+        var yearly = false;
+        try {
+          yearly = window.localStorage.getItem("webao_billing_v1") === "year";
+        } catch (e) {}
+        return yearly && r.annual ? r.annual : r.monthly;
+      };
       var pickedService = function () {
         return fixedService || read("est-service");
       };
@@ -298,8 +310,9 @@ const def = recs.launch;
         }
         var r = recs[id];
         if (!r) return;
+        lastRec = r;
         planEl.textContent = r.name;
-        priceEl.textContent = r.monthly;
+        priceEl.textContent = priceText(r);
         whyEl.textContent = r.why;
         if (btn && label) {
           btn.dataset.key = id + "-month";
@@ -326,6 +339,12 @@ const def = recs.launch;
         window.dispatchEvent(new CustomEvent("webao:cart-change"));
       };
       root.addEventListener("change", render);
+      // cart-ui broadcasts every billing-term change; re-price the
+      // result line to match (detached roots from an earlier
+      // ClientRouter visit no-op).
+      window.addEventListener("webao:billing-change", function () {
+        if (lastRec && priceEl && root.isConnected) priceEl.textContent = priceText(lastRec);
+      });
       render();
     });
   }
