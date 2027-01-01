@@ -46,6 +46,17 @@ test('the LaSalle Kempo link redirects to its custom checkout', async () => {
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
 });
 
+test('the Impera Cleaning link redirects to its custom checkout', async () => {
+  const memory = memoryKV();
+  const response = await call(
+    new Request('https://webao.ca/impera-cleaning'),
+    envOf(memory.kv, { ASSETS: assetsReturning(200) }),
+  );
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get('location'), 'https://buy.stripe.com/8x27sLcYv7qV0Jy7hNg3604');
+  assert.equal(response.headers.get('cache-control'), 'private, no-store');
+});
+
 test('API calls reach the right handler and unknown routes are a JSON 404', async () => {
   const memory = memoryKV();
   const env = envOf(memory.kv, { ASSETS: assetsReturning(200) });
