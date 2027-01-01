@@ -230,6 +230,20 @@ async function handleFetch(request: Request, env: Env, ctx: ExecutionContext): P
       });
     }
 
+    // Personalized checkout link for Langage Stimulation ($60/mo custom offer).
+    if (
+      url.pathname === "/langage-stimulation" &&
+      (request.method === "GET" || request.method === "HEAD")
+    ) {
+      return new Response(null, {
+        status: 302,
+        headers: {
+          location: "https://buy.stripe.com/bJecN5bUr5iNfEscC7g3606",
+          "cache-control": "private, no-store",
+        },
+      });
+    }
+
     // Audit results: /audits/<id> (and /fr/audits/<id>) is not a
     // prerendered page (the site is a static build), so serve the static
     // results shell at /audits/ (or the French shell at /fr/audits/)
